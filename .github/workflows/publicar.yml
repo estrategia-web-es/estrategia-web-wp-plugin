@@ -79,9 +79,12 @@ jobs:
       - name: Preparar el paquete (git archive, reglas de .gitattributes)
         run: |
           set -eu
-          mkdir -p "$RUNNER_TEMP/paquete" dist
-          git archive --format=tar HEAD | tar -x -C "$RUNNER_TEMP/paquete"
-          echo "BUILD_DIR=$RUNNER_TEMP/paquete" >> "$GITHUB_ENV"
+          # The folder MUST be named like the slug: Plugin Check takes the
+          # expected text domain from it («Expected 'paquete' but got
+          # 'estrategiaweb-toolkit'», first dry run, 29-11-2026).
+          mkdir -p "$RUNNER_TEMP/$SLUG" dist
+          git archive --format=tar HEAD | tar -x -C "$RUNNER_TEMP/$SLUG"
+          echo "BUILD_DIR=$RUNNER_TEMP/$SLUG" >> "$GITHUB_ENV"
 
       - name: Plugin Check
         uses: WordPress/plugin-check-action@v1
