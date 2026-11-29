@@ -744,7 +744,7 @@
 			} else if ( field.type === 'repeater' ) {
 				own.push( repeaterBody( field, i ) );
 			}
-			const noDefault = [ 'image', 'relation', 'repeater' ].includes( field.type );
+			const noDefault = [ 'image', 'relation', 'repeater', 'gallery', 'group' ].includes( field.type );
 			return [
 				perLanguage( field, 'label', t.label, { after: () => { refreshHead(); touch(); } } ),
 				control( t.fieldName, { value: field.name || '', readonly: Boolean( lockedField ), help: lockedField ? t.fieldNameLocked : null, attrs: { 'data-key': 'field-name', maxlength: 64 }, oninput: ( v ) => { field.name = v; refreshHead(); touch(); } } ),

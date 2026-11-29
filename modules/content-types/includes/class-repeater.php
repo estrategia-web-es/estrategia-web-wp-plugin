@@ -47,6 +47,21 @@ defined( 'ABSPATH' ) || exit;
  * row by row by position. In the translation's editor the rows and the
  * copied subfields are locked (Fields_Panel::config(), «lockRows»).
  *
+ * ACF'S LAYOUT IS NOT READ (issue #36, checked 29-11-2026): ACF stores a
+ * repeater as a COUNT in the field's own meta and one meta per row and
+ * subfield («selected_post_entry» = 2, «selected_post_entry_0_selected_post_item»
+ * = 10000, «…_1_…» = 87387). This class reads and writes ONE meta with JSON,
+ * so with ACF's data it sees no rows (a «2» is not a list: rows() gives []),
+ * and saving would overwrite the count with JSON and leave the row metas
+ * orphaned. Also missing: a «relation» subfield type (SUBFIELD_TYPES has no
+ * ID of a post). What it would take, apart: a field key «storage: "acf"»;
+ * the meta of the field named as the repeater is read through a
+ * get_post_metadata filter that builds the rows from the row metas (so every
+ * reader — formatter, panel, REST — stays as it is) and written through
+ * update_post_metadata (count + row metas, deleting the rows beyond the new
+ * count); and the «relation» subfield (value = post ID, the panel's picker).
+ * tests/acf-formats.test.mjs has the case with the data of the issue.
+ *
  * Pure PHP except the WordPress sanitizers named in sub_value() (the level 1
  * test, tests/php/repeater.php, shims them): tests/repeater.test.mjs.
  *
