@@ -126,6 +126,7 @@ final class Fields_Panel {
 					: array_map( static fn( $o ) => array( 'value' => $o['value'], 'label' => Schema::text( $o['label'], $locale ) ), $field['options'] ),
 				'postTypes' => $field['post_type'],
 				'default'   => $field['default'],
+				'storage'   => $field['storage'], // date: the classic box shows Y-m-d whatever is stored (render_fields()).
 				'group'     => $field['group'],
 				// repeater: its subfields, what a row is called («Acte»: «Acte 1»), and whether rows can be added, removed or moved here.
 				'fields'    => $subs,
@@ -317,9 +318,14 @@ final class Fields_Panel {
 			$id    = 'estrategia-web-ct-' . $field['key'];
 			$name  = 'estrategia_web_ct[' . $field['key'] . ']';
 			$value = get_post_meta( $post->ID, $field['key'], true );
+			if ( 'date' === $field['kind'] ) {
+				$value = Schema::date_iso( $value ); // Stored as 20261126 or 2026-11-26: the date input wants the second.
+			} elseif ( 'gallery' === $field['kind'] ) {
+				$value = implode( ', ', Gallery::ids( $value ) ); // A text field with the IDs, in order (class-gallery.php).
+			}
 			$attrs = ( $field['disabled'] ? ' disabled' : '' ) . ( $field['required'] ? ' aria-required="true"' : '' );
 			$label = $field['label'] . ( $field['required'] ? ' *' : '' );
-			$wide  = in_array( $field['kind'], array( 'textarea', 'embed', 'hours', 'image', 'repeater' ), true ) ? ' estrategia-web-ct-field--wide' : '';
+			$wide  = in_array( $field['kind'], array( 'textarea', 'embed', 'hours', 'image', 'repeater', 'gallery' ), true ) ? ' estrategia-web-ct-field--wide' : '';
 			echo '<div class="estrategia-web-ct-field estrategia-web-ct-field--' . esc_attr( $field['kind'] . $wide ) . '" data-meta-key="' . esc_attr( $field['key'] ) . '">';
 			if ( ! in_array( $field['kind'], array( 'hours', 'repeater' ), true ) ) {
 				echo '<label for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label>';
@@ -374,6 +380,10 @@ final class Fields_Panel {
 						(int) $value,
 						wp_kses_data( $attrs )
 					);
+					break;
+				case 'gallery':
+					// The IDs of the images, in order, separated by commas (Media › an image › its ID); the block editor's panel has the picker.
+					printf( '<input type="text" class="large-text" id="%s" name="%s" value="%s" placeholder="120026, 120030"%s>', esc_attr( $id ), esc_attr( $name ), esc_attr( (string) $value ), wp_kses_data( $attrs ) );
 					break;
 				default:
 					$html_type = array( 'url' => 'url', 'email' => 'email', 'tel' => 'tel', 'date' => 'date', 'time' => 'time', 'number' => 'number' )[ $field['kind'] ] ?? 'text';

@@ -408,6 +408,8 @@ final class Page {
 				'hours'       => __( 'Opening hours (days and times)', 'estrategiaweb-toolkit' ),
 				'time'        => __( 'Time of day', 'estrategiaweb-toolkit' ),
 				'repeater'    => __( 'Repeating list', 'estrategiaweb-toolkit' ),
+				'gallery'     => __( 'Image gallery', 'estrategiaweb-toolkit' ),
+				'group'       => __( 'Group of fields', 'estrategiaweb-toolkit' ),
 			),
 			'supportNames'     => array(
 				'title'           => __( 'Title', 'estrategiaweb-toolkit' ),
