@@ -34,9 +34,9 @@ final class Schema {
 	/** Prefixes a site may NOT use. eweb_ is Estrategia Web's own types; wp_ and _ are WordPress's. */
 	public const RESERVED_PREFIXES = array( 'eweb_', 'estrategia_web_', 'wp_', 'ew_' );
 
-	public const TYPE_KEYS = array( '$schema', 'template', 'prefix', 'name', 'slug', 'labels', 'description', 'icon', 'supports', 'public', 'has_archive', 'show_in_rest', 'hierarchical', 'menu_position', 'wpml', 'fields_box', 'groups', 'taxonomies', 'fields' );
-	public const TAXONOMY_KEYS = array( 'name', 'slug', 'labels', 'hierarchical', 'public', 'show_in_rest', 'show_admin_column', 'wpml' );
-	public const FIELD_KEYS = array( 'name', 'type', 'label', 'help', 'required', 'private', 'suggest', 'default', 'wpml', 'group', 'options', 'post_type', 'min', 'max', 'integer', 'true_label', 'false_label', 'fields', 'item_format', 'item_label' );
+	public const TYPE_KEYS = array( '$schema', 'template', 'prefix', 'adopt', 'name', 'slug', 'labels', 'description', 'icon', 'supports', 'public', 'has_archive', 'show_in_rest', 'hierarchical', 'menu_position', 'wpml', 'fields_box', 'groups', 'taxonomies', 'fields' );
+	public const TAXONOMY_KEYS = array( 'adopt', 'name', 'slug', 'labels', 'hierarchical', 'public', 'show_in_rest', 'show_admin_column', 'wpml' );
+	public const FIELD_KEYS = array( 'adopt', 'name', 'type', 'label', 'help', 'required', 'private', 'suggest', 'default', 'wpml', 'group', 'options', 'post_type', 'min', 'max', 'integer', 'true_label', 'false_label', 'fields', 'item_format', 'item_label' );
 
 	/**
 	 * WHERE THE FIELDS ARE EDITED (2.0.0, David: «una página vacía y todos
@@ -172,8 +172,12 @@ final class Schema {
 
 	/** validate() after the prefix and the template: every key but those two. */
 	private static function validate_body( array $def, ?string $prefix, array $errors ): array {
-		$errors = array_merge( $errors, self::check_name( $def['name'] ?? null, $prefix, self::MAX_TYPE, 'name' ) );
+		$adopt  = self::check_adopt( $def, '', $errors );
+		$errors = array_merge( $errors, self::check_name( $def['name'] ?? null, $prefix, self::MAX_TYPE, 'name', $adopt ) );
 		$errors = array_merge( $errors, self::check_slug( $def['slug'] ?? null, 'slug' ) );
+		if ( $adopt && ! isset( $def['slug'] ) ) {
+			$errors[] = __( '“slug” is required with “adopt”: it is the URL the type already has, and it must not change.', 'estrategiaweb-toolkit' );
+		}
 		$errors = array_merge( $errors, self::check_labels( $def['labels'] ?? null, 'labels', true, self::TYPE_LABEL_KEYS ) );
 		if ( isset( $def['description'] ) && ! self::is_text( $def['description'] ) ) {
 			$errors[] = __( '“description” must be a string or an object of locale → string.', 'estrategiaweb-toolkit' );
@@ -364,7 +368,7 @@ final class Schema {
 
 	/** The slug when the file gives none: the name without the prefix, «-» for «_». */
 	private static function default_slug( string $name, string $prefix ): string {
-		return str_replace( '_', '-', substr( $name, strlen( $prefix ) ) );
+		return str_replace( '_', '-', str_starts_with( $name, $prefix ) ? substr( $name, strlen( $prefix ) ) : $name );
 	}
 
 	/**
@@ -530,8 +534,13 @@ final class Schema {
 				continue;
 			}
 			$errors = array_merge( $errors, self::unknown_keys( $tax, self::TAXONOMY_KEYS, $where . '.' ) );
-			$errors = array_merge( $errors, self::check_name( $tax['name'] ?? null, $prefix, self::MAX_TAXONOMY, $where . '.name' ) );
+			$adopt  = self::check_adopt( $tax, $where . '.', $errors );
+			$errors = array_merge( $errors, self::check_name( $tax['name'] ?? null, $prefix, self::MAX_TAXONOMY, $where . '.name', $adopt ) );
 			$errors = array_merge( $errors, self::check_slug( $tax['slug'] ?? null, $where . '.slug' ) );
+			if ( $adopt && ! isset( $tax['slug'] ) ) {
+				/* translators: %s: where in the file */
+				$errors[] = sprintf( __( '%s.slug is required with “adopt”: it is the URL the taxonomy already has, and it must not change.', 'estrategiaweb-toolkit' ), $where );
+			}
 			$errors = array_merge( $errors, self::check_labels( $tax['labels'] ?? null, $where . '.labels', true ) );
 			foreach ( array( 'hierarchical', 'public', 'show_in_rest', 'show_admin_column' ) as $flag ) {
 				if ( isset( $tax[ $flag ] ) && ! is_bool( $tax[ $flag ] ) ) {
@@ -564,7 +573,8 @@ final class Schema {
 			}
 			$errors = array_merge( $errors, self::unknown_keys( $field, self::FIELD_KEYS, $where . '.' ) );
 			$name   = $field['name'] ?? null;
-			$errors = array_merge( $errors, self::check_name( $name, $prefix, self::MAX_FIELD, $where . '.name' ) );
+			$adopt  = self::check_adopt( $field, $where . '.', $errors );
+			$errors = array_merge( $errors, self::check_name( $name, $prefix, self::MAX_FIELD, $where . '.name', $adopt, true ) );
 			if ( is_string( $name ) ) {
 				if ( isset( $seen[ $name ] ) ) {
 					/* translators: %s: field name */
@@ -837,8 +847,34 @@ final class Schema {
 		return is_string( $value ) && preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', $value, $m ) && checkdate( (int) $m[2], (int) $m[3], (int) $m[1] );
 	}
 
-	private static function check_name( $name, ?string $prefix, int $max, string $where ): array {
-		if ( ! is_string( $name ) || ! preg_match( '/^[a-z][a-z0-9_]*$/', $name ) ) {
+	/**
+	 * «adopt» (2.22.0): the type, taxonomy or field ALREADY EXISTS in the
+	 * database under this exact name (no prefix) and the definition takes it
+	 * over without touching data. It is the only way past the prefix rule, per
+	 * element, so everything new keeps its prefix. A definition that adopts
+	 * still has its «prefix» (for what it adds). See module.php, «ADOPT».
+	 *
+	 * @param string[] $errors Appended to.
+	 */
+	private static function check_adopt( array $item, string $where, array &$errors ): bool {
+		if ( ! array_key_exists( 'adopt', $item ) ) {
+			return false;
+		}
+		if ( ! is_bool( $item['adopt'] ) ) {
+			/* translators: %s: where in the file, with a dot, or empty */
+			$errors[] = sprintf( __( '%sadopt must be true or false.', 'estrategiaweb-toolkit' ), $where );
+			return false;
+		}
+		return $item['adopt'];
+	}
+
+	/**
+	 * @param bool $adopt  The element says «adopt»: it keeps a name without the prefix.
+	 * @param bool $is_key A meta key: an adopted one may start with «_» (_wp_geo_latitude).
+	 */
+	private static function check_name( $name, ?string $prefix, int $max, string $where, bool $adopt = false, bool $is_key = false ): array {
+		$shape = $adopt && $is_key ? '/^_?[a-z][a-z0-9_]*$/' : '/^[a-z][a-z0-9_]*$/';
+		if ( ! is_string( $name ) || ! preg_match( $shape, $name ) ) {
 			/* translators: %s: where in the file */
 			return array( sprintf( __( '%s must be lowercase letters, digits and “_”, starting with a letter.', 'estrategiaweb-toolkit' ), $where ) );
 		}
@@ -850,7 +886,7 @@ final class Schema {
 		if ( in_array( $name, self::$exempt, true ) ) {
 			return $errors; // Shipped by the template (see validate()).
 		}
-		if ( null !== $prefix && ( ! str_starts_with( $name, $prefix ) || strlen( $name ) === strlen( $prefix ) ) ) {
+		if ( ! $adopt && null !== $prefix && ( ! str_starts_with( $name, $prefix ) || strlen( $name ) === strlen( $prefix ) ) ) {
 			/* translators: 1: where in the file, 2: the name, 3: the prefix */
 			$errors[] = sprintf( __( '%1$s “%2$s” must start with the prefix “%3$s”.', 'estrategiaweb-toolkit' ), $where, $name, $prefix );
 		}
