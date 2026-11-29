@@ -1,7 +1,7 @@
 # Publica el plugin en WordPress.org al crear una release (Tafona, 26-11-2026).
-# DEBE VIVIR en .github/workflows/publicar.yml: se entrega en tools/ porque la
-# app que abrió la PR no puede escribir en .github/workflows. Muévelo con
-#   git mv tools/publicar.yml .github/workflows/publicar.yml
+# Llegó en tools/ porque Claude en GitHub no puede escribir en .github/workflows
+# y se movió aquí a mano el 29-11-2026 (#20). Un cambio en este fichero se sube
+# desde el PC, no con una PR de Claude (tafona#4).
 # Qué entra en el paquete lo decide .gitattributes (export-ignore), igual que
 # `node tools/wporg.mjs zip`; aquí se empaqueta con `git archive` y la acción de
 # 10up sube esa carpeta (BUILD_DIR), así que NO hace falta un .distignore.
@@ -113,8 +113,9 @@ jobs:
   # Once it is on WordPress.org (only on a real release, not the dry run): the
   # issues of this release go to «Publicado» on the board and get the label
   # «publicado», which starts Tafona's verification (David, 27-11-2026).
-  # Without the secret TAFONA_TOKEN in this repo they get the label but are
-  # not verified on their own: the run says so with a warning.
+  # Without the secrets TAFONA_APP_ID and TAFONA_APP_KEY (the GitHub App of
+  # Tafona, copied with tafona/herramientas/secretos-app.sh) they get the label
+  # but are not verified on their own: the run says so with a warning.
   publicado:
     needs: publicar
     if: github.event_name == 'release'
@@ -123,4 +124,5 @@ jobs:
     with:
       version: ${{ github.event.release.tag_name }}
     secrets:
-      TAFONA_TOKEN: ${{ secrets.TAFONA_TOKEN }}
+      TAFONA_APP_ID: ${{ secrets.TAFONA_APP_ID }}
+      TAFONA_APP_KEY: ${{ secrets.TAFONA_APP_KEY }}
