@@ -79,9 +79,12 @@ jobs:
       - name: Preparar el paquete (git archive, reglas de .gitattributes)
         run: |
           set -eu
-          mkdir -p "$RUNNER_TEMP/paquete" dist
-          git archive --format=tar HEAD | tar -x -C "$RUNNER_TEMP/paquete"
-          echo "BUILD_DIR=$RUNNER_TEMP/paquete" >> "$GITHUB_ENV"
+          # The folder MUST be named like the slug: Plugin Check takes the
+          # expected text domain from it («Expected 'paquete' but got
+          # 'estrategiaweb-toolkit'», first dry run, 29-11-2026).
+          mkdir -p "$RUNNER_TEMP/$SLUG" dist
+          git archive --format=tar HEAD | tar -x -C "$RUNNER_TEMP/$SLUG"
+          echo "BUILD_DIR=$RUNNER_TEMP/$SLUG" >> "$GITHUB_ENV"
 
       - name: Plugin Check
         uses: WordPress/plugin-check-action@v1
@@ -100,9 +103,13 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
           BUILD_DIR: ${{ env.BUILD_DIR }}
           ASSETS_DIR: .wordpress-org
-          GENERATE_ZIP: true
+        # These two are INPUTS of the action, not env: as env they were ignored
+        # and the first dry run (29-11-2026) tried to commit to the real SVN;
+        # only the fake credentials stopped it.
+        with:
+          generate-zip: true
           # En seco (workflow_dispatch): lista lo que subiría, sin subir.
-          DRY_RUN: ${{ github.event_name != 'release' }}
+          dry-run: ${{ github.event_name != 'release' }}
 
       - name: Adjuntar el zip a la release
         if: github.event_name == 'release'
