@@ -38,7 +38,7 @@ abstract class Migracion {
 				'post_status'      => 'any',
 				'numberposts'      => 1,
 				'fields'           => 'ids',
-				'suppress_filters' => true,
+				'suppress_filters' => true, // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.SuppressFilters_suppress_filters -- deliberate: the entry in any language, WPML must not narrow it to the request's or a duplicate would be created.
 			)
 		);
 		$args = array_merge( $datos, array( 'post_name' => $slug, 'post_type' => $tipo ) );
