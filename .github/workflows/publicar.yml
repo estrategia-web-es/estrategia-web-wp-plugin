@@ -103,9 +103,13 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
           BUILD_DIR: ${{ env.BUILD_DIR }}
           ASSETS_DIR: .wordpress-org
-          GENERATE_ZIP: true
+        # These two are INPUTS of the action, not env: as env they were ignored
+        # and the first dry run (29-11-2026) tried to commit to the real SVN;
+        # only the fake credentials stopped it.
+        with:
+          generate-zip: true
           # En seco (workflow_dispatch): lista lo que subiría, sin subir.
-          DRY_RUN: ${{ github.event_name != 'release' }}
+          dry-run: ${{ github.event_name != 'release' }}
 
       - name: Adjuntar el zip a la release
         if: github.event_name == 'release'
