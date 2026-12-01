@@ -65,7 +65,9 @@ site's README says why.
 | Maintenance | **MainWP Child** (`mainwp-child`) | BY HAND, from our MainWP dashboard | updates and backups from one panel. Never left active and unconnected: until it is connected, any MainWP dashboard can claim it. Installed and connected in one sitting |
 | Multilingual | **WPML** (+ String Translation) | by hand, only if the site is bilingual | paid licence per site; section 5 |
 
-Not part of the stack: `sg-ai-studio` (SiteGround installs it; left as is).
+**Removed:** `sg-ai-studio` (SiteGround installs it; we do not use it:
+David, 01-12-2026, «ai studio fuera»). The same deployer step deactivates
+and deletes it (espana-coopera: `QUITAR`).
 A site's deployer keeps this list in code (espana-coopera:
 `TERCEROS` in `tools/desplegar.mjs`, step «terceros», which installs and
 activates the automatic ones and prints the status of all).
