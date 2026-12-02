@@ -34,3 +34,7 @@
 /.github export-ignore
 /modules/*/tests export-ignore
 /modules/*/README.md export-ignore
+
+# If WordPress.org objects to modules/despliegue (rule 8, issue #43), uncomment
+# this line: the package published there goes out without the module.
+# /modules/despliegue export-ignore

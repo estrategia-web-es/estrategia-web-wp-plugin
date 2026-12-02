@@ -1,0 +1,253 @@
+<?php
+/**
+ * Called by pure.test.mjs with the machine's PHP (no WordPress). Runs the
+ * classes of modules/despliegue against stubs and temp folders; prints JSON.
+ */
+define( 'ABSPATH', sys_get_temp_dir() . '/dsp-' . getmypid() . '/wp/' );
+define( 'WP_PLUGIN_DIR', ABSPATH . 'wp-content/plugins' );
+define( 'WP_CONTENT_DIR', ABSPATH . 'wp-content' );
+$T = sys_get_temp_dir() . '/dsp-' . getmypid();
+mkdir( ABSPATH . 'wp-content/plugins', 0777, true );
+define( 'ARRAY_A', 'ARRAY_A' );
+define( 'ARRAY_N', 'ARRAY_N' );
+
+$GLOBALS['opts']    = array();
+$GLOBALS['actions'] = array();
+function add_option( $k, $v ) {
+	if ( array_key_exists( $k, $GLOBALS['opts'] ) ) {
+		return false;
+	}
+	$GLOBALS['opts'][ $k ] = $v;
+	return true;
+}
+function get_option( $k, $d = false ) {
+	return $GLOBALS['opts'][ $k ] ?? $d;
+}
+function update_option( $k, $v ) {
+	$GLOBALS['opts'][ $k ] = $v;
+	return true;
+}
+function delete_option( $k ) {
+	unset( $GLOBALS['opts'][ $k ] );
+}
+function do_action( $h ) {
+	$GLOBALS['actions'][] = $h;
+}
+function wp_cache_flush() {
+	$GLOBALS['actions'][] = 'flush';
+}
+function sg_cachepress_purge_cache() {
+	$GLOBALS['actions'][] = 'sg';
+}
+function w3tc_flush_all() {
+	$GLOBALS['actions'][] = 'w3tc';
+}
+function wp_get_current_user() {
+	return new class() {
+		public $user_login = 'tafona';
+		public function exists() {
+			return true;
+		}
+	};
+}
+function wp_json_encode( $v ) {
+	return json_encode( $v );
+}
+function wp_mkdir_p( $d ) {
+	return is_dir( $d ) || mkdir( $d, 0777, true );
+}
+function wp_normalize_path( $p ) {
+	return str_replace( '\\', '/', $p );
+}
+function untrailingslashit( $p ) {
+	return rtrim( $p, '/' );
+}
+function get_theme_root() {
+	return ABSPATH . 'wp-content/themes';
+}
+function error_log_stub() {}
+
+require dirname( __DIR__, 2 ) . '/includes/class-registro.php';
+require dirname( __DIR__, 2 ) . '/includes/class-purga.php';
+require dirname( __DIR__, 2 ) . '/includes/class-copia.php';
+require dirname( __DIR__, 2 ) . '/includes/class-paquete.php';
+use EstrategiaWeb\Despliegue\Copia;
+use EstrategiaWeb\Despliegue\Paquete;
+use EstrategiaWeb\Despliegue\Purga;
+use EstrategiaWeb\Despliegue\Registro;
+
+ini_set( 'error_log', $T . '/php.log' );
+$out = array();
+
+// ---- Paths ----
+$out['rutas'] = array(
+	'ok'        => Paquete::ruta_segura( 'tema/a/b.php', 'tema' ),
+	'dir'       => Paquete::ruta_segura( 'tema/', 'tema' ),
+	'sube'      => Paquete::ruta_segura( 'tema/../x.php', 'tema' ),
+	'sube2'     => Paquete::ruta_segura( 'tema/a/../../x.php', 'tema' ),
+	'absoluta'  => Paquete::ruta_segura( '/etc/passwd', 'tema' ),
+	'otra'      => Paquete::ruta_segura( 'otro/a.php', 'tema' ),
+	'prefijo'   => Paquete::ruta_segura( 'tema2/a.php', 'tema' ),
+	'barra_inv' => Paquete::ruta_segura( 'tema\\..\\a.php', 'tema' ),
+	'unidad'    => Paquete::ruta_segura( 'C:/x.php', 'tema' ),
+	'nul'       => Paquete::ruta_segura( "tema/a\0.php", 'tema' ),
+);
+
+// ---- Deploy, swap, roll-back, undo ----
+$raiz = ABSPATH . 'wp-content/themes';
+mkdir( $raiz . '/mitema', 0777, true );
+file_put_contents( $raiz . '/mitema/style.css', 'v0' );
+$zip = static function ( string $name, array $files ) use ( $T ): string {
+	$p = $T . '/' . $name . '.zip';
+	@unlink( $p );
+	$z = new ZipArchive();
+	$z->open( $p, ZipArchive::CREATE );
+	foreach ( $files as $f => $c ) {
+		$z->addFromString( $f, $c );
+	}
+	$z->close();
+	return $p;
+};
+$sha  = static fn( $p ) => hash_file( 'sha256', $p );
+$ok   = static fn() => '';
+$cont = static fn( $f ) => is_file( $f ) ? file_get_contents( $f ) : null;
+
+$z1 = $zip( 'v1', array( 'mitema/style.css' => 'v1', 'mitema/inc/a.php' => '<?php // a' ) );
+$r  = Paquete::desplegar( 'tema', 'mitema', $z1, str_repeat( '0', 64 ), null, $ok );
+$out['sha_mal'] = array( $r['ok'], $cont( "$raiz/mitema/style.css" ), is_dir( "$raiz/mitema.nou" ) );
+
+$zmal = $zip( 'mal', array( 'mitema/style.css' => 'x', 'mitema/../../evil.php' => '<?php' ) );
+$r    = Paquete::desplegar( 'tema', 'mitema', $zmal, $sha( $zmal ), null, $ok );
+$out['ruta_sale'] = array( $r['ok'], $r['detalle'], $cont( "$raiz/mitema/style.css" ), file_exists( ABSPATH . 'wp-content/evil.php' ), file_exists( "$raiz/evil.php" ), is_dir( "$raiz/mitema.nou" ) );
+
+$zotra = $zip( 'otra', array( 'otra/style.css' => 'x' ) );
+$r     = Paquete::desplegar( 'tema', 'mitema', $zotra, $sha( $zotra ), null, $ok );
+$out['otra_carpeta'] = array( $r['ok'], $cont( "$raiz/mitema/style.css" ) );
+
+$zsin = $zip( 'sin', array( 'mitema/index.php' => '<?php' ) );
+$r    = Paquete::desplegar( 'tema', 'mitema', $zsin, $sha( $zsin ), null, $ok );
+$out['sin_style'] = array( $r['ok'], $cont( "$raiz/mitema/style.css" ), is_dir( "$raiz/mitema.nou" ) );
+
+$r = Paquete::desplegar( 'tema', 'mitema', $z1, $sha( $z1 ), null, $ok );
+$out['v1'] = array( $r['ok'], $cont( "$raiz/mitema/style.css" ), $cont( "$raiz/mitema/inc/a.php" ), $cont( "$raiz/mitema.ant/style.css" ), is_dir( "$raiz/mitema.nou" ) );
+
+$z2 = $zip( 'v2', array( 'mitema/style.css' => 'v2' ) );
+$r  = Paquete::desplegar( 'tema', 'mitema', $z2, strtoupper( $sha( $z2 ) ), null, static fn() => 'AVISO: sin conexión' );
+$out['v2'] = array( $r['ok'], $r['visita'], $cont( "$raiz/mitema/style.css" ), $cont( "$raiz/mitema.ant/style.css" ), file_exists( "$raiz/mitema.ant/inc/a.php" ) );
+
+// A visit that fails: the old one is back, in that same call, and the broken one is gone.
+$z3 = $zip( 'v3', array( 'mitema/style.css' => 'v3-roto' ) );
+$r  = Paquete::desplegar( 'tema', 'mitema', $z3, $sha( $z3 ), null, static fn() => 'http://x/ contesta 500.' );
+$out['revierte'] = array( $r['ok'], $r['revertido'], $cont( "$raiz/mitema/style.css" ), is_dir( "$raiz/mitema.fallo" ), is_dir( "$raiz/mitema.nou" ) );
+
+// Undo, and undo again (it swaps). A roll-back leaves no .ant, so one more good deploy first.
+$z5 = $zip( 'v4', array( 'mitema/style.css' => 'v4' ) );
+Paquete::desplegar( 'tema', 'mitema', $z5, $sha( $z5 ), null, $ok );
+$d1 = Paquete::deshacer( 'tema', 'mitema' );
+$out['deshacer'] = array( $d1['ok'], $cont( "$raiz/mitema/style.css" ), $cont( "$raiz/mitema.ant/style.css" ) );
+$d2 = Paquete::deshacer( 'tema', 'mitema' );
+$out['deshacer_2'] = array( $d2['ok'], $cont( "$raiz/mitema/style.css" ), $cont( "$raiz/mitema.ant/style.css" ) );
+$out['deshacer_sin_ant'] = Paquete::deshacer( 'tema', 'otro-que-no-existe' )['ok'];
+$out['slug_malo'] = array( Paquete::deshacer( 'tema', '../x' )['ok'], Paquete::desplegar( 'tema', '../x', $z1, $sha( $z1 ) )['ok'], Paquete::desplegar( 'cosa', 'x', $z1, $sha( $z1 ) )['ok'] );
+
+// A first install (nothing there before) that fails the visit leaves nothing behind.
+$z4 = $zip( 'nuevo', array( 'nuevo/style.css' => 'n' ) );
+$r  = Paquete::desplegar( 'tema', 'nuevo', $z4, $sha( $z4 ), null, static fn() => 'roto' );
+$out['nuevo_roto'] = array( $r['ok'], $r['revertido'], file_exists( "$raiz/nuevo" ), file_exists( "$raiz/nuevo.fallo" ) );
+
+// ---- Lock and log ----
+$out['bloqueo'] = array( Registro::bloquear(), Registro::bloquear() );
+Registro::liberar();
+$out['bloqueo_libre'] = Registro::bloquear();
+$GLOBALS['opts'][ Registro::OPT_LOCK ] = time() - 10000;
+$out['bloqueo_caducado'] = Registro::bloquear();
+Registro::liberar();
+Registro::anotar( 'paquete', 'ok', 'v1.2.3', 'abc', 'x' );
+$lin = Registro::lineas()[0];
+$out['registro'] = array( $lin['quien'], $lin['operacion'], $lin['release'], $lin['hash'], (bool) preg_match( '/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/', $lin['cuando'] ) );
+
+// ---- Purge ----
+$GLOBALS['actions'] = array();
+$out['purga'] = array( Purga::ejecutar(), $GLOBALS['actions'] );
+
+// ---- Dump: folder, chunks, resume, last 5 ----
+class FakeWpdb {
+	public $prefix = 'wp_';
+	public $dbname = 'db';
+	public $last_error = '';
+	public $pausa = 0;
+	public $datos = array(
+		'wp_a' => array( array( 'id' => 1, 'v' => "it's" ), array( 'id' => 2, 'v' => null ) ),
+		'wp_b' => array( array( 'id' => 1, 'v' => 'x' ) ),
+		'wp_c' => array( array( 'id' => 1, 'v' => 'y' ) ),
+	);
+	public function esc_like( $s ) {
+		return $s;
+	}
+	public function prepare( $q, ...$a ) {
+		$i = 0;
+		return preg_replace_callback( '/%[sd]/', static function ( $m ) use ( &$i, $a ) { return "'" . $a[ $i++ ] . "'"; }, $q );
+	}
+	public function get_col( $q ) {
+		return array_keys( $this->datos );
+	}
+	public function get_row( $q, $m = null ) {
+		preg_match( '/`(\w+)`/', $q, $t );
+		return array( $t[1], "CREATE TABLE `{$t[1]}` (id int)" );
+	}
+	public function get_results( $q, $m = null ) {
+		usleep( $this->pausa );
+		if ( false !== strpos( $q, 'SHOW KEYS' ) ) {
+			return array( array( 'Column_name' => 'id', 'Seq_in_index' => 1 ) );
+		}
+		preg_match( '/FROM `(\w+)`.*LIMIT \'(\d+)\' OFFSET \'(\d+)\'/', $q, $x );
+		return array_slice( $this->datos[ $x[1] ], (int) $x[3], (int) $x[2] );
+	}
+	public function _real_escape( $s ) {
+		return addslashes( $s );
+	}
+}
+$wpdb = new FakeWpdb();
+
+$c = Copia::carpeta( $T . '/no-existe-ni-se-puede-escribir', $T . '/dentro' );
+$out['carpeta_dentro'] = array(
+	false === $c['fuera_de_raiz'],
+	preg_match( '#/copias-[0-9a-f]{24}$#', $c['dir'] ) === 1,
+	is_file( $c['dir'] . '/.htaccess' ) && false !== strpos( file_get_contents( $c['dir'] . '/.htaccess' ), 'Deny from all' ),
+	is_file( $c['dir'] . '/index.php' ),
+);
+$GLOBALS['opts'] = array();
+mkdir( $T . '/fuera' );
+$c2 = Copia::carpeta( $T . '/fuera', $T . '/dentro2' );
+$out['carpeta_fuera'] = array( $c2['fuera_de_raiz'], strpos( $c2['dir'], $T . '/fuera/copias-' ) === 0, is_dir( $T . '/dentro2' ) );
+$carp = $c2;
+
+// All in one go.
+$entera = Copia::trabajar( null, 30, $carp );
+$sql    = file_get_contents( $carp['dir'] . '/copia-' . $entera['id'] . '.sql' );
+$out['copia_entera'] = array( $entera['ok'], $entera['completa'], $entera['bytes'] === strlen( $sql ), $entera['sha256'] === hash( 'sha256', $sql ), substr_count( $sql, 'DROP TABLE' ) );
+$out['copia_sql'] = array( false !== strpos( $sql, "('1','it\\'s')" ), false !== strpos( $sql, "('2',NULL)" ), is_file( $carp['dir'] . '/copia-' . $entera['id'] . '.sql.part' ) );
+
+// In pieces: each call stops by time and the next one goes on.
+$wpdb->pausa = 700000;
+$partes = 0;
+$r      = Copia::trabajar( null, 1, $carp );
+$id     = $r['id'];
+$primera = array( $r['ok'], $r['completa'] );
+while ( ! $r['completa'] && $partes < 20 ) {
+	$partes++;
+	$r = Copia::trabajar( $id, 1, $carp );
+}
+$trozos = file_get_contents( $carp['dir'] . '/copia-' . $id . '.sql' );
+$norm   = static fn( $s ) => preg_replace( '/^-- .*$/m', '', $s );
+$out['copia_trozos'] = array( $primera, $partes > 0, $r['completa'], $norm( $trozos ) === $norm( $sql ) );
+$out['copia_id_malo'] = Copia::trabajar( 'no-existe', 1, $carp )['ok'];
+
+// Only the last 5 are kept.
+$wpdb->pausa = 0;
+for ( $i = 0; $i < 6; $i++ ) {
+	Copia::trabajar( null, 30, $carp );
+}
+$out['cinco'] = array( count( Copia::lista() ), count( glob( $carp['dir'] . '/copia-*.sql' ) ) );
+
+echo json_encode( $out );
