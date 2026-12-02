@@ -26,7 +26,10 @@ jobs:
 
   revisar:
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && !github.event.pull_request.draft && github.event.pull_request.user.type != 'Bot')
-    permissions: { contents: read, pull-requests: write, issues: write, id-token: write }
+    # actions: read since tafona#45: without it GitHub rejects the whole file at startup
+    # («startup_failure», 1 s), so not even «trabajar» runs. When Tafona's
+    # plantilla/tafona.yml changes permissions, copy them here.
+    permissions: { contents: read, pull-requests: write, issues: write, id-token: write, actions: read }
     uses: estrategia-web-es/tafona/.github/workflows/revisar.yml@main
     with:
       pr: ${{ inputs.pr || format('{0}', github.event.pull_request.number) }}
