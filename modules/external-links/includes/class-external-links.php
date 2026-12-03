@@ -34,9 +34,11 @@
  * What is NOT touched:
  * - relative links, anchors (#), mailto:, tel:, sms:, javascript: and any
  *   other scheme that is not http(s);
- * - links that ALREADY have a target (any, _self included): whoever set it
- *   decided. That way the cookie notice's «Powered by», which carries its own
- *   target, rel and notice, does not come out duplicated.
+ * - links with a target other than _blank (_self…): whoever set it decided.
+ *   One that already has target="_blank" (the forms' privacy link, a
+ *   hand-written one, internal or external) keeps its target and gets only
+ *   noopener and the notice, unless its accessible name already has it: that
+ *   way the cookie notice's «Powered by» does not come out duplicated.
  *
  * Accessibility: aria-label, not a hidden <span>. The Tag Processor does not
  *   insert HTML, only attributes, so the accessible name is rebuilt: the
@@ -113,7 +115,19 @@ final class External_Links {
 		while ( $p->next_tag( 'A' ) ) {
 			++$i;
 			$href = $p->get_attribute( 'href' );
-			if ( ! is_string( $href ) || null !== $p->get_attribute( 'target' ) ) {
+			if ( ! is_string( $href ) ) {
+				continue;
+			}
+			$target = $p->get_attribute( 'target' );
+			if ( null !== $target ) {
+				// A link that ALREADY opens a new tab (the forms' privacy link, a hand-written
+				// target) only gets the notice and noopener; its target is not touched. Any other target: untouched.
+				if ( ! is_string( $target ) || '_blank' !== strtolower( trim( $target ) ) ) {
+					continue;
+				}
+				$rel = $p->get_attribute( 'rel' );
+				$p->set_attribute( 'rel', self::add_rel( is_string( $rel ) ? $rel : '', 'noopener' ) );
+				self::add_notice( $p, $texts[ $i ] ?? '', $notice );
 				continue;
 			}
 			// 2.15.0: a document of the site itself (the PDF of a price list) opens in a new tab too,
@@ -124,21 +138,27 @@ final class External_Links {
 			$p->set_attribute( 'target', '_blank' );
 			$rel = $p->get_attribute( 'rel' );
 			$p->set_attribute( 'rel', self::add_rel( is_string( $rel ) ? $rel : '', 'noopener' ) );
-
-			if ( null !== $p->get_attribute( 'aria-labelledby' ) ) {
-				continue;
-			}
-			$label = $p->get_attribute( 'aria-label' );
-			if ( is_string( $label ) && '' !== trim( $label ) ) {
-				$p->set_attribute( 'aria-label', trim( $label ) . ' ' . $notice );
-				continue;
-			}
-			$text = $texts[ $i ] ?? '';
-			if ( '' !== $text ) {
-				$p->set_attribute( 'aria-label', $text . ' ' . $notice );
-			}
+			self::add_notice( $p, $texts[ $i ] ?? '', $notice );
 		}
 		return $p->get_updated_html();
+	}
+
+	/** Sets the aria-label with the notice, unless the accessible name already has it or aria-labelledby decides it. */
+	private static function add_notice( \WP_HTML_Tag_Processor $p, string $text, string $notice ): void {
+		if ( null !== $p->get_attribute( 'aria-labelledby' ) ) {
+			return;
+		}
+		$label = $p->get_attribute( 'aria-label' );
+		if ( is_string( $label ) && '' !== trim( $label ) ) {
+			if ( ! str_contains( $label, $notice ) ) {
+				$p->set_attribute( 'aria-label', trim( $label ) . ' ' . $notice );
+			}
+			return;
+		}
+		// The «Powered by» text already includes the notice in a hidden span.
+		if ( '' !== $text && ! str_contains( $text, $notice ) ) {
+			$p->set_attribute( 'aria-label', $text . ' ' . $notice );
+		}
 	}
 
 	/**

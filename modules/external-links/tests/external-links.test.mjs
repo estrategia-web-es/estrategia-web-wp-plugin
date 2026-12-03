@@ -55,6 +55,8 @@ const CONTENT = `
 <a id="x-relkeep" href="https://patrocinador.test/" rel="nofollow sponsored">Con rel</a>
 <a id="x-aria" href="https://maps.google.com/?q=x" aria-label="Cómo llegar">Mapa</a>
 <a id="x-img" href="https://instagram.com/x"><img src="/x.png" alt="Instagram"></a>
+<a id="x-blank-int" href="/privacidad/" target="_blank" rel="noopener">política de privacidad</a>
+<a id="x-blank-labelled" href="/privacidad/" target="_blank" rel="noopener" aria-label="política de privacidad ${NOTICE}">política de privacidad</a>
 <a id="x-pdf" href="/wp-content/uploads/carta.pdf">Carta de serveis</a>
 <a id="x-pdf-dl" href="/wp-content/uploads/carta.pdf" download>Descarregau</a>
 </p>`;
@@ -110,6 +112,14 @@ test("with target it is not touched; with rel noopener is appended; with aria-la
   assert.equal(rel.rel, "nofollow sponsored noopener");
   assert.equal(anchor(text, "x-aria")["aria-label"], `Cómo llegar ${NOTICE}`);
   assert.equal(anchor(text, "x-img")["aria-label"], `Instagram ${NOTICE}`);
+});
+
+test("a link that already has target=_blank (hand-written, like the forms' privacy link) gets the notice and keeps its target; not twice", () => {
+  const a = anchor(text, "x-blank-int");
+  assert.equal(a.target, "_blank");
+  assert.equal(a.rel, "noopener");
+  assert.equal(a["aria-label"], `política de privacidad ${NOTICE}`);
+  assert.equal(anchor(text, "x-blank-labelled")["aria-label"], `política de privacidad ${NOTICE}`);
 });
 
 test("a document of the site itself (2.15.0, the PDF of a price list) opens in a new tab; with «download», not", () => {
