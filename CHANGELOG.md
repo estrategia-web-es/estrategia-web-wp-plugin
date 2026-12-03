@@ -9,6 +9,43 @@ The history of the forms up to their 1.0.0 is in
 [modules/forms/CHANGELOG.md](modules/forms/CHANGELOG.md), and that of the
 four blocks, in the theme README (armazon-wp-padre, «Versions»).
 
+## 2.23.1 — 03-12-2026 (wp estrategia sembrar: what the first pilot found)
+
+**What each site must do:** nothing. A site that moves to `sembrar` now asks
+`--pisar` only for what was really edited in the admin (and, for a site whose
+old translations' fingerprints were already broken under `cargar.mjs`, for
+those; see modules/migraciones/README.md, «Moving a site»).
+
+The first pilot (a site with WPML, 03-12-2026) did not leave the same content,
+for four reasons, all fixed here, each with its level 1 case and its check in
+the workbench (`tests/sembrar-playground.mjs`, 28 of 28):
+
+- **The photo of a slug is the original of the main language, never WPML's
+  copy** (`Plan::medio()`). Giving a photo to a Catalan entry makes WPML
+  create a Catalan copy of the attachment with the same slug; the next
+  seeding took the newest one and pointed the Spanish pages and entries at
+  the copies. Now a copy (an attachment that is a translation) is never taken
+  for the main language; the translated entries use WPML's copy in their
+  language if there is one (else the original), so they are not rewritten on
+  every seeding either. Edge case: only copies left → the newest, with a
+  warning.
+- **Fingerprints of the sites' old `idiomas.php`.** It fingerprints settings
+  without normalising values, so `ajustes` and `portada` showed as edited
+  with nobody touching them. `Huellas::casar()` accepts the stored fingerprint
+  computed either way, and the group is saved back in the new form after it
+  is seeded (so the old form is matched once). And an entry **without** a
+  fingerprint (forms the old load left without one) is **adopted** when the
+  seed would not change it, instead of a conflict; without one and
+  different, it still is a conflict.
+- **Term names compared decoded** (`Plan::mismo_nombre()`): WordPress stores
+  «&» as «&amp;», and that was a conflict (or an «actualizar» in the
+  translation) on every seeding.
+- **One seeding is enough on an empty WordPress**: a content type the «tipos»
+  phase creates is registered in the same run (content-types:
+  `Registrar::register()` can run again and only takes what it has not
+  registered yet, `Registrar::pending()`); before, «colecciones» stopped with
+  «no existe el tipo».
+
 ## 2.23.0 — 03-12-2026 (wp estrategia sembrar: the seed, inside the plugin)
 
 **Order:** after 2.22.0 (forms «Casillas», #48); this branch is rebased on it.

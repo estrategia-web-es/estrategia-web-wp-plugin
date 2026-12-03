@@ -12,6 +12,8 @@
 require '/wordpress/wp-load.php';
 wp_set_current_user( 1 );
 global $wpdb;
+// Huellas only loads under WP-CLI (module.php); these steps are plain requests.
+require_once dirname( __DIR__, 2 ) . '/includes/class-huellas.php';
 
 $step = $argv[1] ?? '';
 $out  = array();
@@ -105,6 +107,72 @@ switch ( $step ) {
 		// And now someone edits in the admin: the page and the site's name.
 		wp_update_post( array( 'ID' => (int) $p->ID, 'post_content' => '<!-- wp:paragraph --><p>Editado a mano</p><!-- /wp:paragraph -->' ) );
 		update_option( 'blogname', 'Cambiado en el panel' );
+		break;
+
+	// Right after the FIRST seeding on the empty site: the pilot's cases (lacasadelossmith-web, 03-12-2026).
+	case 'piloto':
+		$logo = ew_post( 'attachment', 'marca-logo-png' );
+		$trab = ew_post( 'eweb_portfolio', 'trabajo-uno' );
+		$term = $wpdb->get_row( "SELECT t.term_id, t.name FROM {$wpdb->terms} t JOIN {$wpdb->term_taxonomy} tt ON tt.term_id = t.term_id WHERE tt.taxonomy = 'eweb_portfolio_category' AND t.slug = 'pre-post'" );
+		$out  = array(
+			'entorno'     => wp_get_environment_type(),
+			// 4. The type the «tipos» phase creates, used by «colecciones» in the same run.
+			'una_siembra' => array( $trab ? $trab->post_title : null, $trab && (int) get_post_meta( (int) $trab->ID, '_thumbnail_id', true ) === (int) $logo->ID, $term ? $term->name : null ),
+		);
+		// 1. What WPML does when a Catalan entry gets a photo: a Catalan COPY of the
+		// attachment, same slug, a translation of the original; the Catalan entry
+		// points at it. Made by hand: the WPML copy of the workbench does not
+		// duplicate media on its own. Its fingerprint is saved again, as the
+		// seeding's own save would have left it.
+		if ( isset( $GLOBALS['sitepress'] ) ) {
+			global $sitepress;
+			$copia = wp_insert_attachment( array( 'post_title' => $logo->post_title, 'post_mime_type' => get_post_mime_type( (int) $logo->ID ), 'post_status' => 'inherit' ), (string) get_attached_file( (int) $logo->ID ) );
+			$wpdb->update( $wpdb->posts, array( 'post_name' => 'marca-logo-png' ), array( 'ID' => $copia ) );
+			// The language rows by SQL: this WPML does not translate attachments
+			// (sitepress' own calls leave no row), the sites' does.
+			$icl  = "{$wpdb->prefix}icl_translations";
+			$wpdb->query( "DELETE FROM {$icl} WHERE element_type = 'post_attachment' AND element_id IN (" . (int) $logo->ID . ',' . (int) $copia . ')' );
+			$trid = 1 + (int) $wpdb->get_var( "SELECT MAX(trid) FROM {$icl}" );
+			$wpdb->insert( $icl, array( 'element_type' => 'post_attachment', 'element_id' => (int) $logo->ID, 'trid' => $trid, 'language_code' => 'es', 'source_language_code' => null ) );
+			$wpdb->insert( $icl, array( 'element_type' => 'post_attachment', 'element_id' => $copia, 'trid' => $trid, 'language_code' => 'ca', 'source_language_code' => 'es' ) );
+			$out['filas'] = $wpdb->get_results( $wpdb->prepare( "SELECT element_id, trid, language_code, source_language_code FROM {$icl} WHERE element_type = 'post_attachment' AND trid = %d", $trid ) );
+			$ca_ids = array();
+			foreach ( array( array( 'post', 'bienvenida' ), array( 'eweb_portfolio', 'trabajo-uno' ) ) as list( $type, $slug ) ) {
+				$es = ew_post( $type, $slug );
+				$ca = $es ? ew_pair( "post_{$type}", (int) $es->ID, 'ca' ) : 0;
+				if ( $ca ) {
+					update_post_meta( $ca, '_thumbnail_id', $copia );
+					\EstrategiaWeb\Migraciones\Huellas::guardar_entrada( $ca );
+					$ca_ids[] = $ca;
+				}
+			}
+			$out['copia'] = array( $copia, $ca_ids );
+			file_put_contents( '/ewout/copia.json', wp_json_encode( array( 'logo' => (int) $logo->ID, 'copia' => $copia, 'ca' => $ca_ids ) ) );
+		}
+		// 2b. The form as the old load left it: no fingerprint.
+		$form = ew_post( 'eweb_form', 'contacto' );
+		delete_post_meta( (int) $form->ID, '_semilla_huella' );
+		// 2a. The settings fingerprints as the sites' idiomas.php made them: get_option(), not normalised.
+		$h = (array) get_option( 'semilla_huellas', array() );
+		foreach ( array( 'ajustes', 'portada' ) as $g ) {
+			$h[ $g ] = md5( wp_json_encode( array_map( 'get_option', \EstrategiaWeb\Migraciones\Huellas::GRUPOS[ $g ] ) ) );
+		}
+		$out['vieja_distinta'] = $h['ajustes'] !== \EstrategiaWeb\Migraciones\Huellas::de_grupo( 'ajustes' );
+		update_option( 'semilla_huellas', $h, false );
+		break;
+
+	// After the next seeding: nothing of that was a conflict, and nothing moved.
+	case 'piloto2':
+		$c    = json_decode( (string) file_get_contents( '/ewout/copia.json' ), true ) ?: array();
+		$logo = (int) ( $c['logo'] ?? ew_post( 'attachment', 'marca-logo-png' )->ID );
+		$p    = ew_post( 'page', 'inicio' );
+		$out  = array(
+			'es'      => array_map( static fn( $x ) => (int) get_post_meta( (int) ew_post( $x[0], $x[1] )->ID, '_thumbnail_id', true ) === $logo, array( array( 'post', 'bienvenida' ), array( 'eweb_portfolio', 'trabajo-uno' ) ) ),
+			'portada' => array( (int) ew_opt( 'site_logo' ) === $logo, false !== strpos( $p->post_content, '"id":' . $logo ) ),
+			'ca'      => array_map( static fn( $id ) => (int) get_post_meta( (int) $id, '_thumbnail_id', true ) === (int) ( $c['copia'] ?? -1 ), (array) ( $c['ca'] ?? array() ) ),
+			'form'    => '' !== get_post_meta( (int) ew_post( 'eweb_form', 'contacto' )->ID, '_semilla_huella', true ),
+			'ajustes' => ( (array) ew_opt( 'semilla_huellas' ) )['ajustes'] === \EstrategiaWeb\Migraciones\Huellas::de_grupo( 'ajustes' ),
+		);
 		break;
 
 	case 'editada':

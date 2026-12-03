@@ -1,0 +1,26 @@
+{
+  "template": "portfolio",
+  "prefix": "eweb_",
+  "name": "eweb_portfolio",
+  "slug": { "en": "work", "es": "trabajo", "ca": "treball" },
+  "has_archive": false,
+  "labels": {
+    "singular": { "en": "Work", "es": "Trabajo", "ca": "Treball" },
+    "plural": { "en": "Works", "es": "Trabajos", "ca": "Treballs" }
+  },
+  "icon": "dashicons-camera",
+  "supports": ["title", "editor", "thumbnail", "excerpt", "page-attributes", "custom-fields", "revisions"],
+  "menu_position": 25,
+  "taxonomies": [
+    {
+      "name": "eweb_portfolio_category",
+      "slug": { "en": "works", "es": "trabajos-de", "ca": "treballs-de" },
+      "labels": {
+        "singular": { "en": "Work category", "es": "Categoría de trabajos", "ca": "Categoria de treballs" },
+        "plural": { "en": "Work categories", "es": "Categorías de trabajos", "ca": "Categories de treballs" }
+      },
+      "hierarchical": true
+    }
+  ],
+  "fields": []
+}

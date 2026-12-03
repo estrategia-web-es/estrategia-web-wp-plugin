@@ -4,7 +4,7 @@ Tags: cookie consent, contact form, redirects, schema, gdpr
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 2.23.0
+Stable tag: 2.23.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -85,6 +85,9 @@ Its settings, yes. Your data (form submissions, redirects, company details) is k
 The cookie list includes an extract of the Open Cookie Database (https://github.com/jkwakman/Open-Cookie-Database), © Jan Kwakman and contributors, Apache License 2.0. Details in modules/consent/data/NOTICE.
 
 == Changelog ==
+
+= 2.23.1 =
+* Content migrations: «wp estrategia sembrar» no longer points pages at the translated copy of a photo, no longer reports changes nobody made (settings fingerprinted by older tools, items loaded without a fingerprint, names with «&»), and one run is enough on an empty site that creates its own content types.
 
 = 2.23.0 =
 * Content migrations module (still off by default): a new WP-CLI command, «wp estrategia sembrar <folder>», applies a site's starting content from a folder of files (pages, collections, menus, forms, patterns, photos, settings and its translations with WPML), safe to repeat and without overwriting what was edited in the admin.

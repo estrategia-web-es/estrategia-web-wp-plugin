@@ -155,6 +155,39 @@ $out['cambia'] = array(
 	Plan::cambia( $actual, array_merge( $same, array( 'post_content' => 'x' ) ), 'b' ),
 );
 
+// The pilot of lacasadelossmith-web (03-12-2026), one case per failure.
+// 1. The attachment of a slug: the original of the main language, never WPML's copy.
+$orig         = array( 'id' => 10, 'url' => 'u10', 'idioma' => 'es', 'origen' => '' );
+$copia        = array( 'id' => 12, 'url' => 'u12', 'idioma' => 'ca', 'origen' => 'es' );
+$suelto       = array( 'id' => 5, 'url' => 'u5', 'idioma' => '', 'origen' => '' );
+$resubido     = array( 'id' => 14, 'url' => 'u14', 'idioma' => 'es', 'origen' => '' );
+$out['medio'] = array(
+	Plan::medio( array( $orig, $copia ), 'es' ),
+	Plan::medio( array( $copia, $orig ), 'es' )[0],
+	Plan::medio( array( $suelto ), 'es' )[0],
+	Plan::medio( array( $orig, $copia, $resubido ), 'es' )[0],
+	Plan::medio( array( $copia ), 'es' )[0],
+	'' !== Plan::medio( array( $copia ), 'es' )[1],
+	'' !== Plan::medio( array( $orig, $resubido ), 'es' )[1],
+	Plan::medio( array(), 'es' )[0],
+);
+// 2a. A settings fingerprint saved the old way (idiomas.php, not normalised) still matches.
+$valores      = array( 'Web', 'Lema', array( 'allow_svg' => true, 'n' => 3 ), false );
+$vieja        = Huellas::de_valores( $valores, false );
+$nueva        = Huellas::de_valores( $valores );
+$out['casar'] = array( $vieja !== $nueva, Huellas::casar( $vieja, $valores ) === $vieja, Huellas::casar( $nueva, $valores ) === $nueva, Huellas::casar( 'otra', $valores ) === $nueva, Huellas::casar( '', $valores ) === $nueva );
+// 2b. No fingerprint: adopted if the seed would not change it; a conflict if it would.
+$out['adoptar'] = array(
+	Huellas::decidir( '', 'b', 'contacto', array(), false, false )[0],
+	Huellas::decidir( '', 'b', 'contacto', array(), false, true )[0],
+	Huellas::decidir( 'a', 'b', 'contacto', array(), false, false )[0],
+);
+// 3. A term name as WordPress stores it (entities) against the seed's.
+$out['nombre'] = array( Plan::mismo_nombre( 'Pre &amp; Post', 'Pre & Post' ), Plan::mismo_nombre( 'L&#039;Alqueria', "L'Alqueria" ), Plan::mismo_nombre( 'Pre &amp; Post', 'Pre and Post' ) );
+// 4. A type created in this run is registered in this run: only those not registered yet.
+require dirname( __DIR__, 3 ) . '/content-types/includes/class-registrar.php';
+$out['pendientes'] = array_keys( \EstrategiaWeb\ContentTypes\Registrar::pending( array( 'eweb_a' => array(), 'eweb_b' => array() ), array( 'eweb_a', 'eweb_a_category' ) ) );
+
 // The test seed, read.
 $s                 = new Semilla( dirname( __DIR__ ) . '/semilla' );
 $out['semilla']    = array( $s->languages(), $s->media_files(), $s->files( 'paginas', '.html' ), $s->json( 'paginas.json' )['portada'] );

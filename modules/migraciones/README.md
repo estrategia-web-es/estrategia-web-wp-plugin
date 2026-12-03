@@ -140,7 +140,16 @@ Common to the four: switch the `migraciones` module on; in the deploy, upload
 options `--solo`, `--pagina` and `--formulario` become `--fases`; and once the
 pilot is fine, delete `cargar.mjs`, `decidir.mjs`, `tipos.mjs`, `idiomas.mjs`,
 `idiomas.php`, `puente.php` and their tests. The fingerprints already stored
-keep working: same keys, same computation. **Keep the slugs** the old phases
+keep working: same keys, and the computation is NOT always the same, so the
+plugin bridges the two differences the first pilot found (2.23.1,
+[includes/class-huellas.php](includes/class-huellas.php)): a settings
+fingerprint made without normalising (an `idiomas.php` without
+`semilla_huella_normalizar()`) counts as untouched and is rewritten in the
+new form after seeding; and an entry the old load left WITHOUT a fingerprint
+is adopted (no conflict, its fingerprint saved) if the seed would leave it as
+it is, and is a conflict only if it would change it. What neither bridges: a
+fingerprint that was already broken under `cargar.mjs` (it did not match
+there either) is a conflict here too: `--pisar` it once. **Keep the slugs** the old phases
 made (Lavandería's clients: `slug` or the name slugified; its testimonials:
 `opinion-<author>`), or the seed creates new entries next to the old ones. The
 site's local test WordPress, which seeds today with `cargar.mjs` over REST,
@@ -151,7 +160,7 @@ runPHP step per command, with `$_SERVER['argv']` set). Not Playground's own
 
 | Site | What changes |
 |---|---|
-| **lacasadelossmith-web** | `historias.json` → `colecciones/historias.json` (type `portfolio`, taxonomy `portfolio_category`, `extracto` = the place, `imagen`); `ca/historias.json` → `ca/colecciones/historias.json` (`terminos.portfolio_category`, `elementos.<slug>.extracto`). Its `idiomas.php` lacks `semilla_huella_normalizar()`: the first seeding gives ONE false conflict on `portada` → `--pisar=portada` once |
+| **lacasadelossmith-web** | `historias.json` → `colecciones/historias.json` (type `portfolio`, taxonomy `portfolio_category`, `extracto` = the place, `imagen`); `ca/historias.json` → `ca/colecciones/historias.json` (`terminos.portfolio_category`, `elementos.<slug>.extracto`). Its `idiomas.php` lacks `semilla_huella_normalizar()`: since 2.23.1 that is no conflict (above). The pilot (03-12-2026, before 2.23.1) asked `--pisar` in 16 places: `ajustes`, `portada`, `portfolio_category` («&» in a term name), the two forms (no fingerprint) and 11 Catalan translations (its collection's ten elements and one menu). With 2.23.1 the first seeding should ask only for those 11, whose fingerprints were already broken under `cargar.mjs` — and for the forms only if their stored content differs from the seed's. Expected, not yet measured on the site |
 | **lavanderia-mallorca** | `clientes.json` → `colecciones/clientes.json` (`client` + `client_sector` with `"marcador": "sector"`, metas `estrategia_web_client_image_fit` and `_business_type`) and `colecciones/opiniones.json` (`testimonial`, the text as `contenido`, author and rating metas); `sedes.json` → `colecciones/sedes.json` (the keys of `CAMPOS_SEDE` as `meta`, the hours as JSON text, `"imagen": ""`); `en/` → the same tables and `en/colecciones/*`. Each client photo's alt (= its name) moves to `media/alt.json` |
 | **estrategiaweb-es** | testimonios, sedes, portfolio (`"marcador": "categoria-portfolio"`), blog categories and posts → `colecciones/` (posts: type `post`, `contenido_fichero`, `fecha`, `autor`, `destacada`, `comentarios: false`). No languages |
 | **llardestels-web** | `sedes.json` → `colecciones/sedes.json`. No languages |
@@ -176,7 +185,14 @@ and writes.
   not in the battery, ~2-3 min): the REAL command, `wp estrategia sembrar`,
   run by WP-CLI inside one Playground with WPML, on the minimal seed
   [tests/semilla/](tests/semilla/) (es + ca): `--seco` on an empty site
-  writes nothing; seeding with `--activar-idioma`; again, and a third time all
+  writes nothing; seeding with `--activar-idioma` (ONE run on the empty site:
+  the seed's own content type, `tipos-contenido/eweb_portfolio.json`, serves
+  its collection in the same run); then the pilot's cases (2.23.1): WPML's
+  Catalan copy of a photo given to the Catalan entries (made by the step:
+  the workbench's WPML does not copy media), a form without a fingerprint
+  equal to the seed, the settings fingerprints in the old form and a term
+  with «&» — the next seeding has no conflict, the Spanish side keeps the
+  original photo and the Catalan side its copy; again, and a third time all
   «igual»; an edit in the admin that is not overwritten; `--seco --pisar`
   writes nothing; `--pisar` with `--fases`; an unknown phase is an error.
   `EW_WPML_DIR=none` for without WPML. Run it before a pull request that
