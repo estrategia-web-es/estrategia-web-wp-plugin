@@ -234,8 +234,21 @@ shared template with the blanks marked.
   read the `wpml-config.xml` of a plugin activated without its hooks until
   one of its screens is opened; the deployer forces it
   (`WPML_Config::load_config_run`).
-- **GAP — the WPML licence** is paid and per site: who buys it and in whose
-  name is not written down.
+- **The WPML licence is Estrategia Web's** (David, 03-12-2026): a company
+  account on wpml.org with **unlimited sites**, so a client site never buys
+  its own. Each site is registered with its own **site key**, generated in
+  that account (Account › Sites › Add new site, the site's exact URL) and
+  pasted in the site's WPML › Plugins › Register. The account login lives
+  in 1Password, vault «Estrategia Web», item «WPML - cuenta de empresa».
+  The plugin files come from a site that already has them (Lavandería's
+  server, read only: see `lavanderia-mallorca/tests/server.mjs`).
+  **Who and when:** whoever puts WPML on a new site registers it in the same
+  session, staging subdomains included (the key is per URL: when the site
+  moves to its final domain, a new key for that URL). **Trap:** an
+  unregistered WPML works, so nobody notices; it only stops getting updates
+  and its admin keeps a banner. Check it before calling a site done (tested
+  on Lavandería, 03-12-2026):
+  `wp eval 'echo WP_Installer::instance()->get_site_key("wpml") ? "registered" : "NOT registered";'`
 
 ## 6. The seed and content loading
 
