@@ -10,6 +10,10 @@
  *
  * How to maintain:
  * - A new field type: its case in clean() and its limit in MAX_LENGTH.
+ *   Checkboxes (2.22.0) is the exception: it arrives as an ARRAY
+ *   (fields[name][]) and is handled apart, before the scalar path, by
+ *   Choices::pick(). It has no MAX_LENGTH because its value can only be
+ *   made of the options.
  * - Edge case: a NON-required field with a malformed value (an optional
  *   email typed wrong) still gives an error. Empty is fine; wrong is not.
  * - The trap: the limits count characters (mb_strlen), not bytes. With
@@ -52,7 +56,17 @@ final class Validator {
 				continue;
 			}
 			$field['required'] = null === $needed ? ! empty( $field['required'] ) : in_array( $field['name'], $needed, true );
-			$name  = (string) $field['name'];
+			$name = (string) $field['name'];
+			if ( 'checkboxes' === $field['type'] ) {
+				$picked          = Choices::pick( (array) ( $field['options'] ?? array() ), $input[ $name ] ?? array() );
+				$values[ $name ] = $picked['value'];
+				if ( $picked['foreign'] ) {
+					$errors[ $name ] = __( 'Please choose one of the options.', 'estrategiaweb-toolkit' );
+				} elseif ( '' === $picked['value'] && ! empty( $field['required'] ) ) {
+					$errors[ $name ] = __( 'Please choose at least one option.', 'estrategiaweb-toolkit' );
+				}
+				continue;
+			}
 			$raw   = $input[ $name ] ?? '';
 			$raw   = is_scalar( $raw ) ? (string) $raw : '';
 			$value = self::clean( (string) $field['type'], $raw );

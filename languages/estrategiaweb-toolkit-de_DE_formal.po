@@ -165,8 +165,8 @@ msgctxt "module name"
 msgid "Matomo"
 msgstr "Matomo"
 
-#: includes/admin/module-strings.php:28
 #
+#: includes/admin/module-strings.php:28
 msgctxt "module name"
 msgid "Content migrations"
 msgstr "Inhaltsmigrationen"
@@ -345,14 +345,18 @@ msgstr ""
 "Das „ES ▾“ im Header: wechselt die Sprache auf derselben Seite, per Tastatur "
 "bedienbar und mit hreflang. Benötigt WPML; ohne WPML wird nichts angezeigt."
 
-#: includes/admin/module-strings.php:52
 #
+#: includes/admin/module-strings.php:52
 msgctxt "module description"
 msgid ""
 "Serves /llms.txt, the text AI assistants read to describe the site: "
 "generated from the site's name, description and main pages, or written in "
 "«Estrategia Web › Settings › llms.txt», one per language with WPML."
-msgstr "Stellt /llms.txt bereit, den Text, den KI-Assistenten lesen, um die Website zu beschreiben: erzeugt aus Name, Beschreibung und Hauptseiten der Website oder verfasst unter „Estrategia Web › Einstellungen › llms.txt“, mit WPML einer pro Sprache."
+msgstr ""
+"Stellt /llms.txt bereit, den Text, den KI-Assistenten lesen, um die Website "
+"zu beschreiben: erzeugt aus Name, Beschreibung und Hauptseiten der Website "
+"oder verfasst unter „Estrategia Web › Einstellungen › llms.txt“, mit WPML "
+"einer pro Sprache."
 
 #: includes/admin/module-strings.php:53
 msgctxt "module description"
@@ -391,7 +395,10 @@ msgid ""
 "Runs the content migrations the site's child theme ships in its migraciones/ "
 "folder, once each, only from WP-CLI (the deploy runs it); the dashboard "
 "warns of pending ones."
-msgstr "Führt die Inhaltsmigrationen aus, die das Child-Theme der Website in seinem Ordner migraciones/ mitbringt, jede nur einmal und nur über WP-CLI (das Deployment startet sie); das Dashboard warnt vor ausstehenden."
+msgstr ""
+"Führt die Inhaltsmigrationen aus, die das Child-Theme der Website in seinem "
+"Ordner migraciones/ mitbringt, jede nur einmal und nur über WP-CLI (das "
+"Deployment startet sie); das Dashboard warnt vor ausstehenden."
 
 #: includes/admin/module-strings.php:57
 msgctxt "module description"
@@ -1317,7 +1324,7 @@ msgid "Configure"
 msgstr "Anpassen"
 
 #: modules/consent/includes/class-consent.php:573
-#: modules/external-links/includes/class-external-links.php:101
+#: modules/external-links/includes/class-external-links.php:103
 #: modules/map/blocks/map/render.php:364 modules/map/blocks/map/render.php:368
 #: modules/social/blocks/social-links/render.php:74
 #: modules/whatsapp/blocks/whatsapp/render.php:76
@@ -2254,7 +2261,7 @@ msgstr "Nach unten"
 
 #: modules/content-types/includes/admin/class-page.php:379
 #: modules/content-types/includes/class-fields-panel.php:226
-#: modules/forms/includes/class-blocks.php:386
+#: modules/forms/includes/class-blocks.php:439
 #: modules/newsletter/includes/class-screen.php:74
 #: modules/social/includes/class-admin.php:70
 msgid "Remove"
@@ -2984,65 +2991,71 @@ msgid "“name” must be “%1$s”: it is the type of the template “%2$s”.
 msgstr "„name“ muss „%1$s“ sein: Das ist der Typ des Templates „%2$s“."
 
 #: modules/content-types/includes/class-schema.php:179
+msgid ""
+"“slug” is required with “adopt”: it is the URL the type already has, and it "
+"must not change."
+msgstr "„slug“ ist bei „adopt“ Pflicht: Es ist die URL, die der Inhaltstyp schon hat, und sie darf sich nicht ändern."
+
+#: modules/content-types/includes/class-schema.php:183
 msgid "“description” must be a string or an object of locale → string."
 msgstr "„description“ muss ein String oder ein Objekt Sprache → String sein."
 
-#: modules/content-types/includes/class-schema.php:182
+#: modules/content-types/includes/class-schema.php:186
 msgid "“icon” must be a Dashicons class such as “dashicons-food”."
 msgstr "„icon“ muss eine Dashicons-Klasse wie „dashicons-food“ sein."
 
-#: modules/content-types/includes/class-schema.php:186
+#: modules/content-types/includes/class-schema.php:190
 msgid "“supports” must be a list."
 msgstr "„supports“ muss eine Liste sein."
 
 #. translators: %s: a value from the JSON file
-#: modules/content-types/includes/class-schema.php:191
+#: modules/content-types/includes/class-schema.php:195
 #, php-format
 msgid "“supports”: unknown value “%s”."
 msgstr "„supports“: unbekannter Wert „%s“."
 
 #. translators: %s: a key of the JSON file
-#: modules/content-types/includes/class-schema.php:199
+#: modules/content-types/includes/class-schema.php:203
 #, php-format
 msgid "“%s” must be true or false."
 msgstr "„%s“ muss true oder false sein."
 
-#: modules/content-types/includes/class-schema.php:203
+#: modules/content-types/includes/class-schema.php:207
 msgid "“menu_position” must be a whole number from 0."
 msgstr "„menu_position“ muss eine ganze Zahl ab 0 sein."
 
 #. translators: %s: list of allowed values
-#: modules/content-types/includes/class-schema.php:207
+#: modules/content-types/includes/class-schema.php:211
 #, php-format
 msgid "“wpml” must be one of: %s."
 msgstr "„wpml“ muss einer dieser Werte sein: %s."
 
 #. translators: %s: list of allowed values
-#: modules/content-types/includes/class-schema.php:212
+#: modules/content-types/includes/class-schema.php:216
 #, php-format
 msgid "“fields_box” must be one of: %s."
 msgstr "„fields_box“ muss einer dieser Werte sein: %s."
 
-#: modules/content-types/includes/class-schema.php:230
+#: modules/content-types/includes/class-schema.php:234
 msgid "“groups” must be a list."
 msgstr "„groups“ muss eine Liste sein."
 
 #. translators: %d: position in the list, from 1
-#: modules/content-types/includes/class-schema.php:236
+#: modules/content-types/includes/class-schema.php:240
 #, php-format
 msgid "groups[%d]"
 msgstr "groups[%d]"
 
 #. translators: %s: where in the file
-#: modules/content-types/includes/class-schema.php:239
-#: modules/content-types/includes/class-schema.php:562
-#: modules/content-types/includes/class-schema.php:781
+#: modules/content-types/includes/class-schema.php:243
+#: modules/content-types/includes/class-schema.php:571
+#: modules/content-types/includes/class-schema.php:791
 #, php-format
 msgid "%s: must be an object."
 msgstr "%s: muss ein Objekt sein."
 
 #. translators: %s: where in the file
-#: modules/content-types/includes/class-schema.php:246
+#: modules/content-types/includes/class-schema.php:250
 #, php-format
 msgid ""
 "%s.key must be lowercase letters, digits and “_”, starting with a letter."
@@ -3051,39 +3064,39 @@ msgstr ""
 "einem Buchstaben beginnen."
 
 #. translators: %s: a group key
-#: modules/content-types/includes/class-schema.php:249
+#: modules/content-types/includes/class-schema.php:253
 #, php-format
 msgid "The group “%s” is declared twice."
 msgstr "Die Gruppe „%s“ ist doppelt deklariert."
 
 #. translators: %s: where in the file
-#: modules/content-types/includes/class-schema.php:255
-#: modules/content-types/includes/class-schema.php:583
-#: modules/content-types/includes/class-schema.php:802
+#: modules/content-types/includes/class-schema.php:259
+#: modules/content-types/includes/class-schema.php:593
+#: modules/content-types/includes/class-schema.php:812
 #, php-format
 msgid "%s.label is required (a string or an object of locale → string)."
 msgstr "%s.label ist erforderlich (ein Text oder ein Objekt Sprache → Text)."
 
 #. translators: %s: where in the file
-#: modules/content-types/includes/class-schema.php:259
+#: modules/content-types/includes/class-schema.php:263
 #, php-format
 msgid "%s.collapsed must be true or false."
 msgstr "%s.collapsed muss true oder false sein."
 
 #. translators: 1: type name, 2: another file name
-#: modules/content-types/includes/class-schema.php:280
+#: modules/content-types/includes/class-schema.php:284
 #, php-format
 msgid "The type “%1$s” is already declared in %2$s."
 msgstr "Der Typ „%1$s“ ist bereits in %2$s deklariert."
 
 #. translators: 1: taxonomy name, 2: another file name
-#: modules/content-types/includes/class-schema.php:287
+#: modules/content-types/includes/class-schema.php:291
 #, php-format
 msgid "The name “%1$s” is already declared in %2$s."
 msgstr "Der Name „%1$s“ ist bereits in %2$s deklariert."
 
 #. translators: 1: field name, 2: WPML mode, 3: another file name, 4: WPML mode there
-#: modules/content-types/includes/class-schema.php:303
+#: modules/content-types/includes/class-schema.php:307
 #, php-format
 msgid ""
 "The field “%1$s” has wpml “%2$s” here and “%4$s” in %3$s: WPML keeps one "
@@ -3093,7 +3106,7 @@ msgstr ""
 "einen Modus pro Meta-Schlüssel."
 
 #. translators: %s: taxonomy name
-#: modules/content-types/includes/class-schema.php:312
+#: modules/content-types/includes/class-schema.php:316
 #, php-format
 msgid ""
 "The taxonomy “%s” is not declared in any file (declare it as an object in "
@@ -3103,7 +3116,7 @@ msgstr ""
 "einer davon als Objekt)."
 
 #. translators: 1: a URL slug, 2: a language code, 3: type or taxonomy name, 4: a file name
-#: modules/content-types/includes/class-schema.php:357
+#: modules/content-types/includes/class-schema.php:361
 #, php-format
 msgid ""
 "The slug “%1$s” (language “%2$s”) is already the URL of “%3$s” in %4$s: two "
@@ -3112,117 +3125,125 @@ msgstr ""
 "Der Slug „%1$s“ (Sprache „%2$s“) ist bereits die URL von „%3$s“ in %4$s: "
 "Zwei Inhaltstypen oder Taxonomien können nicht dieselbe URL haben."
 
-#: modules/content-types/includes/class-schema.php:514
+#: modules/content-types/includes/class-schema.php:518
 msgid "“taxonomies” must be a list."
 msgstr "„taxonomies“ muss eine Liste sein."
 
 #. translators: %d: position in the list, from 1
-#: modules/content-types/includes/class-schema.php:519
+#: modules/content-types/includes/class-schema.php:523
 #, php-format
 msgid "taxonomies[%d]"
 msgstr "taxonomies[%d]"
 
 #. translators: %s: where in the file
-#: modules/content-types/includes/class-schema.php:523
+#: modules/content-types/includes/class-schema.php:527
 #, php-format
 msgid "%s: a reference must be a taxonomy name."
 msgstr "%s: Ein Verweis muss der Name einer Taxonomie sein."
 
 #. translators: %s: where in the file
-#: modules/content-types/includes/class-schema.php:529
+#: modules/content-types/includes/class-schema.php:533
 #, php-format
 msgid "%s: must be a taxonomy name or an object."
 msgstr "%s: muss der Name einer Taxonomie oder ein Objekt sein."
 
+#. translators: %s: where in the file
+#: modules/content-types/includes/class-schema.php:542
+#, php-format
+msgid ""
+"%s.slug is required with “adopt”: it is the URL the taxonomy already has, "
+"and it must not change."
+msgstr "%s.slug ist bei „adopt“ Pflicht: Es ist die URL, die die Taxonomie schon hat, und sie darf sich nicht ändern."
+
 #. translators: 1: where in the file, 2: a key
-#: modules/content-types/includes/class-schema.php:539
+#: modules/content-types/includes/class-schema.php:548
 #, php-format
 msgid "%1$s.%2$s must be true or false."
 msgstr "%1$s.%2$s muss true oder false sein."
 
 #. translators: 1: where in the file, 2: allowed values
-#: modules/content-types/includes/class-schema.php:544
-#: modules/content-types/includes/class-schema.php:603
+#: modules/content-types/includes/class-schema.php:553
+#: modules/content-types/includes/class-schema.php:613
 #, php-format
 msgid "%1$s.wpml must be one of: %2$s."
 msgstr "%1$s.wpml muss einer dieser Werte sein: %2$s."
 
-#: modules/content-types/includes/class-schema.php:553
+#: modules/content-types/includes/class-schema.php:562
 msgid "“fields” must be a list."
 msgstr "„fields“ muss eine Liste sein."
 
 #. translators: %d: position in the list, from 1
-#: modules/content-types/includes/class-schema.php:559
+#: modules/content-types/includes/class-schema.php:568
 #, php-format
 msgid "fields[%d]"
 msgstr "fields[%d]"
 
 #. translators: %s: field name
-#: modules/content-types/includes/class-schema.php:571
+#: modules/content-types/includes/class-schema.php:581
 #, php-format
 msgid "The field “%s” is declared twice."
 msgstr "Das Feld „%s“ ist doppelt deklariert."
 
 #. translators: 1: where in the file, 2: allowed values
-#: modules/content-types/includes/class-schema.php:578
-#: modules/content-types/includes/class-schema.php:798
+#: modules/content-types/includes/class-schema.php:588
+#: modules/content-types/includes/class-schema.php:808
 #, php-format
 msgid "%1$s.type must be one of: %2$s."
 msgstr "%1$s.type muss einer dieser Werte sein: %2$s."
 
 #. translators: %s: where in the file
-#: modules/content-types/includes/class-schema.php:587
+#: modules/content-types/includes/class-schema.php:597
 #, php-format
 msgid "%s.help must be a string or an object of locale → string."
 msgstr "%s.help muss ein Text oder ein Objekt Sprache → Text sein."
 
 #. translators: %s: where in the file
-#: modules/content-types/includes/class-schema.php:591
-#: modules/content-types/includes/class-schema.php:806
+#: modules/content-types/includes/class-schema.php:601
+#: modules/content-types/includes/class-schema.php:816
 #, php-format
 msgid "%s.required must be true or false."
 msgstr "%s.required muss true oder false sein."
 
 #. translators: %s: where in the file
-#: modules/content-types/includes/class-schema.php:595
+#: modules/content-types/includes/class-schema.php:605
 #, php-format
 msgid "%s.private must be true or false."
 msgstr "%s.private muss true oder false sein."
 
 #. translators: %s: where in the file
-#: modules/content-types/includes/class-schema.php:599
-#: modules/content-types/includes/class-schema.php:810
+#: modules/content-types/includes/class-schema.php:609
+#: modules/content-types/includes/class-schema.php:820
 #, php-format
 msgid "%s.suggest can only be \"used\", on a text field."
 msgstr "%s.suggest kann nur \"used\" sein, bei einem Textfeld."
 
 #. translators: 1: where in the file, 2: a value from the JSON file
-#: modules/content-types/includes/class-schema.php:607
+#: modules/content-types/includes/class-schema.php:617
 #, php-format
 msgid "%1$s.group “%2$s” is not one of the definition’s «groups»."
 msgstr "%1$s.group „%2$s“ ist keine der „groups“ der Definition."
 
 #. translators: 1: where in the file, 2: a key, 3: a field type (or several, separated by commas)
-#: modules/content-types/includes/class-schema.php:614
-#: modules/content-types/includes/class-schema.php:816
+#: modules/content-types/includes/class-schema.php:624
+#: modules/content-types/includes/class-schema.php:826
 #, php-format
 msgid "%1$s.%2$s is only for fields of type “%3$s”."
 msgstr "%1$s.%2$s gilt nur für Felder vom Typ „%3$s“."
 
 #. translators: %s: where in the file
-#: modules/content-types/includes/class-schema.php:631
+#: modules/content-types/includes/class-schema.php:641
 #, php-format
 msgid "%s.default must be the value of one of the options."
 msgstr "%s.default muss der Wert einer der Optionen sein."
 
 #. translators: %s: where in the file
-#: modules/content-types/includes/class-schema.php:637
+#: modules/content-types/includes/class-schema.php:647
 #, php-format
 msgid "%s.default must be a time as HH:MM (24 hours)."
 msgstr "%s.default muss eine Uhrzeit im Format HH:MM (24 Stunden) sein."
 
 #. translators: %s: where in the file
-#: modules/content-types/includes/class-schema.php:643
+#: modules/content-types/includes/class-schema.php:653
 #, php-format
 msgid "%s: a relation needs “post_type”, a post type name or a list of them."
 msgstr ""
@@ -3230,7 +3251,7 @@ msgstr ""
 "eine Liste davon."
 
 #. translators: %s: where in the file
-#: modules/content-types/includes/class-schema.php:647
+#: modules/content-types/includes/class-schema.php:657
 #, php-format
 msgid "%s: a relation cannot have a default (it is the ID of a post)."
 msgstr ""
@@ -3238,26 +3259,26 @@ msgstr ""
 "Beitrags)."
 
 #. translators: 1: where in the file, 2: min or max
-#: modules/content-types/includes/class-schema.php:653
+#: modules/content-types/includes/class-schema.php:663
 #, php-format
 msgid "%1$s.%2$s must be a number."
 msgstr "%1$s.%2$s muss eine Zahl sein."
 
 #. translators: %s: where in the file
-#: modules/content-types/includes/class-schema.php:658
+#: modules/content-types/includes/class-schema.php:668
 #, php-format
 msgid "%s.integer must be true or false."
 msgstr "%s.integer muss true oder false sein."
 
 #. translators: %s: where in the file
-#: modules/content-types/includes/class-schema.php:662
-#: modules/content-types/includes/class-schema.php:759
+#: modules/content-types/includes/class-schema.php:672
+#: modules/content-types/includes/class-schema.php:769
 #, php-format
 msgid "%s: min is greater than max."
 msgstr "%s: min ist größer als max."
 
 #. translators: %s: where in the file
-#: modules/content-types/includes/class-schema.php:667
+#: modules/content-types/includes/class-schema.php:677
 #, php-format
 msgid ""
 "%s.default must be a number within min and max (a whole number if “integer”)."
@@ -3266,20 +3287,20 @@ msgstr ""
 "„integer“)."
 
 #. translators: %s: where in the file
-#: modules/content-types/includes/class-schema.php:672
+#: modules/content-types/includes/class-schema.php:682
 #, php-format
 msgid "%s: a boolean cannot be required (“no” is an answer)."
 msgstr ""
 "%s: Ein Boolean kann nicht erforderlich sein („nein“ ist auch eine Antwort)."
 
 #. translators: %s: where in the file
-#: modules/content-types/includes/class-schema.php:676
+#: modules/content-types/includes/class-schema.php:686
 #, php-format
 msgid "%s.default must be true or false."
 msgstr "%s.default muss true oder false sein."
 
 #. translators: 1: where in the file, 2: true_label or false_label
-#: modules/content-types/includes/class-schema.php:682
+#: modules/content-types/includes/class-schema.php:692
 #, php-format
 msgid ""
 "%1$s.%2$s must be a string (\"\" to show nothing) or an object of locale → "
@@ -3289,20 +3310,20 @@ msgstr ""
 "→ Text sein."
 
 #. translators: %s: where in the file
-#: modules/content-types/includes/class-schema.php:688
+#: modules/content-types/includes/class-schema.php:698
 #, php-format
 msgid "%s.default must be a whole number from 0 (no rating) to 5."
 msgstr "%s.default muss eine ganze Zahl von 0 (keine Bewertung) bis 5 sein."
 
 #. translators: %s: where in the file
-#: modules/content-types/includes/class-schema.php:693
+#: modules/content-types/includes/class-schema.php:703
 #, php-format
 msgid "%s: an image cannot have a default (it is the ID of an attachment)."
 msgstr ""
 "%s: Ein Bild kann keinen Standardwert haben (es ist die ID eines Anhangs)."
 
 #. translators: %s: where in the file
-#: modules/content-types/includes/class-schema.php:697
+#: modules/content-types/includes/class-schema.php:707
 #, php-format
 msgid ""
 "%s.default must be opening hours as stored, e.g. {\"mo\":[\"08:00-14:00\"]}, "
@@ -3312,25 +3333,25 @@ msgstr ""
 "{\"mo\":[\"08:00-14:00\"]}, oder \"\" sein."
 
 #. translators: %s: where in the file
-#: modules/content-types/includes/class-schema.php:700
+#: modules/content-types/includes/class-schema.php:710
 #, php-format
 msgid "%s.default must be a string."
 msgstr "%s.default muss ein Text sein."
 
 #. translators: %s: where in the file
-#: modules/content-types/includes/class-schema.php:703
+#: modules/content-types/includes/class-schema.php:713
 #, php-format
 msgid "%s.default must be a date as YYYY-MM-DD."
 msgstr "%s.default muss ein Datum im Format JJJJ-MM-TT sein."
 
 #. translators: %s: where in the file
-#: modules/content-types/includes/class-schema.php:717
+#: modules/content-types/includes/class-schema.php:727
 #, php-format
 msgid "%s: a select needs “options”, a non-empty list."
 msgstr "%s: Ein Select braucht „options“, eine nicht leere Liste."
 
 #. translators: %s: where in the file
-#: modules/content-types/includes/class-schema.php:726
+#: modules/content-types/includes/class-schema.php:736
 #, php-format
 msgid ""
 "%s.options: each option is a non-empty string or {\"value\": \"…\", "
@@ -3340,38 +3361,38 @@ msgstr ""
 "\"label\": …}."
 
 #. translators: %s: where in the file
-#: modules/content-types/includes/class-schema.php:733
+#: modules/content-types/includes/class-schema.php:743
 #, php-format
 msgid "%s.options: two options have the same value."
 msgstr "%s.options: Zwei Optionen haben denselben Wert."
 
 #. translators: %s: where in the file
-#: modules/content-types/includes/class-schema.php:749
+#: modules/content-types/includes/class-schema.php:759
 #, php-format
 msgid "%s: a repeater cannot have a default."
 msgstr "%s: Eine wiederholbare Liste kann keinen Standardwert haben."
 
 #. translators: 1: where in the file, 2: min or max
-#: modules/content-types/includes/class-schema.php:754
+#: modules/content-types/includes/class-schema.php:764
 #, php-format
 msgid "%1$s.%2$s must be a whole number of rows, from 0."
 msgstr "%1$s.%2$s muss eine ganze Zahl von Zeilen sein, ab 0."
 
 #. translators: %s: where in the file
-#: modules/content-types/includes/class-schema.php:763
+#: modules/content-types/includes/class-schema.php:773
 #, php-format
 msgid "%s.max must be at least 1: a list of no rows stores nothing."
 msgstr ""
 "%s.max muss mindestens 1 sein: Eine Liste ohne Zeilen speichert nichts."
 
 #. translators: %s: where in the file
-#: modules/content-types/includes/class-schema.php:767
+#: modules/content-types/includes/class-schema.php:777
 #, php-format
 msgid "%s.item_label must be a string or an object of locale → string."
 msgstr "%s.item_label muss ein Text oder ein Objekt Sprache → Text sein."
 
 #. translators: %s: where in the file
-#: modules/content-types/includes/class-schema.php:772
+#: modules/content-types/includes/class-schema.php:782
 #, php-format
 msgid "%s: a repeater needs “fields”, a non-empty list of subfields."
 msgstr ""
@@ -3379,13 +3400,13 @@ msgstr ""
 "Unterfeldern."
 
 #. translators: 1: where in the file, 2: position in the list, from 1
-#: modules/content-types/includes/class-schema.php:778
+#: modules/content-types/includes/class-schema.php:788
 #, php-format
 msgid "%1$s.fields[%2$d]"
 msgstr "%1$s.fields[%2$d]"
 
 #. translators: 1: where in the file, 2: max length
-#: modules/content-types/includes/class-schema.php:788
+#: modules/content-types/includes/class-schema.php:798
 #, php-format
 msgid ""
 "%1$s.name must be lowercase letters, digits and “_”, starting with a letter, "
@@ -3395,25 +3416,31 @@ msgstr ""
 "einem Buchstaben beginnen und höchstens %2$d Zeichen lang sein."
 
 #. translators: 1: where in the file, 2: a subfield name
-#: modules/content-types/includes/class-schema.php:791
+#: modules/content-types/includes/class-schema.php:801
 #, php-format
 msgid "%1$s: the subfield “%2$s” is declared twice."
 msgstr "%1$s: Das Unterfeld „%2$s“ ist doppelt deklariert."
 
 #. translators: %s: where in the file
-#: modules/content-types/includes/class-schema.php:822
+#: modules/content-types/includes/class-schema.php:832
 #, php-format
 msgid "%s.item_format must be a string or an object of locale → string."
 msgstr "%s.item_format muss ein Text oder ein Objekt Sprache → Text sein."
 
 #. translators: 1: where in the file, 2: a {placeholder}
-#: modules/content-types/includes/class-schema.php:827
+#: modules/content-types/includes/class-schema.php:837
 #, php-format
 msgid "%1$s.item_format: “{%2$s}” is not one of its subfields."
 msgstr "%1$s.item_format: „{%2$s}“ ist keines seiner Unterfelder."
 
+#. translators: %s: where in the file, with a dot, or empty
+#: modules/content-types/includes/class-schema.php:865
+#, php-format
+msgid "%sadopt must be true or false."
+msgstr "%sadopt muss true oder false sein."
+
 #. translators: %s: where in the file
-#: modules/content-types/includes/class-schema.php:843
+#: modules/content-types/includes/class-schema.php:879
 #, php-format
 msgid "%s must be lowercase letters, digits and “_”, starting with a letter."
 msgstr ""
@@ -3421,7 +3448,7 @@ msgstr ""
 "Buchstaben beginnen."
 
 #. translators: 1: where in the file, 2: the name, 3: max length, 4: its length
-#: modules/content-types/includes/class-schema.php:848
+#: modules/content-types/includes/class-schema.php:884
 #, php-format
 msgid ""
 "%1$s “%2$s” is longer than %3$d characters (%4$d): WordPress would cut it."
@@ -3429,20 +3456,20 @@ msgstr ""
 "%1$s „%2$s“ ist länger als %3$d Zeichen (%4$d): WordPress würde es kürzen."
 
 #. translators: 1: where in the file, 2: the name, 3: the prefix
-#: modules/content-types/includes/class-schema.php:855
+#: modules/content-types/includes/class-schema.php:891
 #, php-format
 msgid "%1$s “%2$s” must start with the prefix “%3$s”."
 msgstr "%1$s „%2$s“ muss mit dem Präfix „%3$s“ beginnen."
 
 #. translators: 1: where in the file, 2: the name, 3: a reserved prefix
-#: modules/content-types/includes/class-schema.php:860
+#: modules/content-types/includes/class-schema.php:896
 #, php-format
 msgid "%1$s “%2$s” uses the reserved prefix “%3$s”."
 msgstr "%1$s „%2$s“ verwendet das reservierte Präfix „%3$s“."
 
 #. translators: %s: where in the file
-#: modules/content-types/includes/class-schema.php:881
-#: modules/content-types/includes/class-schema.php:889
+#: modules/content-types/includes/class-schema.php:917
+#: modules/content-types/includes/class-schema.php:925
 #, php-format
 msgid ""
 "%s must be a URL path (lowercase ASCII letters, digits, “-” and “/”, no "
@@ -3452,31 +3479,31 @@ msgstr ""
 "Schrägstriche an den Enden) oder ein Objekt Sprache → ein solcher Pfad."
 
 #. translators: %s: where in the file
-#: modules/content-types/includes/class-schema.php:923
+#: modules/content-types/includes/class-schema.php:959
 #, php-format
 msgid "%s is required: {\"singular\": …, \"plural\": …}."
 msgstr "%s ist erforderlich: {\"singular\": …, \"plural\": …}."
 
 #. translators: %s: where in the file
-#: modules/content-types/includes/class-schema.php:927
+#: modules/content-types/includes/class-schema.php:963
 #, php-format
 msgid "%s must be an object: {\"singular\": …, \"plural\": …}."
 msgstr "%s muss ein Objekt sein: {\"singular\": …, \"plural\": …}."
 
 #. translators: 1: where in the file, 2: singular or plural
-#: modules/content-types/includes/class-schema.php:933
+#: modules/content-types/includes/class-schema.php:969
 #, php-format
 msgid "%1$s.%2$s is required: a string or an object of locale → string."
 msgstr "%1$s.%2$s ist erforderlich: ein Text oder ein Objekt Sprache → Text."
 
 #. translators: 1: where in the file, 2: a label key such as details
-#: modules/content-types/includes/class-schema.php:939
+#: modules/content-types/includes/class-schema.php:975
 #, php-format
 msgid "%1$s.%2$s must be a string or an object of locale → string."
 msgstr "%1$s.%2$s muss ein Text oder ein Objekt Sprache → Text sein."
 
 #. translators: 1: a key, 2: allowed keys
-#: modules/content-types/includes/class-schema.php:966
+#: modules/content-types/includes/class-schema.php:1002
 #, php-format
 msgid "Unknown key “%1$s”. Allowed: %2$s."
 msgstr "Unbekannter Schlüssel „%1$s“. Erlaubt: %2$s."
@@ -3529,7 +3556,7 @@ msgstr "Inhaltstyp-Definitionen"
 msgid "Content type definition"
 msgstr "Inhaltstyp-Definition"
 
-#: modules/forms/assets/editor.js:60 modules/forms/assets/editor.js:518
+#: modules/forms/assets/editor.js:60 modules/forms/assets/editor.js:539
 msgid "Message"
 msgstr "Nachricht"
 
@@ -3709,15 +3736,24 @@ msgstr ""
 "Unter dem Feld, in kleiner Schrift: Hinweise oder wo man die Angabe findet. "
 "Der Platzhalter ist für ein Beispiel."
 
-#: modules/forms/assets/editor.js:265
+#: modules/forms/assets/editor.js:266 modules/forms/assets/editor.js:299
+msgid "Options"
+msgstr "Optionen"
+
+#: modules/forms/assets/editor.js:267
+msgid ""
+"One per line. The visitor can check several; «Required» means at least one."
+msgstr "Eine pro Zeile. Man kann mehrere ankreuzen; „Erforderlich“ heißt mindestens eine."
+
+#: modules/forms/assets/editor.js:278
 msgid "First option (empty value)"
 msgstr "Erste Option (leerer Wert)"
 
-#: modules/forms/assets/editor.js:265
+#: modules/forms/assets/editor.js:278
 msgid "Placeholder"
 msgstr "Platzhalter"
 
-#: modules/forms/assets/editor.js:266
+#: modules/forms/assets/editor.js:279
 msgid ""
 "An example of what goes here. It disappears when typing: instructions go in "
 "«Help text»."
@@ -3725,11 +3761,11 @@ msgstr ""
 "Ein Beispiel für den Inhalt. Es verschwindet beim Tippen: Hinweise gehören "
 "in «Hilfetext»."
 
-#: modules/forms/assets/editor.js:274
+#: modules/forms/assets/editor.js:287
 msgid "Autocomplete"
 msgstr "Autovervollständigung"
 
-#: modules/forms/assets/editor.js:275
+#: modules/forms/assets/editor.js:288
 msgid ""
 "What the browser may fill in: name, organization, email, tel, street-"
 "address… Empty: email and phone fields still get email and tel."
@@ -3737,19 +3773,15 @@ msgstr ""
 "Was der Browser ausfüllen darf: name, organization, email, tel, street-"
 "address … Leer: E-Mail- und Telefonfelder erhalten trotzdem email und tel."
 
-#: modules/forms/assets/editor.js:286
-msgid "Options"
-msgstr "Optionen"
-
-#: modules/forms/assets/editor.js:287
+#: modules/forms/assets/editor.js:300
 msgid "One per line."
 msgstr "Eine pro Zeile."
 
-#: modules/forms/assets/editor.js:294
+#: modules/forms/assets/editor.js:307
 msgid "Preselected option"
 msgstr "Vorausgewählte Option"
 
-#: modules/forms/assets/editor.js:295
+#: modules/forms/assets/editor.js:308
 msgid ""
 "In a synced pattern, set it per page in the pattern block instead. A link "
 "can also choose it with ?af_ followed by the field name."
@@ -3758,23 +3790,23 @@ msgstr ""
 "Vorlagen-Block fest. Ein Link kann sie auch mit ?af_ und dem Feldnamen "
 "auswählen."
 
-#: modules/forms/assets/editor.js:297
+#: modules/forms/assets/editor.js:310
 msgid "None"
 msgstr "Keine"
 
-#: modules/forms/assets/editor.js:309
+#: modules/forms/assets/editor.js:322
 msgid "Privacy consent"
 msgstr "Datenschutz-Einwilligung"
 
-#: modules/forms/assets/editor.js:310
+#: modules/forms/assets/editor.js:323
 msgid "Always required, and links to the privacy policy."
 msgstr "Immer erforderlich, mit Link zur Datenschutzerklärung."
 
-#: modules/forms/assets/editor.js:320
+#: modules/forms/assets/editor.js:333
 msgid "Privacy policy URL"
 msgstr "URL der Datenschutzerklärung"
 
-#: modules/forms/assets/editor.js:321
+#: modules/forms/assets/editor.js:334
 msgid ""
 "Empty: the privacy policy page set in Settings → Privacy (translated, with "
 "WPML)."
@@ -3782,35 +3814,39 @@ msgstr ""
 "Leer: die unter Einstellungen → Datenschutz festgelegte Seite der "
 "Datenschutzerklärung (übersetzt, mit WPML)."
 
-#: modules/forms/assets/editor.js:332
+#: modules/forms/assets/editor.js:345
 msgid "Width"
 msgstr "Breite"
 
-#: modules/forms/assets/editor.js:335
+#: modules/forms/assets/editor.js:348
 msgid "Full"
 msgstr "Voll"
 
-#: modules/forms/assets/editor.js:336
+#: modules/forms/assets/editor.js:349
 msgid "Half"
 msgstr "Halb"
 
-#: modules/forms/assets/editor.js:342
+#: modules/forms/assets/editor.js:355
 msgid "Field"
 msgstr "Feld"
 
-#: modules/forms/assets/editor.js:445
+#: modules/forms/assets/editor.js:392
+msgid "Write the options in the side panel, one per line."
+msgstr "Schreiben Sie die Optionen in die Seitenleiste, eine pro Zeile."
+
+#: modules/forms/assets/editor.js:466
 msgid "Button text"
 msgstr "Button-Text"
 
-#: modules/forms/assets/editor.js:495 modules/forms/assets/editor.js:530
+#: modules/forms/assets/editor.js:516 modules/forms/assets/editor.js:551
 msgid "Email notification"
 msgstr "E-Mail-Benachrichtigung"
 
-#: modules/forms/assets/editor.js:496
+#: modules/forms/assets/editor.js:517
 msgid "Name of this notification"
 msgstr "Name dieser Benachrichtigung"
 
-#: modules/forms/assets/editor.js:497
+#: modules/forms/assets/editor.js:518
 msgid ""
 "Addresses separated by commas, or a marker such as {{email}}. Empty: the "
 "site administrator email."
@@ -3818,23 +3854,23 @@ msgstr ""
 "Adressen durch Kommas getrennt oder ein Platzhalter wie {{email}}. Leer: die "
 "E-Mail-Adresse des Website-Administrators."
 
-#: modules/forms/assets/editor.js:497 modules/forms/assets/editor.js:531
+#: modules/forms/assets/editor.js:518 modules/forms/assets/editor.js:552
 msgid "To"
 msgstr "An"
 
-#: modules/forms/assets/editor.js:498
+#: modules/forms/assets/editor.js:519
 msgid "An address or a marker such as {{email}}. Optional."
 msgstr "Eine Adresse oder ein Platzhalter wie {{email}}. Optional."
 
-#: modules/forms/assets/editor.js:498
+#: modules/forms/assets/editor.js:519
 msgid "Reply to"
 msgstr "Antwort an"
 
-#: modules/forms/assets/editor.js:499
+#: modules/forms/assets/editor.js:520
 msgid "Cc"
 msgstr "Cc"
 
-#: modules/forms/assets/editor.js:499
+#: modules/forms/assets/editor.js:520
 msgid ""
 "Copy: addresses separated by commas, or a marker such as {{post_field:"
 "<key>}} (a field of the entry the form is shown in). Optional."
@@ -3843,67 +3879,67 @@ msgstr ""
 "<key>}} (ein Feld des Eintrags, in dem das Formular angezeigt wird). "
 "Optional."
 
-#: modules/forms/assets/editor.js:500
+#: modules/forms/assets/editor.js:521
 msgid "Bcc"
 msgstr "Bcc"
 
-#: modules/forms/assets/editor.js:500
+#: modules/forms/assets/editor.js:521
 msgid "Blind copy: like Cc, but the other recipients do not see it. Optional."
 msgstr ""
 "Blindkopie: wie Cc, aber die anderen Empfänger sehen sie nicht. Optional."
 
-#: modules/forms/assets/editor.js:501 modules/forms/assets/editor.js:532
+#: modules/forms/assets/editor.js:522 modules/forms/assets/editor.js:553
 msgid "Subject"
 msgstr "Betreff"
 
-#: modules/forms/assets/editor.js:505
+#: modules/forms/assets/editor.js:526
 msgid "Send it"
 msgstr "Senden"
 
-#: modules/forms/assets/editor.js:506
+#: modules/forms/assets/editor.js:527
 msgid "In a dossier form, also when the sender comes back and saves changes."
 msgstr ""
 "In einem Vorgangsformular auch, wenn der Absender zurückkehrt und Änderungen "
 "speichert."
 
-#: modules/forms/assets/editor.js:509
+#: modules/forms/assets/editor.js:530
 msgid "When it is sent"
 msgstr "Bei der Einsendung"
 
-#: modules/forms/assets/editor.js:510
+#: modules/forms/assets/editor.js:531
 msgid "When a dossier is changed"
 msgstr "Wenn ein Vorgang geändert wird"
 
-#: modules/forms/assets/editor.js:511
+#: modules/forms/assets/editor.js:532
 msgid "Both"
 msgstr "Beides"
 
-#: modules/forms/assets/editor.js:519
+#: modules/forms/assets/editor.js:540
 msgid "Available markers:"
 msgstr "Verfügbare Platzhalter:"
 
-#: modules/forms/assets/editor.js:531
+#: modules/forms/assets/editor.js:552
 msgid "site administrator"
 msgstr "Website-Administrator"
 
-#: modules/forms/assets/editor.js:533
+#: modules/forms/assets/editor.js:554
 msgid "Not shown to visitors. Edit it in the side panel."
 msgstr ""
 "Wird Besuchern nicht angezeigt. Bearbeiten Sie sie in der Seitenleiste."
 
-#: modules/forms/assets/editor.js:568
+#: modules/forms/assets/editor.js:589
 msgid "Choose a form"
 msgstr "Wählen Sie ein Formular"
 
-#: modules/forms/assets/editor.js:571
+#: modules/forms/assets/editor.js:592
 msgid "not published"
 msgstr "nicht veröffentlicht"
 
-#: modules/forms/assets/editor.js:583
+#: modules/forms/assets/editor.js:604
 msgid "Edit this form"
 msgstr "Dieses Formular bearbeiten"
 
-#: modules/forms/assets/editor.js:596
+#: modules/forms/assets/editor.js:617
 msgid ""
 "Choose which of the site's forms to show here. Forms are created and edited "
 "in Forms → Forms."
@@ -3924,6 +3960,16 @@ msgstr ""
 msgctxt "block title"
 msgid "Checkbox"
 msgstr "Kontrollkästchen"
+
+#: modules/forms/blocks/checkboxes/block.json
+msgctxt "block title"
+msgid "Checkboxes"
+msgstr "Kontrollkästchen-Gruppe"
+
+#: modules/forms/blocks/checkboxes/block.json
+msgctxt "block description"
+msgid "One question with several options; the visitor checks one or more."
+msgstr "Eine Frage mit mehreren Optionen; man kreuzt eine oder mehrere an."
 
 #: modules/forms/blocks/email/block.json
 msgctxt "block description"
@@ -4596,19 +4642,19 @@ msgstr "Filtern"
 msgid "View"
 msgstr "Ansehen"
 
-#: modules/forms/includes/class-blocks.php:90
+#: modules/forms/includes/class-blocks.php:91
 msgid ""
 "The message could not be sent. Please check your connection and try again."
 msgstr ""
 "Die Nachricht konnte nicht gesendet werden. Bitte prüfen Sie Ihre Verbindung "
 "und versuchen Sie es erneut."
 
-#: modules/forms/includes/class-blocks.php:121
-#: modules/forms/includes/class-blocks.php:177
+#: modules/forms/includes/class-blocks.php:122
+#: modules/forms/includes/class-blocks.php:178
 msgid "Leave this field empty"
 msgstr "Lassen Sie dieses Feld leer"
 
-#: modules/forms/includes/class-blocks.php:148
+#: modules/forms/includes/class-blocks.php:149
 #: modules/forms/includes/class-rest.php:166
 msgid ""
 "This link has expired or is no longer valid. You can ask for a new one below "
@@ -4618,7 +4664,7 @@ msgstr ""
 "Sie einen neuen anfordern."
 
 #. translators: %s: the labels of the fields still missing, separated by commas.
-#: modules/forms/includes/class-blocks.php:153
+#: modules/forms/includes/class-blocks.php:154
 #, php-format
 msgid ""
 "You are completing your request. Still missing: %s. Save whenever you want: "
@@ -4627,43 +4673,47 @@ msgstr ""
 "Sie vervollständigen gerade Ihre Anfrage. Es fehlt noch: %s. Speichern Sie, "
 "wann Sie wollen: Was Sie schon gesendet haben, bleibt erhalten."
 
-#: modules/forms/includes/class-blocks.php:154
+#: modules/forms/includes/class-blocks.php:155
 msgid ""
 "Your request is complete. You can review it and change whatever you need."
 msgstr ""
 "Ihre Anfrage ist vollständig. Sie können sie prüfen und ändern, was nötig "
 "ist."
 
-#: modules/forms/includes/class-blocks.php:170
+#: modules/forms/includes/class-blocks.php:171
 msgid "Already started? We will send you your link"
 msgstr "Schon begonnen? Wir senden Ihnen Ihren Link"
 
-#: modules/forms/includes/class-blocks.php:183
+#: modules/forms/includes/class-blocks.php:184
 msgid "The email you used"
 msgstr "Die E-Mail-Adresse, die Sie verwendet haben"
 
-#: modules/forms/includes/class-blocks.php:186
+#: modules/forms/includes/class-blocks.php:187
 msgid "Send me the link"
 msgstr "Link zusenden"
 
-#: modules/forms/includes/class-blocks.php:339
+#: modules/forms/includes/class-blocks.php:343
 msgid "Choose an option"
 msgstr "Wählen Sie eine Option"
 
+#: modules/forms/includes/class-blocks.php:393
+msgid "(required)"
+msgstr "(erforderlich)"
+
 #. translators: 1: accepted types, e.g. «PDF, JPG, PNG»; 2: maximum size in MB.
-#: modules/forms/includes/class-blocks.php:409
+#: modules/forms/includes/class-blocks.php:462
 #, php-format
 msgid "%1$s. Up to %2$d MB per file."
 msgstr "%1$s. Bis zu %2$d MB pro Datei."
 
-#: modules/forms/includes/class-blocks.php:417
+#: modules/forms/includes/class-blocks.php:470
 msgid "Send"
 msgstr "Senden"
 
 #. translators: the text between braces becomes the link to the privacy policy.
 #. translators: the text between braces becomes the link to the privacy policy; {text|url} links to that url.
-#: modules/forms/includes/class-blocks.php:466
-#: modules/forms/includes/class-blocks.php:492
+#: modules/forms/includes/class-blocks.php:519
+#: modules/forms/includes/class-blocks.php:545
 msgid "I have read and accept the {privacy policy}."
 msgstr "Ich habe die {Datenschutzerklärung} gelesen und akzeptiere sie."
 
@@ -4827,29 +4877,34 @@ msgstr ""
 "Die Nachricht konnte nicht gesendet werden. Bitte prüfen Sie das Formular "
 "und versuchen Sie es erneut."
 
-#: modules/forms/includes/class-validator.php:65
+#: modules/forms/includes/class-validator.php:64
+#: modules/forms/includes/class-validator.php:104
+msgid "Please choose one of the options."
+msgstr "Bitte wählen Sie eine der Optionen."
+
+#: modules/forms/includes/class-validator.php:66
+msgid "Please choose at least one option."
+msgstr "Bitte wählen Sie mindestens eine Option."
+
+#: modules/forms/includes/class-validator.php:79
 msgid "You must check this box to continue."
 msgstr "Sie müssen dieses Kästchen ankreuzen, um fortzufahren."
 
-#: modules/forms/includes/class-validator.php:66
+#: modules/forms/includes/class-validator.php:80
 msgid "This field is required."
 msgstr "Dieses Feld ist erforderlich."
 
-#: modules/forms/includes/class-validator.php:73
+#: modules/forms/includes/class-validator.php:87
 msgid "This text is too long."
 msgstr "Dieser Text ist zu lang."
 
-#: modules/forms/includes/class-validator.php:80
+#: modules/forms/includes/class-validator.php:94
 msgid "Please enter a valid email address."
 msgstr "Bitte geben Sie eine gültige E-Mail-Adresse ein."
 
-#: modules/forms/includes/class-validator.php:85
+#: modules/forms/includes/class-validator.php:99
 msgid "Please enter a valid phone number."
 msgstr "Bitte geben Sie eine gültige Telefonnummer ein."
-
-#: modules/forms/includes/class-validator.php:90
-msgid "Please choose one of the options."
-msgstr "Bitte wählen Sie eine der Optionen."
 
 #: modules/google-tags/includes/admin/class-google-tags-page.php:67
 msgid "Google tags"
@@ -5294,7 +5349,9 @@ msgstr ""
 msgid ""
 "Content migrations are pending: the deploy did not run them. They are NOT "
 "run from here."
-msgstr "Es stehen Inhaltsmigrationen aus: Das Deployment hat sie nicht ausgeführt. Von hier aus werden sie NICHT ausgeführt."
+msgstr ""
+"Es stehen Inhaltsmigrationen aus: Das Deployment hat sie nicht ausgeführt. "
+"Von hier aus werden sie NICHT ausgeführt."
 
 #. translators: %d: the maximum.
 #: modules/newsletter/includes/class-builder.php:166

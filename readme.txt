@@ -4,7 +4,7 @@ Tags: cookie consent, contact form, redirects, schema, gdpr
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 2.21.0
+Stable tag: 2.22.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -85,6 +85,10 @@ Its settings, yes. Your data (form submissions, redirects, company details) is k
 The cookie list includes an extract of the Open Cookie Database (https://github.com/jkwakman/Open-Cookie-Database), © Jan Kwakman and contributors, Apache License 2.0. Details in modules/consent/data/NOTICE.
 
 == Changelog ==
+
+= 2.22.0 =
+* Forms: a new «Checkboxes» field, one question with several options the visitor can check (at least one when required). It is accessible (a fieldset whose legend is the question) and the email and the submissions log show the checked options separated by commas.
+* External links: links that already open in a new tab now also warn screen readers about it.
 
 = 2.21.0 =
 * New «Site Health checks» module, on by default: twelve checks in Tools › Site Health under the «Estrategia Web» badge (search engines discouraged, legal pages, pending cookies, company details, locations, social profiles, security headers, login limiting, page cache, DMARC, settings left in English, llms.txt and FAQ blocks), each with why it matters and a link to where it is fixed. It only reports: it changes nothing.

@@ -105,6 +105,11 @@
 			<key name="help" label="Field help" />
 			<key name="privacyUrl" label="Privacy policy URL" type="link" />
 		</gutenberg-block>
+		<gutenberg-block type="estrategia-web-forms/checkboxes" translate="1" label="Form: checkboxes">
+			<key name="label" label="Question (legend)" />
+			<key name="help" label="Field help" />
+			<key name="options" label="Options, one per line (keep the order)" />
+		</gutenberg-block>
 		<gutenberg-block type="estrategia-web-forms/file" translate="1" label="Form: file field">
 			<key name="label" label="Field label" />
 			<key name="help" label="Field help" />

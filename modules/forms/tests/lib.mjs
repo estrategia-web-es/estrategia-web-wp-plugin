@@ -84,11 +84,16 @@ export async function loadForm(url) {
  * Submission as the JS would do it (JSON response) or as a browser without JS (redirect).
  * { state: true } (JS only): the answer also brings `state` = { mails, submissions } as they are when
  * the submission ends (wp/estrategia-web-forms-test.php, «X-EW-Forms-Test-State»): no state() after it.
+ * A field given as an ARRAY goes as fields[k][], one per value, as a browser sends the checked boxes
+ * of a Checkboxes field (2.22.0); an empty array sends nothing, as when none is checked.
  */
 export async function submit(hidden, fields, { js = true, extra = {}, state: withState = false } = {}) {
   const body = new URLSearchParams();
   for (const [k, v] of Object.entries(hidden)) body.append(k, v);
-  for (const [k, v] of Object.entries(fields)) body.append(`fields[${k}]`, v);
+  for (const [k, v] of Object.entries(fields)) {
+    if (Array.isArray(v)) v.forEach((one) => body.append(`fields[${k}][]`, one));
+    else body.append(`fields[${k}]`, v);
+  }
   for (const [k, v] of Object.entries(extra)) body.append(k, v);
   if (js) body.append("_af_js", "1");
   const res = await fetch(BASE + "/wp-json/estrategia-web-forms/v1/submit", {

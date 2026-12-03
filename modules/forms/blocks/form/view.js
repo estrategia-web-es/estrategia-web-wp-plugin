@@ -48,14 +48,19 @@ function showErrors( form, errors ) {
 	let first = null;
 	Object.entries( errors ).forEach( ( [ name, message ] ) => {
 		const holder = form.querySelector( `[data-af-error="${ CSS.escape( name ) }"]` );
-		const input = form.elements.namedItem( `fields[${ name }]` ) || form.elements.namedItem( `files[${ name }][]` );
+		const found = form.elements.namedItem( `fields[${ name }]` ) || form.elements.namedItem( `files[${ name }][]` ) || form.elements.namedItem( `fields[${ name }][]` );
+		// 2.22.0: a Checkboxes field is fields[name][], a RadioNodeList when it has several boxes.
+		// Every box is marked (aria-invalid is not allowed on its fieldset) and the first takes the focus.
+		const inputs = found && typeof found.setAttribute !== 'function' && found.length !== undefined ? Array.from( found ) : [ found ];
 		if ( holder ) {
 			holder.textContent = message;
 		}
-		if ( input && input.setAttribute ) {
-			input.setAttribute( 'aria-invalid', 'true' );
-			first = first || input;
-		}
+		inputs.forEach( ( input ) => {
+			if ( input && input.setAttribute ) {
+				input.setAttribute( 'aria-invalid', 'true' );
+				first = first || input;
+			}
+		} );
 	} );
 	if ( first ) {
 		first.focus();

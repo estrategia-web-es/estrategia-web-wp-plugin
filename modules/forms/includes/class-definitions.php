@@ -55,6 +55,9 @@ final class Definitions {
 		'estrategia-web-forms/select'   => 'select',
 		'estrategia-web-forms/checkbox' => 'checkbox',
 		'estrategia-web-forms/file'     => 'file', // 2.11.0.
+		// 2.22.0: several options of one question. A new TYPE value, not a new format: an older
+		// snapshot simply has none, so FORMAT stays.
+		'estrategia-web-forms/checkboxes' => 'checkboxes',
 	);
 
 	/** When a notification goes out (2.11.0). Only dossier forms have «updated»: a plain form is only ever created. */
@@ -186,7 +189,7 @@ final class Definitions {
 			'name'             => self::clean_id( (string) ( $atts['name'] ?? '' ) ),
 			'label'            => wp_strip_all_tags( Blocks::field_label( $type, $atts ) ),
 			'required'         => $consent || ! empty( $atts['required'] ),
-			'options'          => 'select' === $type ? Blocks::options( (string) ( $atts['options'] ?? '' ) ) : array(),
+			'options'          => in_array( $type, array( 'select', 'checkboxes' ), true ) ? Blocks::options( (string) ( $atts['options'] ?? '' ) ) : array(),
 			'consent'          => $consent,
 			'required_to_save' => ! empty( $atts['requiredToSave'] ), // Only means something in a dossier form.
 		);

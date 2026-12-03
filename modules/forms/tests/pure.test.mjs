@@ -247,3 +247,35 @@ test("preselection: the first valid source wins; an invalid one yields to the ne
   assert.equal(out.pre_falls_through, "Lavandería para barcos y yates", "a bad URL does not erase the page's value");
   assert.equal(out.pre_none, "");
 });
+
+// 2.22.0: the Checkboxes field (includes/class-choices.php). Seen red (03-12-2026) with three mutants:
+// pick() keeping the order the boxes were sent in (list_order), pick() dropping a foreign value in
+// silence (foreign) and checked() splitting the text by «, » (comma and prefix_long).
+test("checkboxes: the chosen options in the LIST's order, once, joined by «, »; a foreign value is reported", () => {
+  const c = out.choices;
+  assert.deepEqual(c.list_order, { value: "Fotografía, Sesión preboda", foreign: false }, "the list's order, not the order they were sent in");
+  assert.deepEqual(c.repeated, { value: "Vídeo", foreign: false }, "a repeated or padded value counts once");
+  assert.deepEqual(c.comma, { value: "Vídeo, Álbum, impreso", foreign: false });
+  for (const k of ["none", "empty_values", "missing"]) assert.deepEqual(c[k], { value: "", foreign: false }, k);
+  assert.deepEqual(c.foreign, { value: "Vídeo", foreign: true }, "what is not an option is an error, and the good ones are kept for the return");
+  assert.deepEqual(c.nested, { value: "", foreign: true }, "an array inside the array is not an option");
+  assert.deepEqual(c.lone_string, { value: "Vídeo", foreign: false }, "a request built by hand with fields[name]=…");
+  assert.deepEqual(c.case_differs, { value: "", foreign: true }, "compared exactly");
+});
+
+test("checkboxes: a stored value checks its boxes again, an option with a comma included", () => {
+  const c = out.choices;
+  assert.deepEqual(c.checked_back, ["Fotografía", "Álbum, impreso", "Sesión preboda"]);
+  assert.deepEqual(c.checked_none, []);
+  assert.deepEqual(c.checked_old, ["Fotografía"], "an option removed since: the ones that still exist stay checked");
+  assert.deepEqual(c.prefix_long, ["A, B"], "«A, B» is one option, not «A» and a stray «B»");
+  assert.deepEqual(c.prefix_both, ["A", "A, B", "C"]);
+});
+
+test("checkboxes: the base CSS removes the fieldset's own box with ONE class per rule", () => {
+  const css = fs.readFileSync(path.join(import.meta.dirname, "..", "assets", "style.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const rule = css.match(/\.estrategia-web-forms__field--checkboxes\s*\{([^}]*)\}/)?.[1] ?? "";
+  assert.match(rule, /border\s*:\s*0/, "the browser's fieldset border goes");
+  assert.match(rule, /min-inline-size\s*:\s*0/, "a fieldset does not shrink below its content without it: a long option would overflow on a phone");
+  assert.doesNotMatch(css, /\.estrategia-web-forms__[a-z-]+\s+\.estrategia-web-forms__(legend|options?|sr-only)\b/, "a theme rule with one class must win");
+});
