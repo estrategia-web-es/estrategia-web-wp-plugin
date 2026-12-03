@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * Why (David, 2-12-2026, issue #43): Tafona applies releases by SSH and WP-CLI
  * (aplicar.sh), and some hostings only give FTP or the WordPress dashboard (the
- * first one: Llar d'Estels on OVH, SFTP only). With this module any site that
+ * first one is on a hosting with SFTP only). With this module any site that
  * has the plugin can be deployed with just a WordPress login (an application
  * password; WordPress demands https for them). WordPress core's REST is not
  * enough: /wp/v2/plugins only installs from WordPress.org and there is no route
