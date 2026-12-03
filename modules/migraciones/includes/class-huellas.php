@@ -49,16 +49,26 @@ final class Huellas {
 		return is_scalar( $v ) ? (string) $v : $v;
 	}
 
+	/**
+	 * The meta and the terms are read from the TABLES, not with get_post_meta()
+	 * and wp_get_object_terms(): with WPML, those answer in the CURRENT language
+	 * (the featured image of a Catalan post read from Spanish was null, its term
+	 * the Spanish one), so a fingerprint saved during the «idiomas» phase never
+	 * matched again (WP-CLI in Playground, 03-12-2026). Same values and order
+	 * (meta by meta_id, terms by name) as those functions give in the main
+	 * language, so fingerprints saved by the sites' idiomas.php still match.
+	 */
 	public static function de_entrada( \WP_Post $p ): string {
+		global $wpdb;
 		$meta = array();
-		foreach ( (array) get_post_meta( $p->ID ) as $k => $v ) {
-			if ( 0 === strpos( (string) $k, 'estrategia_web_' ) || in_array( $k, array( '_wp_page_template', '_thumbnail_id' ), true ) ) {
-				$meta[ $k ] = $v;
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT meta_key, meta_value FROM {$wpdb->postmeta} WHERE post_id = %d ORDER BY meta_id", $p->ID ) ) as $row ) {
+			if ( 0 === strpos( (string) $row->meta_key, 'estrategia_web_' ) || in_array( $row->meta_key, array( '_wp_page_template', '_thumbnail_id' ), true ) ) {
+				$meta[ $row->meta_key ][] = $row->meta_value;
 			}
 		}
 		ksort( $meta );
-		$terms = wp_get_object_terms( $p->ID, get_object_taxonomies( $p->post_type ), array( 'fields' => 'ids' ) );
-		return md5( (string) wp_json_encode( array( $p->post_title, $p->post_content, $p->post_excerpt, $p->post_status, $p->menu_order, $p->post_parent, $meta, is_wp_error( $terms ) ? array() : $terms ) ) );
+		$terms = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT t.term_id FROM {$wpdb->term_relationships} r JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = r.term_taxonomy_id JOIN {$wpdb->terms} t ON t.term_id = tt.term_id WHERE r.object_id = %d ORDER BY t.name ASC", $p->ID ) ) );
+		return md5( (string) wp_json_encode( array( $p->post_title, $p->post_content, $p->post_excerpt, $p->post_status, $p->menu_order, $p->post_parent, $meta, $terms ) ) );
 	}
 
 	public static function de_grupo( string $grupo ): string {

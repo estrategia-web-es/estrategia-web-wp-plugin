@@ -27,6 +27,17 @@
  * plugin calls wp_kses() with it, so it went to level 1 (it reads the list
  * with the machine's PHP and the call sites from the source).
  *
+ * AND IF THE LOGIC IS NOT IN A FUNCTION YET, THE CODE IS REFACTORED (David,
+ * 03-12-2026: «el cupo está para algo»). Second case with a name:
+ * `wp estrategia sembrar` (migraciones, 2.23.0) arrived with its whole story
+ * checked on a real WordPress; instead of a 59th level 2 file, what it
+ * decides (create, update, trash or skip; fingerprints; markers; collections;
+ * menus; the plan of a language) was taken out of Sembrador into the pure
+ * Plan class and tested at level 1 (modules/migraciones/tests/sembrar.test.mjs).
+ * What only exists with WordPress, WPML and WP-CLI stays as a workbench
+ * script that is run by hand before a pull request, not in the battery
+ * (modules/migraciones/tests/sembrar-playground.mjs).
+ *
  * How to maintain it. Whoever adds or removes an expensive test, in that same
  * commit. Swapping one for another leaves the number as it is. Only David
  * raises it: the hook ~/.claude/hooks/check-cupo-pruebas.cjs denies an agent a

@@ -6,8 +6,13 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Applies a SEED (a site's starting content, in files) inside WordPress:
  * «wp estrategia sembrar <folder>». The what, why and how to maintain:
- * modules/migraciones/module.php and README.md of the module. The seed's
- * format: README.md, «La semilla».
+ * modules/migraciones/module.php and README.md of the module.
+ *
+ * THIN ON PURPOSE (03-12-2026): this class asks WordPress (what exists, its
+ * id, its fingerprint), hands the answers to Plan, which DECIDES (pure, tested
+ * at level 1), and writes. A decision does not go here: it goes to Plan with
+ * its case in tests/php/sembrar.php. What is left here is only seen running
+ * on WordPress (tests/sembrar-playground.mjs).
  *
  * Idempotent: everything is looked up by slug (media by its media_slug()),
  * created if missing, updated if the seed's fingerprint says nobody touched
@@ -44,7 +49,6 @@ final class Sembrador {
 	private $blocks      = null;
 	private $forms       = null;
 	private $terms       = array();
-	private $markers     = array();
 	private $collections = null;
 
 	/**
@@ -62,7 +66,7 @@ final class Sembrador {
 		// always exist (WordPress installs a blogname), so without this a new site
 		// would refuse its own name. Only for settings: an ENTRY that exists
 		// without a fingerprint was made by hand and still is a CONFLICTO.
-		$this->primera = false === get_option( Huellas::OPCION, false );
+		$this->primera = false === Huellas::opcion( Huellas::OPCION );
 		$this->decir   = $decir ?? static function ( string $line ) {};
 		$this->empresa = $this->s->json( 'empresa.json' );
 		$this->paginas = $this->s->json( 'paginas.json' );
@@ -199,49 +203,9 @@ final class Sembrador {
 		$this->log( "  CONFLICTO  {$label}: no se pisa" );
 	}
 
-	/** A plugin key («portfolio») → its registered name («eweb_portfolio»); anything else, as is. */
-	public static function tipo( string $key ): string {
-		if ( class_exists( '\EstrategiaWeb\Site\Type_Names' ) ) {
-			return \EstrategiaWeb\Site\Type_Names::name( $key );
-		}
-		$keys = array( 'client', 'client_sector', 'testimonial', 'location', 'project', 'project_category', 'portfolio', 'portfolio_category' );
-		return in_array( $key, $keys, true ) ? 'eweb_' . $key : $key;
-	}
-
-	/**
-	 * The plugin keys → registered names inside the JSON of the query,
-	 * post-terms, navigation-link and navigation-submenu blocks (aNombres() of
-	 * the sites' tipos.mjs). Only there: «location» in a page's text is not
-	 * touched. Applied AFTER the markers, when a taxQuery is real JSON.
-	 */
-	public static function a_nombres( string $html ): string {
-		$keys = array( 'client', 'client_sector', 'testimonial', 'location', 'project', 'project_category', 'portfolio', 'portfolio_category' );
-		usort( $keys, static fn( $a, $b ) => strlen( $b ) <=> strlen( $a ) );
-		$names = implode( '|', $keys );
-		$attrs = array(
-			'query'              => array( 'postType' ),
-			'post-terms'         => array( 'term' ),
-			'navigation-link'    => array( 'type' ),
-			'navigation-submenu' => array( 'type' ),
-		);
-		return (string) preg_replace_callback(
-			'/<!--\s+wp:(?:core\/)?(query|post-terms|navigation-link|navigation-submenu)\s+(\{.*?\})\s+(\/?)-->/s',
-			static function ( $m ) use ( $names, $attrs ) {
-				$json = $m[2];
-				foreach ( $attrs[ $m[1] ] as $attr ) {
-					$json = preg_replace_callback( '/("' . $attr . '"\s*:\s*")(' . $names . ')"/', static fn( $x ) => $x[1] . self::tipo( $x[2] ) . '"', $json );
-				}
-				if ( 'query' === $m[1] ) {
-					$json = preg_replace_callback(
-						'/("taxQuery"\s*:\s*\{)(.*?)(\}\s*[,}])/s',
-						static fn( $x ) => $x[1] . preg_replace_callback( '/"(' . $names . ')"(\s*:\s*\[)/', static fn( $y ) => '"' . self::tipo( $y[1] ) . '"' . $y[2], $x[2] ) . $x[3],
-						$json
-					);
-				}
-				return str_replace( $m[2], $json, $m[0] );
-			},
-			$html
-		);
+	/** The site's home, as STORED: with WPML switched to another language home_url() answers in it. */
+	private function home(): string {
+		return untrailingslashit( (string) Huellas::opcion( 'home' ) );
 	}
 
 	// ------------------------------------------------------------ entries
@@ -264,9 +228,8 @@ final class Sembrador {
 	/**
 	 * Every entry of a type with that slug, in any language, oldest first.
 	 * With SQL and not get_posts(): with WPML switched to another language
-	 * (the «idiomas» phase), get_posts() with suppress_filters still came back
-	 * empty for an entry of the main language (measured in Playground,
-	 * 03-12-2026: the Catalan entry was then «adopted» with no original).
+	 * get_posts() with suppress_filters still came back empty for an entry of
+	 * the main language (Playground, 03-12-2026).
 	 */
 	private function por_slug( string $tipo, string $slug, array $status = array( 'publish', 'draft', 'pending', 'private', 'future' ) ): array {
 		global $wpdb;
@@ -286,27 +249,25 @@ final class Sembrador {
 	}
 
 	/**
-	 * Creates or updates an entry by slug. $datos: wp_insert_post fields
-	 * (post_title, post_content, post_excerpt, post_status, menu_order,
-	 * post_parent, page_template, post_date, post_author, comment_status…)
-	 * plus «meta» (key => value), «thumbnail» (attachment id; 0 removes it)
-	 * and «terms» (taxonomy => term ids).
+	 * Creates or updates an entry by slug. $datos: wp_insert_post fields plus
+	 * «meta» (key => value), «thumbnail» (attachment id; 0 removes it), «terms»
+	 * (taxonomy => term ids) and «sticky» (Plan::datos_elemento() makes them).
 	 *
 	 * @return array{id:int,link:string,skipped:bool}
 	 */
 	public function guardar( string $tipo, string $slug, array $datos, string $label ): array {
 		$existing = $this->buscar( $tipo, $slug );
-		if ( $existing ) {
-			return $this->guardar_id( $existing->ID, $tipo, $slug, $datos, $label );
-		}
-		$trashed = $this->papelera( $tipo, $slug );
-		if ( $trashed ) {
-			$this->say( 'igual', "{$label}: está en la PAPELERA (#{$trashed->ID}); no se crea otra ni se restaura" );
-			return array( 'id' => $trashed->ID, 'link' => '', 'skipped' => true );
+		$trashed  = $existing ? null : $this->papelera( $tipo, $slug );
+		switch ( Plan::accion( (bool) $existing, (bool) $trashed ) ) {
+			case 'actualizar':
+				return $this->guardar_id( $existing->ID, $tipo, $slug, $datos, $label );
+			case 'papelera':
+				$this->say( 'igual', "{$label}: está en la PAPELERA (#{$trashed->ID}); no se crea otra ni se restaura" );
+				return array( 'id' => $trashed->ID, 'link' => '', 'skipped' => true );
 		}
 		$this->say( 'crear', $label );
 		if ( $this->seco ) {
-			return array( 'id' => 0, 'link' => home_url( "/{$slug}/" ), 'skipped' => false );
+			return array( 'id' => 0, 'link' => $this->home() . "/{$slug}/", 'skipped' => false );
 		}
 		$id = $this->escribir( 0, $tipo, $slug, $datos );
 		return array( 'id' => $id, 'link' => $this->enlace( $id ), 'skipped' => false );
@@ -317,6 +278,17 @@ final class Sembrador {
 		if ( ! $this->puede_entrada( $id, $label ) ) {
 			return array( 'id' => $id, 'link' => $this->enlace( $id ), 'skipped' => true );
 		}
+		// Nothing to change: not written at all. Writing the same thing is not
+		// harmless: with WPML, saving an original re-syncs its translations (the
+		// Catalan post's featured image went to null and the next seeding saw a
+		// CONFLICTO; WP-CLI in Playground, 03-12-2026), and it leaves a revision.
+		if ( ! Plan::cambia( $this->actual( $id ), $datos, $slug ) ) {
+			$this->say( 'igual', "{$label} (#{$id})" );
+			if ( ! $this->seco && '' === Huellas::entrada( $id )[0] ) {
+				Huellas::guardar_entrada( $id );
+			}
+			return array( 'id' => $id, 'link' => $this->enlace( $id ), 'skipped' => false );
+		}
 		if ( $this->seco ) {
 			$this->say( 'actualizar', "{$label} (#{$id})" );
 			return array( 'id' => $id, 'link' => $this->enlace( $id ), 'skipped' => false );
@@ -326,6 +298,35 @@ final class Sembrador {
 		$after = Huellas::de_entrada( get_post( $id ) );
 		$this->say( $before === $after ? 'igual' : 'actualizar', "{$label} (#{$id})" );
 		return array( 'id' => $id, 'link' => $this->enlace( $id ), 'skipped' => false );
+	}
+
+	/** What an entry has now, read from the tables (no WPML filter), in Plan::cambia()'s shape. */
+	private function actual( int $id ): array {
+		global $wpdb;
+		$p    = get_post( $id );
+		$meta = array();
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT meta_key, meta_value FROM {$wpdb->postmeta} WHERE post_id = %d ORDER BY meta_id", $id ) ) as $row ) {
+			$meta[ $row->meta_key ] = $row->meta_value;
+		}
+		$terms = array();
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT tt.taxonomy, tt.term_id FROM {$wpdb->term_relationships} r JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = r.term_taxonomy_id WHERE r.object_id = %d", $id ) ) as $row ) {
+			$terms[ $row->taxonomy ][] = (int) $row->term_id;
+		}
+		$fields = array( 'post_name', 'post_title', 'post_content', 'post_excerpt', 'post_status', 'menu_order', 'post_parent', 'post_date', 'post_author', 'comment_status', 'ping_status' );
+		$out    = array();
+		foreach ( $fields as $f ) {
+			$out[ $f ] = $p->$f;
+		}
+		return array_merge(
+			$out,
+			array(
+				'page_template' => $meta['_wp_page_template'] ?? '',
+				'meta'          => $meta,
+				'thumbnail'     => (int) ( $meta['_thumbnail_id'] ?? 0 ),
+				'terms'         => $terms,
+				'sticky'        => 'post' === $p->post_type && is_sticky( $id ),
+			)
+		);
 	}
 
 	private function puede_entrada( int $id, string $label ): bool {
@@ -340,8 +341,7 @@ final class Sembrador {
 
 	private function escribir( int $id, string $tipo, string $slug, array $datos ): int {
 		$fields = array( 'post_title', 'post_content', 'post_excerpt', 'post_status', 'menu_order', 'post_parent', 'page_template', 'post_date', 'post_author', 'comment_status', 'ping_status' );
-		$args   = array_intersect_key( $datos, array_flip( $fields ) );
-		$args   = array_merge( $args, array( 'post_type' => $tipo, 'post_name' => $slug ) );
+		$args   = array_merge( array_intersect_key( $datos, array_flip( $fields ) ), array( 'post_type' => $tipo, 'post_name' => $slug ) );
 		if ( $id ) {
 			$args['ID'] = $id;
 		} elseif ( ! isset( $args['post_status'] ) ) {
@@ -382,14 +382,14 @@ final class Sembrador {
 		}
 		// A draft has no pretty link yet: built (/%postname%/; a child page under its parent).
 		$parent = $p->post_parent ? get_post_field( 'post_name', $p->post_parent ) . '/' : '';
-		return home_url( "/{$parent}{$p->post_name}/" );
+		return $this->home() . "/{$parent}{$p->post_name}/";
 	}
 
 	// ------------------------------------------------------------ settings
 
 	/**
 	 * Writes options as a group with its fingerprint (Huellas::GRUPOS); a
-	 * group that is not there has no protection (cookies, posts_per_page…).
+	 * group that is not there has no protection.
 	 */
 	public function guardar_opciones( string $grupo, array $valores, string $label ): bool {
 		$known = isset( Huellas::GRUPOS[ $grupo ] );
@@ -401,13 +401,12 @@ final class Sembrador {
 				return false;
 			}
 		}
-		// What is stored before and after: a setting the plugin completes on save
-		// (estrategia_web_site gets every key) never equals the seed's, so
-		// «igual» is decided on what is left, not on what is sent.
-		$stored = static fn() => wp_json_encode( Huellas::normalizar( array_map( array( Huellas::class, 'opcion' ), array_keys( $valores ) ) ) );
+		// «igual» is decided on what is STORED before and after: a setting the
+		// plugin completes on save (estrategia_web_site gets every key) never
+		// equals the seed's.
+		$stored = static fn() => Huellas::normalizar( array_map( array( Huellas::class, 'opcion' ), array_keys( $valores ) ) );
 		if ( $this->seco ) {
-			$same = Huellas::normalizar( array_map( array( Huellas::class, 'opcion' ), array_keys( $valores ) ) ) === Huellas::normalizar( array_values( $valores ) );
-			$this->say( $same ? 'igual' : 'actualizar', $label );
+			$this->say( $stored() === Huellas::normalizar( array_values( $valores ) ) ? 'igual' : 'actualizar', $label );
 			return true;
 		}
 		$before = $stored();
@@ -435,12 +434,13 @@ final class Sembrador {
 	 * @return array{id:int,link:string}
 	 */
 	public function termino( string $tax, string $slug, string $nombre, string $label, int $padre = 0, string $clave = '' ): array {
-		$id = $this->buscar_termino( $tax, $slug );
+		$clave = $clave ? $clave : $tax;
+		$id    = $this->buscar_termino( $tax, $slug );
 		if ( $id ) {
 			$term = get_term( $id, $tax );
 			if ( $term && ! is_wp_error( $term ) && $term->name !== $nombre ) {
-				if ( ! $this->local && ! $this->pisa( $clave ? $clave : $tax ) ) {
-					$this->conflicto( "{$label} (#{$id})", "se llama «{$term->name}» en el panel", $clave ? $clave : $tax );
+				if ( ! $this->local && ! $this->pisa( $clave ) ) {
+					$this->conflicto( "{$label} (#{$id})", "se llama «{$term->name}» en el panel", $clave );
 				} else {
 					$this->say( 'actualizar', "{$label} (#{$id})" );
 					if ( ! $this->seco ) {
@@ -534,65 +534,24 @@ final class Sembrador {
 
 	// ------------------------------------------------------------ markers
 
+	/** What Plan::rellenar() needs, from WordPress and what the earlier phases left. */
 	private function contexto(): array {
 		$this->cargar_medios();
 		return array(
-			'pages'  => $this->cargar_paginas(),
-			'blocks' => $this->cargar_slugs( 'bloques', 'wp_block', $this->blocks ),
-			'forms'  => $this->cargar_slugs( 'formularios', self::FORM, $this->forms ),
-			'terms'  => $this->terms,
+			'tema'    => get_stylesheet_directory_uri(),
+			'media'   => $this->media,
+			'pages'   => $this->cargar_paginas(),
+			'blocks'  => $this->cargar_slugs( 'bloques', 'wp_block', $this->blocks ),
+			'forms'   => $this->cargar_slugs( 'formularios', self::FORM, $this->forms ),
+			'terms'   => $this->terms,
+			'markers' => Plan::marcadores( $this->cargar_colecciones() ),
+			'seco'    => $this->seco,
 		);
 	}
 
-	/**
-	 * Replaces the {{…}} markers and fails on one it cannot resolve. Only
-	 * these: the {{nombre}}, {{email}}… of the forms' notices are the forms
-	 * module's and stay.
-	 *   {{tema}}                    the active (child) theme's URL: DESIGN photos
-	 *   {{media:ruta}} {{media-id:ruta}}  an attachment of media/: CONTENT photos
-	 *   {{pagina:slug}} {{bloque:slug}} {{formulario:id}}
-	 *   {{termino:taxonomia/slug}}  a term id; a taxonomy of colecciones/ can
-	 *                               name its own marker («sector» → {{sector:slug}})
-	 */
+	/** Replaces the {{…}} markers (Plan::rellenar(), where the list is). */
 	public function rellenar( string $html, string $where, ?array $ctx = null ): string {
-		$this->cargar_colecciones();
-		$ctx   = $ctx ?? $this->contexto();
-		$kinds = array_merge( array( 'tema', 'media-id', 'media', 'pagina', 'bloque', 'formulario', 'termino' ), array_keys( $this->markers ) );
-		usort( $kinds, static fn( $a, $b ) => strlen( $b ) <=> strlen( $a ) );
-		$out = preg_replace_callback(
-			'/\{\{(' . implode( '|', array_map( 'preg_quote', $kinds ) ) . ')(?::([^}]+))?\}\}/',
-			function ( $m ) use ( $ctx, $where ) {
-				$kind  = $m[1];
-				$key   = $m[2] ?? '';
-				$value = null;
-				if ( 'tema' === $kind ) {
-					$value = get_stylesheet_directory_uri();
-				} elseif ( 'media' === $kind || 'media-id' === $kind ) {
-					// Not uploaded (id 0): a placeholder in --seco, an error otherwise.
-					$media = $this->media[ $key ] ?? null;
-					$value = $media && ( $media[0] || $this->seco ) ? ( 'media' === $kind ? $media[1] : $media[0] ) : null;
-				} elseif ( 'pagina' === $kind ) {
-					$value = $ctx['pages'][ $key ]['link'] ?? null;
-				} elseif ( 'bloque' === $kind ) {
-					$value = $ctx['blocks'][ $key ] ?? null;
-				} elseif ( 'formulario' === $kind ) {
-					$value = $ctx['forms'][ $key ] ?? null;
-				} else {
-					list( $tax, $slug ) = 'termino' === $kind ? array_pad( explode( '/', $key, 2 ), 2, '' ) : array( $this->markers[ $kind ], $key );
-					$value              = ( $ctx['terms'][ $tax ][ $slug ]['id'] ?? 0 ) ? $ctx['terms'][ $tax ][ $slug ]['id'] : null;
-					if ( null === $value ) {
-						$id    = $this->buscar_termino( $tax, $slug );
-						$value = $id ? $id : ( $this->seco ? 0 : null );
-					}
-				}
-				if ( null === $value || ( '' === $value && ! $this->seco ) ) {
-					throw new \RuntimeException( "{$where}: no sé resolver {$m[0]}" );
-				}
-				return (string) $value;
-			},
-			$html
-		);
-		return self::a_nombres( (string) $out );
+		return Plan::rellenar( $html, $where, $ctx ?? $this->contexto(), array( $this, 'buscar_termino' ) );
 	}
 
 	/** slug => id of the entries made from the .html of a folder (bloques/, formularios/). */
@@ -608,7 +567,7 @@ final class Sembrador {
 		return $cache;
 	}
 
-	/** slug => [id, link] of the pages of paginas.json that exist. */
+	/** slug => [id, link] of the pages of paginas.json that exist (in --seco, also those that do not). */
 	private function cargar_paginas(): array {
 		if ( null === $this->pages ) {
 			$this->pages = array();
@@ -617,7 +576,7 @@ final class Sembrador {
 				if ( $found ) {
 					$this->pages[ $p['slug'] ] = array( 'id' => $found->ID, 'link' => $this->enlace( $found->ID ) );
 				} elseif ( $this->seco ) {
-					$this->pages[ $p['slug'] ] = array( 'id' => 0, 'link' => home_url( '/' . ( empty( $p['padre'] ) ? '' : $p['padre'] . '/' ) . $p['slug'] . '/' ) );
+					$this->pages[ $p['slug'] ] = array( 'id' => 0, 'link' => $this->home() . '/' . ( empty( $p['padre'] ) ? '' : $p['padre'] . '/' ) . $p['slug'] . '/' );
 				}
 			}
 		}
@@ -638,7 +597,7 @@ final class Sembrador {
 			}
 			$this->say( 'crear', "página {$slug} (vacía, para tener su URL)" );
 			if ( ! $this->seco ) {
-				$id                 = $this->escribir( 0, 'page', $slug, array( 'post_title' => (string) $p['titulo'], 'post_status' => 'draft' ) );
+				$id                   = $this->escribir( 0, 'page', $slug, array( 'post_title' => (string) $p['titulo'], 'post_status' => 'draft' ) );
 				$this->pages[ $slug ] = array( 'id' => $id, 'link' => $this->enlace( $id ) );
 			}
 		}
@@ -653,9 +612,8 @@ final class Sembrador {
 			$this->log( '  (sin tipos-contenido/)' );
 			return;
 		}
-		$list   = $this->rest( 'GET', '/estrategia-web/v1/content-types' );
 		$stored = array();
-		foreach ( (array) ( $list['types'] ?? array() ) as $t ) {
+		foreach ( (array) ( $this->rest( 'GET', '/estrategia-web/v1/content-types' )['types'] ?? array() ) as $t ) {
 			if ( 'database' === ( $t['source'] ?? '' ) ) {
 				$stored[ $t['name'] ] = $t;
 			}
@@ -668,7 +626,7 @@ final class Sembrador {
 				throw new \RuntimeException( "tipos-contenido/{$file} declara «{$def['name']}»: el fichero se llama como el nombre interno" );
 			}
 			$have = $stored[ $def['name'] ] ?? null;
-			if ( $have && self::same_json( (array) $have['definition'], $def ) ) {
+			if ( $have && Plan::same_json( (array) $have['definition'], $def ) ) {
 				$this->say( 'igual', "{$label} (#{$have['id']})" );
 				continue;
 			}
@@ -732,7 +690,7 @@ final class Sembrador {
 		}
 	}
 
-	/** The collections' files, and the markers their taxonomies name. */
+	/** The collections' files (colecciones/<name>.json), read once. */
 	private function cargar_colecciones(): array {
 		if ( null === $this->collections ) {
 			$this->collections = array();
@@ -740,11 +698,6 @@ final class Sembrador {
 				$c = $this->s->json( "colecciones/{$f}" );
 				if ( empty( $c['tipo'] ) ) {
 					throw new \RuntimeException( "colecciones/{$f}: falta «tipo»" );
-				}
-				foreach ( (array) ( $c['taxonomias'] ?? array() ) as $tax => $def ) {
-					if ( ! empty( $def['marcador'] ) ) {
-						$this->markers[ (string) $def['marcador'] ] = self::tipo( (string) $tax );
-					}
 				}
 				$this->collections[ basename( $f, '.json' ) ] = $c;
 			}
@@ -756,7 +709,7 @@ final class Sembrador {
 	private function cargar_terminos(): void {
 		foreach ( $this->cargar_colecciones() as $c ) {
 			foreach ( (array) ( $c['taxonomias'] ?? array() ) as $key => $def ) {
-				$tax = self::tipo( (string) $key );
+				$tax = Plan::tipo( (string) $key );
 				foreach ( (array) ( $def['terminos'] ?? array() ) as $t ) {
 					if ( ! isset( $this->terms[ $tax ][ $t['slug'] ] ) ) {
 						$id                                 = $this->buscar_termino( $tax, (string) $t['slug'] );
@@ -767,94 +720,59 @@ final class Sembrador {
 		}
 	}
 
-	/**
-	 * COLECCIONES: colecciones/<name>.json, entries of any type (the plugin's
-	 * client, testimonial, location, portfolio…, or post) with their terms,
-	 * photo, meta and order. What used to be one phase per site (sedes,
-	 * historias, clientes, opiniones, portfolio, entradas) is this with data.
-	 */
+	/** The callables Plan::datos_elemento() needs to ask WordPress and the seed. */
+	private function resolutores(): array {
+		return array(
+			'texto' => array( $this->s, 'text' ),
+			'medio' => array( $this, 'medio_id' ),
+			'padre' => function ( $tipo, $slug ) {
+				$p = $this->buscar( $tipo, $slug );
+				return $p ? $p->ID : 0;
+			},
+			'autor' => static function ( $login ) {
+				$u = get_user_by( 'login', $login );
+				return $u ? $u->ID : 0;
+			},
+		);
+	}
+
+	/** COLECCIONES: colecciones/<name>.json, entries of any type with terms, photo, meta and order. */
 	private function fase_colecciones(): void {
 		foreach ( $this->cargar_colecciones() as $name => $c ) {
-			$tipo = self::tipo( (string) $c['tipo'] );
+			$tipo = Plan::tipo( (string) $c['tipo'] );
 			if ( ! $this->seco && ! post_type_exists( $tipo ) ) {
 				throw new \RuntimeException( "colecciones/{$name}.json: no existe el tipo «{$tipo}» (¿módulo apagado o tipo sin activar en enabled_types?)" );
 			}
 			foreach ( (array) ( $c['taxonomias'] ?? array() ) as $key => $def ) {
-				$tax = self::tipo( (string) $key );
+				$tax = Plan::tipo( (string) $key );
 				foreach ( (array) ( $def['terminos'] ?? array() ) as $t ) {
 					$padre                             = empty( $t['padre'] ) ? 0 : (int) ( $this->terms[ $tax ][ $t['padre'] ]['id'] ?? 0 );
 					$this->terms[ $tax ][ $t['slug'] ] = $this->termino( $tax, (string) $t['slug'], (string) $t['nombre'], "{$name}: término {$t['slug']}", $padre, (string) $key );
 				}
 			}
+			$ctx = $this->contexto();
 			foreach ( array_values( (array) ( $c['elementos'] ?? array() ) ) as $i => $e ) {
 				if ( empty( $e['slug'] ) ) {
 					throw new \RuntimeException( "colecciones/{$name}.json: el elemento " . ( $i + 1 ) . ' no tiene «slug»' );
 				}
-				$this->guardar( $tipo, (string) $e['slug'], $this->datos_elemento( $c, $e, $i, "colecciones/{$name}.json {$e['slug']}" ), "{$name} {$e['slug']}" );
+				$where = "colecciones/{$name}.json {$e['slug']}";
+				$this->guardar( $tipo, (string) $e['slug'], Plan::datos_elemento( $c, $e, $i, $where, $ctx, $this->resolutores(), array( $this, 'buscar_termino' ) ), "{$name} {$e['slug']}" );
 			}
 		}
-	}
-
-	/** One element of a collection → guardar()'s $datos. */
-	private function datos_elemento( array $c, array $e, int $i, string $where, ?array $ctx = null ): array {
-		$d = array(
-			'post_title'  => (string) ( $e['titulo'] ?? $e['slug'] ),
-			'post_status' => (string) ( $e['estado'] ?? 'publish' ),
-			'menu_order'  => (int) ( $e['orden'] ?? $i + 1 ),
-		);
-		if ( isset( $e['contenido_fichero'] ) ) {
-			$d['post_content'] = $this->rellenar( $this->s->text( (string) $e['contenido_fichero'] ), $where, $ctx );
-		} elseif ( isset( $e['contenido'] ) ) {
-			$d['post_content'] = $this->rellenar( (string) $e['contenido'], $where, $ctx );
-		}
-		foreach ( array( 'extracto' => 'post_excerpt', 'fecha' => 'post_date', 'plantilla' => 'page_template' ) as $from => $to ) {
-			if ( isset( $e[ $from ] ) ) {
-				$d[ $to ] = (string) $e[ $from ];
-			}
-		}
-		if ( array_key_exists( 'imagen', $e ) ) {
-			$d['thumbnail'] = $this->medio_id( (string) $e['imagen'], $where );
-		}
-		if ( isset( $e['meta'] ) ) {
-			$d['meta'] = (array) $e['meta'];
-		}
-		if ( isset( $e['comentarios'] ) ) {
-			$d['comment_status'] = $e['comentarios'] ? 'open' : 'closed';
-			$d['ping_status']    = $d['comment_status'];
-		}
-		if ( isset( $e['destacada'] ) ) {
-			$d['sticky'] = (bool) $e['destacada'];
-		}
-		if ( ! empty( $e['autor'] ) ) {
-			$u = get_user_by( 'login', (string) $e['autor'] );
-			if ( $u ) {
-				$d['post_author'] = $u->ID;
-			}
-		}
-		if ( ! empty( $e['padre'] ) ) {
-			$parent           = $this->buscar( self::tipo( (string) $c['tipo'] ), (string) $e['padre'] );
-			$d['post_parent'] = $parent ? $parent->ID : 0;
-		}
-		$terms = $ctx['terms'] ?? $this->terms;
-		foreach ( (array) ( $e['terminos'] ?? array() ) as $key => $slugs ) {
-			$tax                 = self::tipo( (string) $key );
-			$d['terms'][ $tax ] = array_values( array_filter( array_map( static fn( $s ) => (int) ( $terms[ $tax ][ $s ]['id'] ?? 0 ), (array) $slugs ) ) );
-		}
-		return $d;
 	}
 
 	/** FORMULARIOS: formularios/<formId>.html as eweb_form entries, slug = formId. */
 	private function fase_formularios(): void {
 		foreach ( $this->s->files( 'formularios', '.html' ) as $file ) {
-			$id                        = basename( $file, '.html' );
-			list( $title, $markup )    = Semilla::header( $this->s->text( "formularios/{$file}" ), $id );
-			$content                   = $this->rellenar( $markup, "formularios/{$file}" );
+			$id                     = basename( $file, '.html' );
+			list( $title, $markup ) = Semilla::header( $this->s->text( "formularios/{$file}" ), $id );
+			$content                = $this->rellenar( $markup, "formularios/{$file}" );
 			if ( false === strpos( $content, "\"formId\":\"{$id}\"" ) ) {
 				throw new \RuntimeException( "formularios/{$file}: el bloque Formulario no tiene \"formId\":\"{$id}\" (el fichero se llama como su formId)" );
 			}
-			$r                         = $this->guardar( self::FORM, $id, array( 'post_title' => $title, 'post_status' => 'publish', 'post_content' => $content ), "formulario «{$title}»" );
-			$this->forms               = $this->forms ?? array();
-			$this->forms[ $id ]        = $r['id'];
+			$r                  = $this->guardar( self::FORM, $id, array( 'post_title' => $title, 'post_status' => 'publish', 'post_content' => $content ), "formulario «{$title}»" );
+			$this->forms        = $this->forms ?? array();
+			$this->forms[ $id ] = $r['id'];
 		}
 	}
 
@@ -880,91 +798,16 @@ final class Sembrador {
 		$this->asegurar_paginas();
 		foreach ( array_values( (array) ( $this->paginas['paginas'] ?? array() ) ) as $i => $p ) {
 			$slug = (string) $p['slug'];
-			$page = $this->pages[ $slug ] ?? null;
 			$file = "paginas/{$slug}.html";
 			$html = $this->rellenar( $this->s->text( $file ), $file );
+			$page = $this->pages[ $slug ] ?? null;
 			if ( ! $page || ! $page['id'] ) {
 				continue;
 			}
-			$d = array(
-				'post_title'   => (string) $p['titulo'],
-				'post_status'  => 'publish',
-				'post_parent'  => empty( $p['padre'] ) ? 0 : (int) ( $this->pages[ $p['padre'] ]['id'] ?? 0 ),
-				'menu_order'   => $i,
-				'post_content' => $html,
-			);
-			if ( isset( $p['plantilla'] ) ) {
-				$d['page_template'] = (string) $p['plantilla'];
-			}
-			if ( isset( $p['descripcion'] ) ) {
-				$d['post_excerpt'] = (string) $p['descripcion'];
-			}
-			$r                    = $this->guardar_id( (int) $page['id'], 'page', $slug, $d, "página {$slug}" );
+			$parent               = empty( $p['padre'] ) ? 0 : (int) ( $this->pages[ $p['padre'] ]['id'] ?? 0 );
+			$r                    = $this->guardar_id( (int) $page['id'], 'page', $slug, Plan::datos_pagina( $p, $i, $html, $parent ), "página {$slug}" );
 			$this->pages[ $slug ] = array( 'id' => $r['id'], 'link' => $r['link'] );
 		}
-	}
-
-	private static function attr( string $text ): string {
-		return substr( (string) wp_json_encode( $text, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ), 1, -1 );
-	}
-
-	/**
-	 * One menu item: a page («pagina»), a term («termino» + «taxonomia», or
-	 * «categoria» when the collections declare ONE taxonomy), a link («url»);
-	 * «clase» optional, «hijos» for a submenu. A term goes with its id and
-	 * "kind":"taxonomy": that is what marks it active on its archive.
-	 */
-	private function item_menu( string $menu, array $item, array $pages, array $terms ): string {
-		$cls = empty( $item['clase'] ) ? '' : ',"className":"' . self::attr( (string) $item['clase'] ) . '"';
-		$txt = self::attr( (string) ( $item['texto'] ?? '' ) );
-		if ( isset( $item['termino'] ) || isset( $item['categoria'] ) ) {
-			$tax  = $this->taxonomia_menu( $menu, $item );
-			$slug = (string) ( $item['termino'] ?? $item['categoria'] );
-			$t    = $terms[ $tax ][ $slug ] ?? null;
-			if ( empty( $t['id'] ) ) {
-				if ( $this->seco ) {
-					return "<!-- (seco) término {$slug} aún sin crear -->";
-				}
-				throw new \RuntimeException( "menú {$menu}: no existe el término {$tax}/{$slug}" );
-			}
-			return '<!-- wp:navigation-link {"label":"' . $txt . '","type":"' . $tax . '","id":' . (int) $t['id'] . ',"kind":"taxonomy","url":"' . self::attr( $t['link'] ) . '"' . $cls . '} /-->';
-		}
-		$url   = '';
-		$extra = '"kind":"custom"';
-		if ( isset( $item['pagina'] ) ) {
-			$page = $pages[ $item['pagina'] ] ?? null;
-			if ( ! $page ) {
-				if ( $this->seco ) {
-					return "<!-- (seco) página {$item['pagina']} aún sin crear -->";
-				}
-				throw new \RuntimeException( "menú {$menu}: no existe la página {$item['pagina']}" );
-			}
-			$url   = $page['link'];
-			$extra = empty( $page['castellana'] ) ? '"type":"page","id":' . (int) $page['id'] . ',"kind":"post-type"' : '"kind":"custom"';
-		} else {
-			$url = (string) ( $item['url'] ?? '' );
-		}
-		if ( ! empty( $item['hijos'] ) ) {
-			$inner = implode( "\n", array_map( fn( $h ) => $this->item_menu( $menu, $h, $pages, $terms ), (array) $item['hijos'] ) );
-			return '<!-- wp:navigation-submenu {"label":"' . $txt . '"' . ( $url ? ',"url":"' . self::attr( $url ) . '",' . $extra : '' ) . $cls . "} -->\n{$inner}\n<!-- /wp:navigation-submenu -->";
-		}
-		return '<!-- wp:navigation-link {"label":"' . $txt . '",' . $extra . ',"url":"' . self::attr( $url ) . '"' . $cls . '} /-->';
-	}
-
-	private function taxonomia_menu( string $menu, array $item ): string {
-		if ( ! empty( $item['taxonomia'] ) ) {
-			return self::tipo( (string) $item['taxonomia'] );
-		}
-		$all = array();
-		foreach ( $this->cargar_colecciones() as $c ) {
-			foreach ( array_keys( (array) ( $c['taxonomias'] ?? array() ) ) as $k ) {
-				$all[ self::tipo( (string) $k ) ] = true;
-			}
-		}
-		if ( 1 !== count( $all ) ) {
-			throw new \RuntimeException( "menú {$menu}: «" . ( $item['termino'] ?? $item['categoria'] ) . '» necesita «taxonomia» (las colecciones declaran ' . count( $all ) . ')' );
-		}
-		return (string) array_key_first( $all );
 	}
 
 	/** MENUS: menus.json as wp_navigation by slug. WordPress's fallback navigation is reused as the first missing one. */
@@ -975,6 +818,7 @@ final class Sembrador {
 		}
 		$pages = $this->cargar_paginas();
 		$this->cargar_terminos();
+		$taxs     = Plan::taxonomias( $this->cargar_colecciones() );
 		$ours     = array_map( static fn( $m ) => (string) $m['slug'], $menus );
 		$fallback = null;
 		foreach ( get_posts( array( 'post_type' => 'wp_navigation', 'post_status' => array( 'publish', 'draft' ), 'numberposts' => 100, 'suppress_filters' => true ) ) as $n ) { // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.SuppressFilters_suppress_filters
@@ -984,7 +828,7 @@ final class Sembrador {
 			}
 		}
 		foreach ( $menus as $menu ) {
-			$items = array_map( fn( $it ) => $this->item_menu( (string) $menu['slug'], $it, $pages, $this->terms ), (array) $menu['elementos'] );
+			$items = array_map( fn( $it ) => Plan::item_menu( (string) $menu['slug'], $it, $pages, $this->terms, $taxs, $this->seco ), (array) $menu['elementos'] );
 			$data  = array( 'post_title' => (string) $menu['titulo'], 'post_status' => 'publish', 'post_content' => implode( "\n", $items ) );
 			$label = "menú {$menu['slug']} (" . count( $items ) . ' elementos)';
 			if ( $fallback && ! $this->buscar( 'wp_navigation', (string) $menu['slug'] ) ) {
@@ -1022,11 +866,7 @@ final class Sembrador {
 		);
 	}
 
-	/**
-	 * COOKIES: cookies.json CONFIRMED in Estrategia Web › Cookies (the consent
-	 * module's route). A confirmed cookie changed in the admin is not
-	 * overwritten without --pisar=cookies.
-	 */
+	/** COOKIES: cookies.json CONFIRMED in Estrategia Web › Cookies (Plan::cookie() decides). */
 	private function fase_cookies(): void {
 		$list = (array) ( $this->s->json( 'cookies.json', array( 'cookies' => array() ) )['cookies'] ?? array() );
 		if ( ! $list ) {
@@ -1035,19 +875,16 @@ final class Sembrador {
 		}
 		$known = (array) ( $this->rest( 'GET', '/estrategia-web/v1/cookies' )['cookies'] ?? array() );
 		foreach ( $list as $c ) {
-			$want = array( 'provider' => $c['proveedor'] ?? '', 'category' => $c['categoria'] ?? '', 'purpose' => $c['finalidad'] ?? '', 'duration' => $c['duracion'] ?? '', 'status' => 'confirmed' );
-			$have = $known[ $c['nombre'] ] ?? null;
-			if ( $have && array_reduce( array_keys( $want ), static fn( $ok, $k ) => $ok && (string) ( $have[ $k ] ?? '' ) === (string) $want[ $k ], true ) ) {
+			list( $accion, $want ) = Plan::cookie( $c, $known[ $c['nombre'] ] ?? null, $this->pisa( 'cookies' ) );
+			if ( 'igual' === $accion ) {
 				$this->say( 'igual', "cookie {$c['nombre']}" );
-				continue;
-			}
-			if ( 'confirmed' === ( $have['status'] ?? '' ) && ! $this->pisa( 'cookies' ) ) {
+			} elseif ( 'conflicto' === $accion ) {
 				$this->conflicto( "cookie {$c['nombre']}", 'ya confirmada con otros datos en el panel', 'cookies' );
-				continue;
-			}
-			$this->say( $have ? 'actualizar' : 'crear', "cookie {$c['nombre']} ({$want['category']}, confirmada)" );
-			if ( ! $this->seco ) {
-				$this->rest( 'POST', '/estrategia-web/v1/cookies', array_merge( array( 'name' => $c['nombre'] ), $want ) );
+			} else {
+				$this->say( $accion, "cookie {$c['nombre']} ({$want['category']}, confirmada)" );
+				if ( ! $this->seco ) {
+					$this->rest( 'POST', '/estrategia-web/v1/cookies', array_merge( array( 'name' => $c['nombre'] ), $want ) );
+				}
 			}
 		}
 	}
@@ -1058,10 +895,8 @@ final class Sembrador {
 	 * IDIOMAS: each <language>/ folder of the seed, with WPML. Only if WPML is
 	 * active (if not, it says so and goes on). Creates and LINKS to its original
 	 * (same trid) the pages, forms, patterns, collection entries and terms and
-	 * menus; found by their pair, not by slug, so running it twice duplicates
-	 * nothing. A translated page that ALREADY exists is not touched (translations
-	 * are made in WPML) unless --pisar=<language>/<slug>. The pages of
-	 * «sin_traducir» have no pair: the translated menu links to the original.
+	 * menus; found by their pair, not by slug. A translated page that ALREADY
+	 * exists is not touched unless --pisar=<language>/<slug>.
 	 */
 	private function fase_idiomas(): void {
 		$langs = $this->s->languages();
@@ -1079,7 +914,16 @@ final class Sembrador {
 				throw new \RuntimeException( "idiomas: WPML tiene que tener «{$lang}» activo y el idioma por directorio (url 1); tiene " . implode( ',', $status['activos'] ) . " y url {$status['url']}" );
 			}
 		}
-		$this->modos_wpml( $status );
+		list( $want, $pending ) = Plan::modos_wpml( $this->cargar_colecciones(), $this->s->json( 'wpml.json', array() ), $status );
+		if ( $pending ) {
+			$this->say( 'actualizar', 'WPML, modos de traducción: ' . implode( ', ', $pending ) );
+			if ( ! $this->seco ) {
+				Wpml::modos( $want['tipos'], $want['taxonomias'] );
+			}
+		} else {
+			$this->say( 'igual', 'WPML, modos de traducción' );
+		}
+		$this->cargar_terminos();
 		foreach ( $langs as $lang ) {
 			$this->log( "  — {$lang}" );
 			Wpml::cambiar_idioma( $lang );
@@ -1098,42 +942,6 @@ final class Sembrador {
 			}
 		} elseif ( ! $status['completo'] ) {
 			$this->log( '  (los idiomas quedan sembrados pero INVISIBLES: WPML sin terminar; --activar-idioma)' );
-		}
-	}
-
-	/** Which types WPML translates: pages 1, patterns and menus 2, forms 1, collections 2, overridden by wpml.json. */
-	private function modos_wpml( array $status ): void {
-		$want = array(
-			'tipos'      => array( 'page' => 1, 'wp_block' => 2, 'wp_navigation' => 2, self::FORM => 1 ),
-			'taxonomias' => array(),
-		);
-		foreach ( $this->cargar_colecciones() as $c ) {
-			$want['tipos'][ self::tipo( (string) $c['tipo'] ) ] = 2;
-			foreach ( array_keys( (array) ( $c['taxonomias'] ?? array() ) ) as $k ) {
-				$want['taxonomias'][ self::tipo( (string) $k ) ] = 2;
-			}
-		}
-		$own = $this->s->json( 'wpml.json', array() );
-		foreach ( array( 'tipos', 'taxonomias' ) as $g ) {
-			foreach ( (array) ( $own[ $g ] ?? array() ) as $k => $v ) {
-				$want[ $g ][ self::tipo( (string) $k ) ] = (int) $v;
-			}
-		}
-		$pending = array();
-		foreach ( $want as $g => $modes ) {
-			foreach ( $modes as $name => $mode ) {
-				if ( (int) ( $status[ $g ][ $name ] ?? -1 ) !== $mode ) {
-					$pending[] = "{$name} " . ( $status[ $g ][ $name ] ?? '—' ) . " → {$mode}";
-				}
-			}
-		}
-		if ( ! $pending ) {
-			$this->say( 'igual', 'WPML, modos de traducción' );
-			return;
-		}
-		$this->say( 'actualizar', 'WPML, modos de traducción: ' . implode( ', ', $pending ) );
-		if ( ! $this->seco ) {
-			Wpml::modos( $want['tipos'], $want['taxonomias'] );
 		}
 	}
 
@@ -1176,7 +984,7 @@ final class Sembrador {
 			return $orphan;
 		}
 		$this->say( 'crear', "{$label} (pareja de #" . ( $origen ? $origen : '?' ) . ')' );
-		if ( $this->seco || ! $origen ) {
+		if ( $this->seco ) {
 			return 0;
 		}
 		if ( 'term' === $clase ) {
@@ -1205,39 +1013,31 @@ final class Sembrador {
 	}
 
 	private function idioma( string $lang ): void {
-		$base  = (string) ( $this->paginas['portada'] ?? '' );
-		$src   = $this->contexto();
-		$lp    = $this->s->json( "{$lang}/paginas.json" );
-		$sin   = (array) ( $lp['sin_traducir'] ?? array() );
-		$tr    = array( 'pages' => array(), 'blocks' => array(), 'forms' => array(), 'terms' => $this->terms );
-		$made  = array();
-		$par   = function ( string $slug ) use ( $lp, $lang ) {
-			foreach ( (array) ( $lp['paginas'] ?? array() ) as $p ) {
-				if ( ( $p['origen'] ?? '' ) === $slug ) {
-					return $p;
-				}
-			}
-			throw new \RuntimeException( "idiomas: la página «{$slug}» no tiene pareja en {$lang}/paginas.json (ni está en «sin_traducir»)" );
-		};
+		$portada = (string) ( $this->paginas['portada'] ?? '' );
+		$src     = $this->contexto();
+		$lp      = $this->s->json( "{$lang}/paginas.json" );
+		$sin     = (array) ( $lp['sin_traducir'] ?? array() );
+		$tr      = array_merge( $src, array( 'pages' => array(), 'blocks' => array(), 'forms' => array() ) );
+		$made    = array();
 
 		// 1. Pages: first they all exist (so {{pagina:…}} leads to the translated one).
 		foreach ( (array) ( $this->paginas['paginas'] ?? array() ) as $p ) {
 			$slug = (string) $p['slug'];
 			if ( in_array( $slug, $sin, true ) ) {
-				$tr['pages'][ $slug ] = array_merge( $src['pages'][ $slug ] ?? array( 'id' => 0, 'link' => home_url( "/{$slug}/" ) ), array( 'castellana' => true ) );
+				$tr['pages'][ $slug ] = array_merge( $src['pages'][ $slug ] ?? array( 'id' => 0, 'link' => $this->home() . "/{$slug}/" ), array( 'castellana' => true ) );
 				continue;
 			}
-			$t      = $par( $slug );
+			$t      = Plan::pagina_traducida( $slug, $lp, $lang );
 			$origen = (int) ( $src['pages'][ $slug ]['id'] ?? 0 );
 			$id     = $origen ? Wpml::pareja( 'post', 'page', $origen, $lang ) : 0;
 			if ( ! $id ) {
 				$made[ $slug ] = true;
 				$id            = $this->traduccion( 'post', 'page', $origen, array( 'post_title' => (string) $t['titulo'], 'post_status' => 'publish' ), (string) $t['slug'], "página {$lang}/{$t['slug']} (vacía)", $lang );
 			}
-			$tr['pages'][ $slug ] = array( 'id' => $id, 'link' => home_url( "/{$lang}/" . ( $slug === $base ? '' : "{$t['slug']}/" ) ) );
+			$tr['pages'][ $slug ] = array( 'id' => $id, 'link' => Plan::enlace_traducido( $this->home(), $lang, $slug === $portada, (string) $t['slug'] ) );
 		}
 
-		// 2. Forms and 3. synced patterns: the original with the pairs of <lang>/formularios|bloques/<slug>.json.
+		// 2. Forms and synced patterns: the original with the pairs of <lang>/formularios|bloques/<slug>.json.
 		foreach ( array( array( 'formularios', self::FORM, 'forms', 'formulario' ), array( 'bloques', 'wp_block', 'blocks', 'patrón sincronizado' ) ) as list( $dir, $tipo, $key, $what ) ) {
 			foreach ( $this->s->files( $dir, '.html' ) as $file ) {
 				$slug                   = basename( $file, '.html' );
@@ -1249,7 +1049,7 @@ final class Sembrador {
 			}
 		}
 
-		// 4. Collections: <lang>/colecciones/<name>.json (terms by slug, elements by slug).
+		// 3. Collections: <lang>/colecciones/<name>.json (terms by slug, elements by slug).
 		foreach ( $this->cargar_colecciones() as $name => $c ) {
 			$file = "{$lang}/colecciones/{$name}.json";
 			if ( ! $this->s->has( $file ) ) {
@@ -1257,49 +1057,41 @@ final class Sembrador {
 				continue;
 			}
 			$t    = $this->s->json( $file );
-			$tipo = self::tipo( (string) $c['tipo'] );
+			$tipo = Plan::tipo( (string) $c['tipo'] );
 			foreach ( (array) ( $c['taxonomias'] ?? array() ) as $k => $def ) {
-				$tax = self::tipo( (string) $k );
+				$tax = Plan::tipo( (string) $k );
 				foreach ( (array) ( $def['terminos'] ?? array() ) as $term ) {
 					$nombre = $t['terminos'][ $k ][ $term['slug'] ] ?? null;
 					if ( null === $nombre ) {
 						throw new \RuntimeException( "idiomas: el término «{$term['slug']}» no tiene nombre en {$file} (terminos.{$k})" );
 					}
-					$id                                     = $this->traduccion( 'term', $tax, (int) ( $this->terms[ $tax ][ $term['slug'] ]['id'] ?? 0 ), array( 'name' => (string) $nombre ), "{$term['slug']}-{$lang}", "{$name}: término {$lang} {$nombre}", $lang );
+					$id                                   = $this->traduccion( 'term', $tax, (int) ( $this->terms[ $tax ][ $term['slug'] ]['id'] ?? 0 ), array( 'name' => (string) $nombre ), "{$term['slug']}-{$lang}", "{$name}: término {$lang} {$nombre}", $lang );
 					$tr['terms'][ $tax ][ $term['slug'] ] = array( 'id' => $id, 'link' => $id ? $this->enlace_termino( $id, $tax ) : '' );
 				}
 			}
-			$sin_c = (array) ( $t['sin_traducir'] ?? array() );
 			foreach ( array_values( (array) ( $c['elementos'] ?? array() ) ) as $i => $e ) {
-				if ( in_array( $e['slug'], $sin_c, true ) ) {
+				if ( in_array( $e['slug'], (array) ( $t['sin_traducir'] ?? array() ), true ) ) {
 					continue;
 				}
 				$over = $t['elementos'][ $e['slug'] ] ?? null;
 				if ( null === $over ) {
 					throw new \RuntimeException( "idiomas: «{$e['slug']}» no está en {$file} (elementos) ni en «sin_traducir»" );
 				}
-				$merged = array_merge( $e, array_intersect_key( (array) $over, array_flip( array( 'titulo', 'extracto', 'contenido', 'meta' ) ) ) );
-				if ( isset( $over['textos'] ) ) {
-					$raw                     = isset( $e['contenido_fichero'] ) ? $this->s->text( (string) $e['contenido_fichero'] ) : (string) ( $e['contenido'] ?? '' );
-					$merged['contenido']     = Traduccion::traducir( $raw, (array) $over, "{$file} {$e['slug']}" );
-					unset( $merged['contenido_fichero'] );
-				}
-				if ( isset( $over['meta'] ) ) {
-					$merged['meta'] = array_merge( (array) ( $e['meta'] ?? array() ), (array) $over['meta'] );
-				}
-				unset( $merged['padre'] );
+				$where  = "{$file} {$e['slug']}";
+				$raw    = isset( $e['contenido_fichero'] ) ? $this->s->text( (string) $e['contenido_fichero'] ) : (string) ( $e['contenido'] ?? '' );
+				$merged = Plan::elemento_traducido( $e, (array) $over, $raw, $where );
 				$origen = $this->buscar( $tipo, (string) $e['slug'] );
-				$this->traduccion( 'post', $tipo, $origen ? $origen->ID : 0, $this->datos_elemento( $c, $merged, $i, "{$file} {$e['slug']}", $tr ), "{$e['slug']}-{$lang}", "{$name} {$lang} {$e['slug']}", $lang );
+				$this->traduccion( 'post', $tipo, $origen ? $origen->ID : 0, Plan::datos_elemento( $c, $merged, $i, $where, $tr, $this->resolutores(), array( $this, 'buscar_termino' ) ), "{$e['slug']}-{$lang}", "{$name} {$lang} {$e['slug']}", $lang );
 			}
 		}
 
-		// 5. The content of the translated pages: the original with the pairs of <lang>/paginas/<slug>.json.
+		// 4. The content of the translated pages: the original with the pairs of <lang>/paginas/<slug>.json.
 		foreach ( array_values( (array) ( $this->paginas['paginas'] ?? array() ) ) as $i => $p ) {
 			$slug = (string) $p['slug'];
 			if ( in_array( $slug, $sin, true ) ) {
 				continue;
 			}
-			$t    = $par( $slug );
+			$t    = Plan::pagina_traducida( $slug, $lp, $lang );
 			$page = $tr['pages'][ $slug ];
 			if ( empty( $made[ $slug ] ) && ! $this->pisa( "{$lang}/{$t['slug']}" ) ) {
 				$this->say( 'igual', "página {$lang}/{$t['slug']} (#{$page['id']}): ya existe; las traducciones se hacen en WPML (--pisar={$lang}/{$t['slug']} para reescribirla)" );
@@ -1307,44 +1099,28 @@ final class Sembrador {
 			}
 			$tabla   = "{$lang}/paginas/{$slug}.json";
 			$content = $this->rellenar( Traduccion::traducir( $this->s->text( "paginas/{$slug}.html" ), $this->s->json( $tabla ), $tabla ), $tabla, $tr );
-			$d       = array( 'post_title' => (string) $t['titulo'], 'post_status' => 'publish', 'post_parent' => 0, 'menu_order' => $i, 'post_content' => $content );
-			if ( isset( $p['plantilla'] ) ) {
-				$d['page_template'] = (string) $p['plantilla'];
-			}
-			if ( isset( $t['descripcion'] ) ) {
-				$d['post_excerpt'] = (string) $t['descripcion'];
-			}
 			if ( ! $page['id'] ) {
 				$this->say( 'actualizar', "página {$lang}/{$t['slug']}" );
 				continue;
 			}
-			$this->guardar_id( (int) $page['id'], 'page', (string) $t['slug'], $d, "página {$lang}/{$t['slug']}" );
+			$this->guardar_id( (int) $page['id'], 'page', (string) $t['slug'], Plan::datos_pagina( array_merge( $p, array( 'titulo' => $t['titulo'], 'descripcion' => $t['descripcion'] ?? null ) ), $i, $content, 0 ), "página {$lang}/{$t['slug']}" );
 		}
 
-		// 6. Menus: the same items with their translated text and the translated page (or the original's link).
-		$menus  = (array) ( $this->s->json( 'menus.json', array( 'menus' => array() ) )['menus'] ?? array() );
+		// 5. Menus: the same items with their translated text and the translated page (or the original's link).
+		$taxs   = Plan::taxonomias( $this->cargar_colecciones() );
 		$tmenus = (array) ( $this->s->json( "{$lang}/menus.json", array( 'menus' => array() ) )['menus'] ?? array() );
-		foreach ( $menus as $menu ) {
+		foreach ( (array) ( $this->s->json( 'menus.json', array( 'menus' => array() ) )['menus'] ?? array() ) as $menu ) {
 			$t = null;
 			foreach ( $tmenus as $m ) {
-				if ( $m['slug'] === $menu['slug'] ) {
-					$t = $m;
-				}
+				$t = $m['slug'] === $menu['slug'] ? $m : $t;
 			}
-			$same = $t && count( $t['elementos'] ) === count( $menu['elementos'] );
-			foreach ( $same ? $t['elementos'] : array() as $k => $it ) {
-				$o    = $menu['elementos'][ $k ];
-				$same = $same && ( $it['pagina'] ?? null ) === ( $o['pagina'] ?? null ) && ( $it['url'] ?? null ) === ( $o['url'] ?? null ) && ( $it['categoria'] ?? $it['termino'] ?? null ) === ( $o['categoria'] ?? $o['termino'] ?? null );
-			}
-			if ( ! $same ) {
-				throw new \RuntimeException( "idiomas: el menú «{$menu['slug']}» de {$lang}/menus.json no tiene los mismos elementos que el original" );
-			}
-			$items    = array_map( fn( $it ) => $this->item_menu( "{$menu['slug']}-{$lang}", $it, $tr['pages'], $tr['terms'] ), (array) $t['elementos'] );
+			Plan::menu_igual( $menu, $t, $lang );
+			$items    = array_map( fn( $it ) => Plan::item_menu( "{$menu['slug']}-{$lang}", $it, $tr['pages'], $tr['terms'], $taxs, $this->seco ), (array) $t['elementos'] );
 			$original = $this->buscar( 'wp_navigation', (string) $menu['slug'] );
 			$this->traduccion( 'post', 'wp_navigation', $original ? $original->ID : 0, array( 'post_title' => (string) $t['titulo'], 'post_status' => 'publish', 'post_content' => implode( "\n", $items ) ), "{$menu['slug']}-{$lang}", "menú {$menu['slug']}-{$lang} (" . count( $items ) . ' enlaces)', $lang );
 		}
 
-		// 7. The tagline (String Translation «WP» / «Tagline»), if there is one.
+		// 6. The tagline (String Translation «WP» / «Tagline»), if there is one.
 		$lema = (string) ( $this->s->json( "{$lang}/empresa.json", array() )['sitio']['lema'] ?? '' );
 		$orig = (string) ( $this->empresa['sitio']['lema'] ?? '' );
 		if ( $orig && $lema ) {
@@ -1370,19 +1146,5 @@ final class Sembrador {
 			throw new \RuntimeException( "{$method} {$route} → {$res->get_status()}: " . substr( (string) wp_json_encode( $data ), 0, 300 ) . ( 404 === $res->get_status() ? ' (¿módulo apagado?)' : '' ) );
 		}
 		return (array) $data;
-	}
-
-	private static function sort_keys( $v ) {
-		if ( ! is_array( $v ) ) {
-			return $v;
-		}
-		if ( array_keys( $v ) !== range( 0, count( $v ) - 1 ) ) {
-			ksort( $v );
-		}
-		return array_map( array( self::class, 'sort_keys' ), $v );
-	}
-
-	public static function same_json( array $a, array $b ): bool {
-		return wp_json_encode( self::sort_keys( $a ) ) === wp_json_encode( self::sort_keys( $b ) );
 	}
 }

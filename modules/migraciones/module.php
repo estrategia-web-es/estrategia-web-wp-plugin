@@ -96,13 +96,19 @@ defined( 'ABSPATH' ) || exit;
  *   computation are those of the sites' idiomas.php: a site moving from
  *   cargar.mjs keeps its fingerprints. Settings on a site NEVER seeded (no
  *   semilla_huellas option) are written: WordPress always has a blogname.
- * - WPML: lookups go by SQL, not get_posts()/get_term(): with WPML switched to
- *   the other language they answer in it (03-12-2026, three bugs found that
- *   way). --activar-idioma sets existing_content_language_verified (web-nueva.md §5).
+ * - WPML: lookups go by SQL, not get_posts()/get_term()/get_post_meta(): with
+ *   WPML switched to the other language they answer in it (03-12-2026, five
+ *   bugs found that way, two only with the real WP-CLI, one request per
+ *   command). Translated links are built on the STORED home. --activar-idioma
+ *   sets existing_content_language_verified (web-nueva.md §5).
+ * - DECISIONS GO TO PLAN (includes/class-plan.php, pure): Sembrador only asks
+ *   WordPress, calls Plan and writes. The budget of expensive tests is not
+ *   raised (tests/test-budget.test.mjs): a rule that could only be checked by
+ *   seeding a WordPress is moved to Plan and tested at level 1.
  * - Tests: tests/pure.test.mjs and tests/sembrar.test.mjs (level 1), and
- *   tests/sembrar-playground.mjs (the whole story on a real WordPress with
- *   WPML; a workbench script, run it before a pull request that touches
- *   sembrar and say the result there).
+ *   tests/sembrar-playground.mjs (the REAL command through WP-CLI in
+ *   Playground with WPML; a workbench script, not in the battery: run it
+ *   before a pull request that touches sembrar and say the result there).
  */
 
 require_once __DIR__ . '/includes/class-migracion.php';
@@ -113,7 +119,7 @@ add_action(
 	'plugins_loaded',
 	static function () {
 		if ( defined( 'WP_CLI' ) && WP_CLI && class_exists( '\WP_CLI' ) ) {
-			foreach ( array( 'semilla', 'traduccion', 'huellas', 'wpml', 'fase', 'sembrador', 'cli' ) as $part ) {
+			foreach ( array( 'semilla', 'traduccion', 'huellas', 'plan', 'wpml', 'fase', 'sembrador', 'cli' ) as $part ) {
 				require_once __DIR__ . "/includes/class-{$part}.php";
 			}
 			\WP_CLI::add_command( 'estrategia', Cli::class );

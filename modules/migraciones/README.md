@@ -144,9 +144,10 @@ keep working: same keys, same computation. **Keep the slugs** the old phases
 made (Lavandería's clients: `slug` or the name slugified; its testimonials:
 `opinion-<author>`), or the seed creates new entries next to the old ones. The
 site's local test WordPress, which seeds today with `cargar.mjs` over REST,
-needs WP-CLI inside Playground (`"extraLibraries": ["wp-cli"]` in the
-blueprint) or to call `Sembrador` the way
-[tests/sembrar-playground.mjs](tests/sembrar-playground.mjs) does.
+needs WP-CLI inside Playground: the way
+[tests/sembrar-playground.mjs](tests/sembrar-playground.mjs) runs it (a
+runPHP step per command, with `$_SERVER['argv']` set). Not Playground's own
+«wp-cli» step: with WPML it dies (see «Tests»).
 
 | Site | What changes |
 |---|---|
@@ -157,13 +158,61 @@ blueprint) or to call `Sembrador` the way
 
 ## Tests
 
-- [tests/sembrar.test.mjs](tests/sembrar.test.mjs) (level 1): translation
-  pairs, media slug, the fingerprint decision, type names in the markup,
-  reading a seed, and that nothing seeds on a visit.
-- [tests/sembrar-playground.mjs](tests/sembrar-playground.mjs) (workbench,
-  ~1 min): the whole story with the minimal seed [tests/semilla/](tests/semilla/)
-  (es + ca) on a real WordPress with WPML: a dry run that writes nothing,
-  seeding, again with no changes, an edit in the admin that is not
-  overwritten, a dry run with `--pisar` that writes nothing, and `--pisar`.
-  Not level 2 because the budget of expensive tests only goes down without
-  David's OK.
+**The rule (David, 03-12-2026: «el cupo está para algo»): the budget of
+expensive tests is not raised; an expensive test is moved down a level, and
+the code is refactored if that is what it takes.** It is written in the
+header of [tests/test-budget.test.mjs](../../tests/test-budget.test.mjs)
+(«OVER THE BUDGET…», with this module as its second case). So the decisions
+of `sembrar` live in the pure [`Plan`](includes/class-plan.php) and
+[`Sembrador`](includes/class-sembrador.php) only asks WordPress, calls Plan
+and writes.
+
+- [tests/sembrar.test.mjs](tests/sembrar.test.mjs) (**level 1**, in the
+  battery): create/update/trash, fingerprints, «would it change?», every
+  marker, a collection element, menu items, WPML's modes, cookies, the plan
+  of a language; translation pairs, media slug, reading a seed, and that
+  nothing seeds on a visit. Each case seen red with a mutation.
+- [tests/sembrar-playground.mjs](tests/sembrar-playground.mjs) (**workbench**,
+  not in the battery, ~2-3 min): the REAL command, `wp estrategia sembrar`,
+  run by WP-CLI inside one Playground with WPML, on the minimal seed
+  [tests/semilla/](tests/semilla/) (es + ca): `--seco` on an empty site
+  writes nothing; seeding with `--activar-idioma`; again, and a third time all
+  «igual»; an edit in the admin that is not overwritten; `--seco --pisar`
+  writes nothing; `--pisar` with `--fases`; an unknown phase is an error.
+  `EW_WPML_DIR=none` for without WPML. Run it before a pull request that
+  touches `sembrar`, and say the result there. Playground ends with exit 1
+  on purpose: the last step (the unknown phase) is an `exit(1)` and stops
+  the blueprint; the checks are what count.
+
+### WP-CLI for the workbench: `wp-cli.phar`
+
+It is not in git and nothing downloads it on its own. **Without it the
+command cannot be tried locally** — and an agent may be denied the download
+(it happened on 03-12-2026: running a phar fetched from the network was
+refused, and the command went unchecked until a person fetched it). So a
+person gets it, once per machine:
+
+1. Download the official build:
+   `https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar`
+2. Check it against its published hash, the same URL plus `.sha512`
+   (`sha512sum wp-cli.phar` must print that value). Do not use one that does
+   not match.
+3. Leave it in `tests/.cache/wp-cli.phar` (ignored by git, next to the
+   Playground CLI), or anywhere and point `EW_WP_CLI_PHAR` at it.
+
+Measured on 03-12-2026: WP-CLI 3.0.1. Without the phar the workbench says
+where to get it and stops.
+
+The traps of running WP-CLI in Playground, all found with this:
+
+- **Playground's own «wp-cli» step dies with WPML.** It runs WP-CLI inside a
+  request where `$_SERVER['argv']` is `''`, and WPML reads it when it sees
+  WP-CLI (`Plugins::stopPluginActivation`): `TypeError` in `in_array()`. The
+  workbench sets `$_SERVER['argv']` itself.
+- **One Playground per command does not work**: with WordPress kept on disk
+  between boots, WPML's trid allocator could not take its lock on the mounted
+  SQLite, and after ten boots there was no database connection. And a PHP
+  process inside Playground cannot start another one (`passthru('php …')`
+  gives 1 and no output). Hence one boot, one request per command.
+- Every boot has another port, so links written into the content change
+  between boots: another reason for one boot.

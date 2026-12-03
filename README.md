@@ -866,7 +866,18 @@ runs one and its check against the WordPress of `node tests/run.mjs --serve`.
 [tests/test-budget.json](tests/test-budget.json) holds how many level 2 files
 and how many browser tests there are, and a level 1 test turns red if the count
 differs. A new one enters as level 1, or another one leaves; a browser is used
-only if it is strictly necessary. Only David raises the number: the header of
+only if it is strictly necessary. The budget is not raised: an expensive test is
+moved down a level, refactoring the code if that is what it takes (case: the
+`migraciones` module's `sembrar`, 2.23.0, whose decisions left Sembrador for
+the pure `Plan` and are tested at level 1).
+
+**WP-CLI commands are tried with WP-CLI itself, in Playground, as a workbench
+outside the battery.** It needs `tests/.cache/wp-cli.phar` (or
+`EW_WP_CLI_PHAR`), which nobody downloads for you: the official build, checked
+against its `.sha512`. How to get it, and why Playground's own «wp-cli» step
+is not used (it dies with WPML): [modules/migraciones/README.md](modules/migraciones/README.md),
+«WP-CLI for the workbench». Without the phar such a command cannot be tried
+locally. Only David raises the number: the header of
 [tests/test-budget.test.mjs](tests/test-budget.test.mjs) says how.
 
 **The whole battery takes 5 minutes or less, measured** (David, 28-10-2026; it
