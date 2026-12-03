@@ -256,3 +256,62 @@ test("content-types.schema.json says the same as the PHP validator (no drift)", 
   assert.equal(schema.$defs.subfield.additionalProperties, false);
   assert.deepEqual(schema.$defs.field.properties.fields.items, { $ref: "#/$defs/subfield" });
 });
+
+// 2.22.0 (issue #35): «adopt» — what already exists without prefix (Gastronòmicament).
+// Seen red: with the `! $adopt &&` out of check_name(), «adopt» still failed on the prefix.
+const adopted = () => ({
+  prefix: "gment_",
+  adopt: true,
+  name: "restaurant",
+  slug: "restaurant",
+  labels: { singular: "Restaurant", plural: "Restaurants" },
+  taxonomies: [
+    "category",
+    { adopt: true, name: "concurs_receptes_mossegades", slug: "concurs-receptes-mossegades", labels: { singular: "Concurs", plural: "Concursos" } },
+  ],
+  fields: [
+    { adopt: true, name: "direccio", type: "text", label: "Adreça" },
+    { adopt: true, name: "_wp_geo_latitude", type: "text", label: "Latitud" },
+    { name: "gment_nou", type: "text", label: "Nou" },
+  ],
+});
+
+test("adopt: a type, taxonomy and fields without prefix are valid and keep their exact names", () => {
+  assert.deepEqual(errors(adopted()), []);
+  const n = php("normalize", adopted());
+  assert.equal(n.name, "restaurant");
+  assert.equal(n.slug, "restaurant");
+  assert.equal(n.taxonomies[1].name, "concurs_receptes_mossegades");
+  assert.equal(n.taxonomies[1].slug, "concurs-receptes-mossegades");
+  assert.deepEqual(n.fields.map((f) => f.name), ["direccio", "_wp_geo_latitude", "gment_nou"]);
+});
+
+test("adopt: without the marker the prefix is still required, and «_» only opens an adopted key", () => {
+  const t = adopted();
+  delete t.adopt;
+  hasError(t, /“restaurant” must start with the prefix “gment_”/);
+  const tax = adopted();
+  delete tax.taxonomies[1].adopt;
+  hasError(tax, /“concurs_receptes_mossegades” must start with the prefix/);
+  const f = adopted();
+  delete f.fields[0].adopt;
+  hasError(f, /“direccio” must start with the prefix/);
+  const u = adopted();
+  delete u.fields[1].adopt;
+  hasError(u, /fields\[2\]\.name must be lowercase/);
+});
+
+test("adopt: needs the current slug, must be a boolean, and does not open the reserved prefixes", () => {
+  const a = adopted();
+  delete a.slug;
+  hasError(a, /“slug” is required with “adopt”/);
+  const b = adopted();
+  delete b.taxonomies[1].slug;
+  hasError(b, /taxonomies\[2\]\.slug is required with “adopt”/);
+  const c = adopted();
+  c.fields[0].adopt = "yes";
+  hasError(c, /fields\[1\]\.adopt must be true or false/);
+  const d = adopted();
+  d.fields[0].name = "eweb_direccio";
+  hasError(d, /reserved prefix/);
+});

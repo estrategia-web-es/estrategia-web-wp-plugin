@@ -88,6 +88,25 @@ defined( 'ABSPATH' ) || exit;
  *   way every time (an act's day, time and place), not for text a person
  *   lays out. Example: examples/gment_restaurant.json.
  *
+ * ADOPT (2.22.0, issue #35): the prefix rule exists so a new name never
+ * collides. It gets in the way of a site whose types, taxonomies and meta
+ * ALREADY exist without prefix and cannot be renamed (URLs, thousands of
+ * entries, WPML, Yoast). A type, a taxonomy or a field may say "adopt": true
+ * and then keeps its exact name: the module registers it as is and touches no
+ * data. It is per element, so everything new in the same file keeps the
+ * prefix (the definition still has its «prefix»). Rules: a type or taxonomy
+ * that adopts must give its «slug» (the URL it has today, so no address
+ * changes; a taxonomy may also move to a new slug, e.g. with hyphens, and the
+ * site redirects the old one); an adopted meta key may start with «_»
+ * (_wp_geo_latitude); the reserved prefixes (eweb_, wp_…) stay refused;
+ * collisions are still checked: a name another active plugin already
+ * registers is not registered again (Registrar: post_type_exists /
+ * taxonomy_exists), and two files cannot declare the same name
+ * (Schema::check_all). Case: gastronomicament.cat leaves ACF Pro — restaurant,
+ * recepta, alimentacio, vinicola, its taxonomies (localitat, especialitat…)
+ * and the meta its theme reads directly (direccio, telefon, web, horari…).
+ * Not for new sites: there, use the prefix.
+ *
  * WHAT A DEFINITION GENERATES (class-registrar.php): register_post_type and
  * register_taxonomy; one register_post_meta per field (show_in_rest, typed,
  * sanitized, labelled — so it is listed in the Block Bindings UI and works
