@@ -5,7 +5,7 @@
 			"titulo": "Cabecera",
 			"elementos": [
 				{ "texto": "Inicio", "pagina": "inicio" },
-				{ "texto": "Avisos", "categoria": "avisos" }
+				{ "texto": "Avisos", "categoria": "avisos", "taxonomia": "category" }
 			]
 		}
 	]

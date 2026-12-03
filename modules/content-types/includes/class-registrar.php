@@ -151,6 +151,23 @@ final class Registrar {
 		printf( '<div class="notice notice-error" id="estrategia-web-ct-required"><p>%s</p></div>', esc_html( sprintf( $text, implode( ', ', $labels ) ) ) );
 	}
 
+	/**
+	 * The types of $types this module has not registered yet in this request.
+	 *
+	 * Why (2.23.1): register() runs at init, so a type CREATED later in the
+	 * same request (the «tipos» phase of «wp estrategia sembrar», through the
+	 * REST route) did not exist until the next request, and on an empty
+	 * WordPress the «colecciones» phase stopped (lacasadelossmith-web,
+	 * 03-12-2026). Sembrador calls register() again after creating them; this
+	 * keeps it from taking its own earlier types for «registered by other
+	 * code». The trap: a definition CHANGED in the same request is not
+	 * re-registered (its type is already in $registered) — it is the next
+	 * request's, as it always was.
+	 */
+	public static function pending( array $types, array $registered ): array {
+		return array_diff_key( $types, array_flip( $registered ) );
+	}
+
 	public static function register(): void {
 		$types  = Loader::types();
 		$files  = Loader::load()['files'];
@@ -164,7 +181,7 @@ final class Registrar {
 			}
 		}
 
-		foreach ( $types as $name => $def ) {
+		foreach ( self::pending( $types, self::$registered ) as $name => $def ) {
 			if ( post_type_exists( $name ) ) {
 				/* translators: %s: post type name */
 				Loader::add_error( $files[ $name ], sprintf( __( 'The type “%s” is already registered by other code: this file is ignored.', 'estrategiaweb-toolkit' ), $name ) );

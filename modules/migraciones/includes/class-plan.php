@@ -101,6 +101,50 @@ final class Plan {
 		return $existe ? 'actualizar' : ( $en_papelera ? 'papelera' : 'crear' );
 	}
 
+	/**
+	 * The attachment of a media slug among every one with that slug. $todos:
+	 * [ id, url, idioma (WPML language, '' if it has no row), origen (its
+	 * source language, '' if it is not a translation) ], in any order.
+	 *
+	 * The ORIGINAL of the main language, never a copy: with WPML, giving a
+	 * photo to a Catalan entry makes a Catalan COPY of the attachment with the
+	 * same slug, and taking the newest one (as before 2.23.1) pointed the
+	 * Spanish pages and stories at the copies (lacasadelossmith-web,
+	 * 03-12-2026). Without a language row (uploaded before WPML, or no WPML)
+	 * it counts as original. Two originals (uploaded twice): the newest, with
+	 * a warning. Edge case: only copies left (the original deleted by hand):
+	 * the newest copy, with a warning — uploading it again would get another
+	 * slug (WordPress makes it unique) and be uploaded again on every seeding.
+	 *
+	 * @return array{0:?array,1:string} [ [id, url] or null, warning or '' ]
+	 */
+	public static function medio( array $todos, string $defecto ): array {
+		if ( ! $todos ) {
+			return array( null, '' );
+		}
+		usort( $todos, static fn( $a, $b ) => (int) $a['id'] <=> (int) $b['id'] );
+		$originales = array_values( array_filter( $todos, static fn( $m ) => '' === (string) ( $m['origen'] ?? '' ) && in_array( (string) ( $m['idioma'] ?? '' ), array( '', $defecto ), true ) ) );
+		$pick       = $originales ? end( $originales ) : end( $todos );
+		$aviso      = '';
+		if ( ! $originales ) {
+			$aviso = count( $todos ) . " medio(s) con ese slug y ninguno es el original en «{$defecto}» (solo copias de traducción): se usa #{$pick['id']}";
+		} elseif ( count( $originales ) > 1 ) {
+			$aviso = count( $originales ) . " medios originales con ese slug: se usa el último, #{$pick['id']}";
+		}
+		return array( array( (int) $pick['id'], (string) $pick['url'] ), $aviso );
+	}
+
+	/**
+	 * A term's name as WordPress STORES it against the seed's: WordPress keeps
+	 * «Pre & Post» as «Pre &amp; Post» (sanitize_term_field), and
+	 * compared raw it was a conflict (or an «actualizar» in Catalan) on every
+	 * seeding (lacasadelossmith-web, 03-12-2026). Compared decoded.
+	 */
+	public static function mismo_nombre( string $guardado, string $semilla ): bool {
+		$d = static fn( string $s ) => html_entity_decode( $s, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		return $d( $guardado ) === $d( $semilla );
+	}
+
 	/** Every registered taxonomy the collections declare. */
 	public static function taxonomias( array $colecciones ): array {
 		$all = array();

@@ -10,10 +10,14 @@ defined( 'ABSPATH' ) || exit;
  * again it compares the stored one with the current one. Different: someone
  * edited it since, and it is not touched unless --pisar names it.
  *
- * The SAME keys and the SAME computation as the sites' idiomas.php (meta
- * _semilla_huella, option semilla_huellas, the four groups), on purpose: a
- * site loaded with cargar.mjs moves to «wp estrategia sembrar» and its stored
- * fingerprints keep working. The fingerprint is computed on what is STORED,
+ * The SAME keys as the sites' idiomas.php (meta _semilla_huella, option
+ * semilla_huellas, the four groups), on purpose: a site loaded with cargar.mjs
+ * moves to «wp estrategia sembrar» and its stored fingerprints keep working.
+ * The computation is NOT always the same, and the pilot of
+ * lacasadelossmith-web (03-12-2026) showed it: its idiomas.php does not
+ * normalise option values (casar() accepts both forms), and its old load left
+ * some entries without a fingerprint (decidir() adopts them when the seed
+ * would not change them). The fingerprint is computed on what is STORED,
  * never on what is sent: WordPress rewrites on save (kses, block
  * serialisation, meta sanitising) and a fingerprint of the input would never
  * match.
@@ -26,8 +30,8 @@ defined( 'ABSPATH' ) || exit;
  * read back from the database as text («40»): same option, other fingerprint,
  * and the front page showed as «edited in the admin» with nobody touching it.
  * A site whose stored fingerprint was made without this (lacasadelossmith-web
- * until it moves) gets ONE false conflict on «portada» the first time: overwrite
- * it once (--pisar=portada) and it does not come back.
+ * until it moves) used to get false conflicts on «ajustes» and «portada» the
+ * first time; since 2.23.1 casar() takes that old form as untouched.
  */
 final class Huellas {
 
@@ -72,7 +76,37 @@ final class Huellas {
 	}
 
 	public static function de_grupo( string $grupo ): string {
-		return md5( (string) wp_json_encode( self::normalizar( array_map( array( self::class, 'opcion' ), self::GRUPOS[ $grupo ] ?? array() ) ) ) );
+		return self::de_valores( self::valores( $grupo ) );
+	}
+
+	/** The group's options as stored. */
+	private static function valores( string $grupo ): array {
+		return array_map( array( self::class, 'opcion' ), self::GRUPOS[ $grupo ] ?? array() );
+	}
+
+	/** The fingerprint of some option values: normalised (ours), or as they are (the old idiomas.php). */
+	public static function de_valores( array $valores, bool $normalizar = true ): string {
+		return md5( (string) wp_json_encode( $normalizar ? self::normalizar( $valores ) : $valores ) );
+	}
+
+	/**
+	 * The current fingerprint of option values, to compare with the stored one:
+	 * computed BOTH ways, and the one the stored fingerprint matches wins.
+	 *
+	 * Why both (lacasadelossmith-web, 03-12-2026): its idiomas.php fingerprints
+	 * the values as get_option() gives them, without semilla_huella_normalizar()
+	 * (Lavandería's has it). They differ wherever a value is not text — the
+	 * booleans of estrategia_web_site («ajustes»), an option that does not
+	 * exist (false, e.g. site_icon, in «portada») — so a site loaded with that
+	 * copy showed «edited in the admin» with nobody touching it. Accepting the
+	 * old form as «untouched» costs nothing: an edit changes both. And it heals
+	 * itself: guardar_opciones() saves the NEW form after seeding the group, so
+	 * the old one is only ever matched once per site.
+	 * No match (edited, or no fingerprint): the new form, the one that is saved.
+	 */
+	public static function casar( string $guardada, array $valores ): string {
+		$nueva = self::de_valores( $valores );
+		return '' !== $guardada && $guardada !== $nueva && self::de_valores( $valores, false ) === $guardada ? $guardada : $nueva;
 	}
 
 	/**
@@ -99,7 +133,8 @@ final class Huellas {
 
 	/** [ stored, current ] of a settings group. */
 	public static function grupo( string $grupo ): array {
-		return array( (string) ( ( (array) get_option( self::OPCION, array() ) )[ $grupo ] ?? '' ), self::de_grupo( $grupo ) );
+		$guardada = (string) ( ( (array) get_option( self::OPCION, array() ) )[ $grupo ] ?? '' );
+		return array( $guardada, self::casar( $guardada, self::valores( $grupo ) ) );
 	}
 
 	public static function guardar_entrada( int $id ): void {
@@ -118,13 +153,25 @@ final class Huellas {
 	/**
 	 * May the seed write over it? Stored fingerprint equal to the current one:
 	 * yes. Different: no (edited in the admin) unless --pisar names $clave.
-	 * No stored fingerprint: yes only on a local WordPress (there the seed made
-	 * it) or with --pisar; elsewhere it counts as made by hand.
+	 * No stored fingerprint: yes if the seed would not change it ($cambia
+	 * false: it is ADOPTED, and the caller saves its fingerprint), on a local
+	 * WordPress (there the seed made it) or with --pisar; otherwise it counts
+	 * as made by hand.
+	 *
+	 * Adopting (2.23.1, lacasadelossmith-web): its old load left the forms
+	 * without a fingerprint, and the first seeding asked --pisar for forms
+	 * nobody had touched. Only WITHOUT a fingerprint: one that exists and
+	 * differs stays a CONFLICTO even if the seed's fields are equal, because
+	 * the edit may be in what the seed does not write (a term, a meta), and
+	 * adopting would let the next seed change overwrite it.
 	 *
 	 * @return array{0:bool,1:string} [ write, why not ]
 	 */
-	public static function decidir( string $guardada, string $actual, string $clave, array $pisar, bool $local ): array {
+	public static function decidir( string $guardada, string $actual, string $clave, array $pisar, bool $local, bool $cambia = true ): array {
 		if ( '' !== $guardada && $guardada === $actual ) {
+			return array( true, '' );
+		}
+		if ( '' === $guardada && ! $cambia ) {
 			return array( true, '' );
 		}
 		if ( in_array( $clave, $pisar, true ) || ( '' === $guardada && $local ) ) {

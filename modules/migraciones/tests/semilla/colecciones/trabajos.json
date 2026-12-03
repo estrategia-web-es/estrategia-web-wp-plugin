@@ -1,0 +1,12 @@
+{
+	"_que_es": "Una colección de un tipo que crea la propia siembra (tipos-contenido/eweb_portfolio.json): en un WordPress vacío, una sola siembra tiene que bastar (2.23.1). Su término lleva «&», que WordPress guarda como «&amp;»: no es un cambio en cada siembra.",
+	"tipo": "portfolio",
+	"taxonomias": {
+		"portfolio_category": {
+			"terminos": [ { "slug": "pre-post", "nombre": "Pre & Post" } ]
+		}
+	},
+	"elementos": [
+		{ "slug": "trabajo-uno", "titulo": "Trabajo uno", "imagen": "marca/logo.png", "terminos": { "portfolio_category": [ "pre-post" ] } }
+	]
+}

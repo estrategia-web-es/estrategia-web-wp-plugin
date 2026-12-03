@@ -275,14 +275,18 @@ final class Sembrador {
 
 	/** Updates THAT entry (with its fingerprint check), giving it $slug. */
 	public function guardar_id( int $id, string $tipo, string $slug, array $datos, string $label ): array {
-		if ( ! $this->puede_entrada( $id, $label ) ) {
+		// Asked BEFORE the fingerprint: an entry without one that the seed would
+		// leave as it is is adopted (Huellas::decidir()), not a CONFLICTO.
+		$cambia = Plan::cambia( $this->actual( $id ), $datos, $slug );
+		if ( ! $this->puede_entrada( $id, $label, $cambia ) ) {
 			return array( 'id' => $id, 'link' => $this->enlace( $id ), 'skipped' => true );
 		}
 		// Nothing to change: not written at all. Writing the same thing is not
 		// harmless: with WPML, saving an original re-syncs its translations (the
 		// Catalan post's featured image went to null and the next seeding saw a
 		// CONFLICTO; WP-CLI in Playground, 03-12-2026), and it leaves a revision.
-		if ( ! Plan::cambia( $this->actual( $id ), $datos, $slug ) ) {
+		// Without a fingerprint it is ADOPTED here: its fingerprint is saved.
+		if ( ! $cambia ) {
 			$this->say( 'igual', "{$label} (#{$id})" );
 			if ( ! $this->seco && '' === Huellas::entrada( $id )[0] ) {
 				Huellas::guardar_entrada( $id );
@@ -329,10 +333,10 @@ final class Sembrador {
 		);
 	}
 
-	private function puede_entrada( int $id, string $label ): bool {
+	private function puede_entrada( int $id, string $label, bool $cambia = true ): bool {
 		list( $guardada, $actual ) = Huellas::entrada( $id );
 		$slug                      = (string) get_post_field( 'post_name', $id );
-		list( $ok, $why )          = Huellas::decidir( $guardada, $actual, $slug, $this->pisar, $this->local );
+		list( $ok, $why )          = Huellas::decidir( $guardada, $actual, $slug, $this->pisar, $this->local, $cambia );
 		if ( ! $ok ) {
 			$this->conflicto( "{$label} (#{$id})", $why, $slug );
 		}
@@ -438,7 +442,7 @@ final class Sembrador {
 		$id    = $this->buscar_termino( $tax, $slug );
 		if ( $id ) {
 			$term = get_term( $id, $tax );
-			if ( $term && ! is_wp_error( $term ) && $term->name !== $nombre ) {
+			if ( $term && ! is_wp_error( $term ) && ! Plan::mismo_nombre( (string) $term->name, $nombre ) ) {
 				if ( ! $this->local && ! $this->pisa( $clave ) ) {
 					$this->conflicto( "{$label} (#{$id})", "se llama «{$term->name}» en el panel", $clave );
 				} else {
@@ -470,25 +474,40 @@ final class Sembrador {
 
 	// ------------------------------------------------------------ media
 
-	/** slug => [ [id, url], … ] of EVERY attachment, read with SQL: no WPML filter (Lavandería, 06-10-2026). */
+	/**
+	 * slug => [ {id, url, idioma, origen}, … ] of EVERY attachment, read with
+	 * SQL: no WPML filter (Lavandería, 06-10-2026). With WPML, each one's
+	 * language and source language (Plan::medio() needs them to tell the
+	 * original from WPML's copies).
+	 */
 	private function indice_medios(): array {
 		if ( null === $this->media_index ) {
 			global $wpdb;
 			$this->media_index = array();
-			foreach ( (array) $wpdb->get_results( "SELECT ID, post_name FROM {$wpdb->posts} WHERE post_type = 'attachment' AND post_status NOT IN ('trash','auto-draft') ORDER BY ID" ) as $row ) {
-				$this->media_index[ $row->post_name ][] = array( (int) $row->ID, (string) wp_get_attachment_url( (int) $row->ID ) );
+			$wpml              = Wpml::activo();
+			$sql               = $wpml
+				? "SELECT p.ID, p.post_name, t.language_code, t.source_language_code FROM {$wpdb->posts} p LEFT JOIN {$wpdb->prefix}icl_translations t ON t.element_id = p.ID AND t.element_type = 'post_attachment' WHERE p.post_type = 'attachment' AND p.post_status NOT IN ('trash','auto-draft') ORDER BY p.ID"
+				: "SELECT ID, post_name FROM {$wpdb->posts} WHERE post_type = 'attachment' AND post_status NOT IN ('trash','auto-draft') ORDER BY ID";
+			foreach ( (array) $wpdb->get_results( $sql ) as $row ) { // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- no input.
+				$this->media_index[ $row->post_name ][] = array(
+					'id'     => (int) $row->ID,
+					'url'    => (string) wp_get_attachment_url( (int) $row->ID ),
+					'idioma' => (string) ( $row->language_code ?? '' ),
+					'origen' => (string) ( $row->source_language_code ?? '' ),
+				);
 			}
 		}
 		return $this->media_index;
 	}
 
-	/** The attachment of a slug: with a repeated slug, the last one (highest ID). */
+	/** The attachment of a slug: the original of the main language, never WPML's copy (Plan::medio()). */
 	private function medio_existente( string $slug ): ?array {
-		$all = $this->indice_medios()[ $slug ] ?? array();
-		if ( count( $all ) > 1 ) {
-			$this->log( '  AVISO: ' . count( $all ) . " medios con el slug {$slug}: se usa #" . end( $all )[0] );
+		$defecto           = Wpml::activo() ? (string) $GLOBALS['sitepress']->get_default_language() : '';
+		list( $m, $aviso ) = Plan::medio( $this->indice_medios()[ $slug ] ?? array(), $defecto );
+		if ( '' !== $aviso ) {
+			$this->log( "  AVISO: {$slug}: {$aviso}" );
 		}
-		return $all ? end( $all ) : null;
+		return $m;
 	}
 
 	private function cargar_medios(): void {
@@ -512,6 +531,12 @@ final class Sembrador {
 			throw new \RuntimeException( "{$where}: falta la foto media/{$rel}" );
 		}
 		return (int) $this->media[ $rel ][0];
+	}
+
+	/** An attachment in another language: WPML's copy of it in $lang if it exists, else itself. */
+	private function medio_en( int $id, string $lang ): int {
+		$pair = $id && Wpml::activo() ? Wpml::pareja( 'post', 'attachment', $id, $lang ) : 0;
+		return $pair ? $pair : $id;
 	}
 
 	private function subir( string $rel, string $slug ): array {
@@ -612,7 +637,8 @@ final class Sembrador {
 			$this->log( '  (sin tipos-contenido/)' );
 			return;
 		}
-		$stored = array();
+		$stored  = array();
+		$created = false;
 		foreach ( (array) ( $this->rest( 'GET', '/estrategia-web/v1/content-types' )['types'] ?? array() ) as $t ) {
 			if ( 'database' === ( $t['source'] ?? '' ) ) {
 				$stored[ $t['name'] ] = $t;
@@ -639,7 +665,15 @@ final class Sembrador {
 				if ( ! empty( $written['id'] ) ) {
 					Huellas::guardar_entrada( (int) $written['id'] );
 				}
+				$created = $created || ! $have;
 			}
+		}
+		// A type created now is registered now: the content-types module did it at
+		// init, so on an empty WordPress «colecciones» found no type and stopped
+		// (lacasadelossmith-web, 03-12-2026). Its register() only takes the ones it
+		// has not registered yet in this request (Registrar::pending()).
+		if ( $created && class_exists( '\EstrategiaWeb\ContentTypes\Registrar' ) ) {
+			\EstrategiaWeb\ContentTypes\Registrar::register();
 		}
 	}
 
@@ -686,7 +720,9 @@ final class Sembrador {
 			if ( ! empty( $alts[ $rel ] ) ) {
 				update_post_meta( $this->media[ $rel ][0], '_wp_attachment_image_alt', wp_slash( (string) $alts[ $rel ] ) );
 			}
-			$this->media_index[ $slug ] = array( $this->media[ $rel ] );
+			$this->media_index[ $slug ] = array(
+				array( 'id' => $this->media[ $rel ][0], 'url' => $this->media[ $rel ][1], 'idioma' => '', 'origen' => '' ),
+			);
 		}
 	}
 
@@ -721,10 +757,10 @@ final class Sembrador {
 	}
 
 	/** The callables Plan::datos_elemento() needs to ask WordPress and the seed. */
-	private function resolutores(): array {
+	private function resolutores( string $lang = '' ): array {
 		return array(
 			'texto' => array( $this->s, 'text' ),
-			'medio' => array( $this, 'medio_id' ),
+			'medio' => '' === $lang ? array( $this, 'medio_id' ) : fn( $rel, $where ) => $this->medio_en( $this->medio_id( (string) $rel, (string) $where ), $lang ),
 			'padre' => function ( $tipo, $slug ) {
 				$p = $this->buscar( $tipo, $slug );
 				return $p ? $p->ID : 0;
@@ -1002,7 +1038,7 @@ final class Sembrador {
 
 	private function termino_traducido( int $id, string $tax, string $name, string $label ): void {
 		$term = get_term( $id, $tax );
-		if ( $term && ! is_wp_error( $term ) && $term->name === $name ) {
+		if ( $term && ! is_wp_error( $term ) && Plan::mismo_nombre( (string) $term->name, $name ) ) {
 			$this->say( 'igual', "{$label} (#{$id})" );
 			return;
 		}
@@ -1019,6 +1055,13 @@ final class Sembrador {
 		$sin     = (array) ( $lp['sin_traducir'] ?? array() );
 		$tr      = array_merge( $src, array( 'pages' => array(), 'blocks' => array(), 'forms' => array() ) );
 		$made    = array();
+		// A photo in this language: WPML's copy of it if there is one (it makes it
+		// when the photo is given to an entry of this language), else the
+		// original. Pointing the translation back at the original was a write on
+		// every seeding that WPML undid at once.
+		foreach ( (array) $tr['media'] as $rel => $m ) {
+			$tr['media'][ $rel ] = array( $this->medio_en( (int) $m[0], $lang ), (string) $m[1] );
+		}
 
 		// 1. Pages: first they all exist (so {{pagina:…}} leads to the translated one).
 		foreach ( (array) ( $this->paginas['paginas'] ?? array() ) as $p ) {
@@ -1081,7 +1124,7 @@ final class Sembrador {
 				$raw    = isset( $e['contenido_fichero'] ) ? $this->s->text( (string) $e['contenido_fichero'] ) : (string) ( $e['contenido'] ?? '' );
 				$merged = Plan::elemento_traducido( $e, (array) $over, $raw, $where );
 				$origen = $this->buscar( $tipo, (string) $e['slug'] );
-				$this->traduccion( 'post', $tipo, $origen ? $origen->ID : 0, Plan::datos_elemento( $c, $merged, $i, $where, $tr, $this->resolutores(), array( $this, 'buscar_termino' ) ), "{$e['slug']}-{$lang}", "{$name} {$lang} {$e['slug']}", $lang );
+				$this->traduccion( 'post', $tipo, $origen ? $origen->ID : 0, Plan::datos_elemento( $c, $merged, $i, $where, $tr, $this->resolutores( $lang ), array( $this, 'buscar_termino' ) ), "{$e['slug']}-{$lang}", "{$name} {$lang} {$e['slug']}", $lang );
 			}
 		}
 

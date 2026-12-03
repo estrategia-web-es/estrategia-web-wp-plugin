@@ -19,6 +19,11 @@
 // guessing the taxonomy among two, cookie() overwriting a confirmed cookie
 // without --pisar, menu_igual() comparing only the count, and cambia()
 // ignoring the slug or the order of the terms.
+// And the pilot's five (2.23.1, each seen red with a mutation): medio()
+// taking the newest attachment (WPML's copy), casar() knowing only the
+// normalised fingerprint, decidir() not adopting an entry without one that
+// the seed would not change, mismo_nombre() comparing raw, and
+// Registrar::pending() handing back the types already registered.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -52,6 +57,33 @@ test("the media slug carries the extension, without accents (the same as the sit
 test("fingerprints: what was edited in the admin is overwritten only with --pisar naming it", () => {
   assert.deepEqual(o.decidir, { igual: true, editada: false, editada_pisar: true, editada_pisar_otra: false, sin_huella: false, sin_huella_local: true, editada_local: false });
   assert.deepEqual(o.normalizar, ["40", "40", "1", ["1.5"]]);
+});
+
+test("a photo is looked up in the main language: WPML's copy of it (same slug, translation of the original) is never taken", () => {
+  assert.deepEqual(o.medio[0], [[10, "u10"], ""], "original + copy: the original, and no warning");
+  assert.deepEqual(o.medio[1], [10, "u10"], "whatever the order");
+  assert.deepEqual(o.medio[2], [5, "u5"], "uploaded before WPML (no language): it is the original");
+  assert.deepEqual(o.medio[3], [14, "u14"], "two originals (uploaded twice): the newest original, not the copy");
+  assert.deepEqual(o.medio[4], [12, "u12"], "only the copy left: that one, rather than uploading it again every time…");
+  assert.equal(o.medio[5], true, "…and it says so");
+  assert.equal(o.medio[6], true, "two originals: it says so");
+  assert.equal(o.medio[7], null);
+});
+
+test("settings fingerprints of the sites' idiomas.php (not normalised) still count as untouched; edited ones do not", () => {
+  assert.deepEqual(o.casar, [true, true, true, true, true]);
+});
+
+test("an entry without a fingerprint that the seed would leave as it is is adopted, not a conflict", () => {
+  assert.deepEqual(o.adoptar, [true, false, false]);
+});
+
+test("a term name is compared decoded («Pre &amp; Post» is «Pre & Post»)", () => {
+  assert.deepEqual(o.nombre, [true, true, false]);
+});
+
+test("a content type created by the seeding is registered in the same run: only the ones not registered yet", () => {
+  assert.deepEqual(o.pendientes, ["eweb_b"]);
 });
 
 test("what exists is updated; what is only in the trash is neither recreated nor restored", () => {

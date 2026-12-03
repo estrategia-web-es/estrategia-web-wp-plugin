@@ -93,7 +93,9 @@ const steps = [
   wp("seco", "--seco"),
   paso("seco1"),
   wp("siembra", "--activar-idioma"),
+  paso("piloto"),
   wp("otra-vez", "--activar-idioma"),
+  paso("piloto2"),
   wp("tercera", "--activar-idioma"),
   paso("siembra"),
   wp("editado"),
@@ -154,7 +156,19 @@ if (WPML) {
   check("ca: la colección con su marcador catalán, término avisos-ca", ca.coleccion?.[0] === "Benvinguda" && ca.coleccion?.[1] && ca.termino === "avisos-ca", [ca.coleccion, ca.termino]);
   check("--activar-idioma: marca del paso 1", ca.paso1 === 1, ca.paso1);
 }
-check("otra vez: nada nuevo, sin conflictos", ok("otra-vez") && counts("otra-vez")[0] === 0 && !/CONFLICTO/.test(out("otra-vez")), counts("otra-vez"));
+// The pilot of lacasadelossmith-web (03-12-2026): what broke there, one check each.
+const pi = json("piloto");
+const pi2 = json("piloto2");
+check("vacío, UNA siembra: el tipo que crea «tipos» ya sirve a «colecciones» (entrada, foto, término con «&»)", JSON.stringify(pi.una_siembra) === JSON.stringify(["Trabajo uno", true, "Pre &amp; Post"]), pi.una_siembra);
+check("la siembra siguiente, sin CONFLICTO (formulario sin huella igual a la semilla, huellas viejas de ajustes y portada, «&»)", ok("otra-vez") && !/CONFLICTO/.test(out("otra-vez")), out("otra-vez").split("\n").filter((l) => /CONFLICTO|AVISO/.test(l)));
+check("…el formulario sin huella se adopta: vuelve a tener huella" + (pi.entorno === "local" || pi.entorno === "development" ? ` (OJO: entorno ${pi.entorno}, ahí se adoptaba ya)` : ""), pi2.form === true, [pi.entorno, pi2.form]);
+check("…la huella vieja de ajustes se reescribe a la nueva", pi.vieja_distinta === true && pi2.ajustes === true, [pi.vieja_distinta, pi2.ajustes]);
+check("…el término con «&» no se renombra", !/actualizar\s+.*término.*Pre/.test(out("otra-vez")), out("otra-vez").split("\n").filter((l) => /término/.test(l)));
+if (WPML) {
+  check("foto en una entrada catalana (copia de WPML) + otra siembra: el castellano sigue en el ORIGINAL", JSON.stringify(pi2.es) === JSON.stringify([true, true]) && JSON.stringify(pi2.portada) === JSON.stringify([true, true]), [pi2.es, pi2.portada]);
+  check("…y el catalán sigue en su copia", pi.copia?.[1]?.length === 2 && JSON.stringify(pi2.ca) === JSON.stringify([true, true]), [pi.copia, pi2.ca]);
+}
+check("otra vez: nada nuevo, sin conflictos",ok("otra-vez") && counts("otra-vez")[0] === 0 && !/CONFLICTO/.test(out("otra-vez")), counts("otra-vez"));
 check("la tercera: todo «igual»", ok("tercera") && counts("tercera")[0] === 0 && counts("tercera")[1] === 0, counts("tercera"));
 check("editado en el panel: CONFLICTO de la página y de los ajustes, y sale bien", ok("editado") && /CONFLICTO página inicio/.test(out("editado")) && /CONFLICTO ajustes/.test(out("editado")), out("editado").split("\n").filter((l) => /CONFLICTO/.test(l)));
 check("…y no se pisa", JSON.stringify(json("editada").editada) === JSON.stringify([true, "Cambiado en el panel"]), json("editada").editada);
