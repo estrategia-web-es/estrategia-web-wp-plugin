@@ -1,0 +1,5 @@
+{
+	"paginas": [
+		{ "origen": "inicio", "slug": "inici", "titulo": "Inici", "descripcion": "La portada de la prova." }
+	]
+}

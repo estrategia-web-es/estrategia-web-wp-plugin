@@ -56,21 +56,72 @@ defined( 'ABSPATH' ) || exit;
  * log screen in the plugin yet.)
  *
  * Why Default: off: it WRITES content. A site switches it on when its child
- * theme starts shipping migrations.
+ * theme starts shipping migrations, or when it is seeded.
  *
- * How to maintain: Juan. Test: tests/pure.test.mjs (level 1).
+ * SEMBRAR (David, 03-12-2026): the same module, a second command. «sembrar»
+ * STARTS a site; «migrar» CHANGES it afterwards.
+ *
+ *     wp estrategia sembrar <folder> [--seco] [--pisar=a,b] [--fases=a,b] [--activar-idioma]
+ *
+ * reads a SEED — the site's starting content in files: empresa.json,
+ * paginas.json + paginas/*.html, menus.json, bloques/, formularios/,
+ * colecciones/, tipos-contenido/, cookies.json, media/ and one folder per
+ * extra language (ca/, en/) — and applies it inside WordPress, idempotently.
+ * It replaces each site's content/semilla/cargar.mjs + idiomas.php +
+ * puente.php (REST from outside, or an SSH bridge): the same seed format, the
+ * same fingerprints, run where the data is. The format, phase by phase, and
+ * what each site changes to move to it: README.md of this module.
+ *
+ * PHOTOS, David's criterion: DESIGN photos (what templates and patterns use:
+ * drawings, textures, the decoration) live INSIDE the child theme and are
+ * reached with {{tema}}; CONTENT photos (what ends up in the media library:
+ * pages, collections, the logo) do NOT go in the theme: they travel in the
+ * seed's media/, a content package apart, and sembrar reads them from the
+ * folder it is given. The test: should the client be able to change it from
+ * the admin? → content. Edge case with a name: the LOGO is content (site_logo,
+ * changed in Appearance), and so is the big photo of a front page.
+ *
+ * How to maintain:
+ * - Who: Juan, or whoever changes how a seed is applied. When: when a site
+ *   needs something the seed cannot say. FIRST as data (a field of
+ *   colecciones/, a key of paginas.json); only if it cannot be said as data,
+ *   a fases/<name>.php in THAT site's seed (includes/class-fase.php). Code
+ *   that two sites need comes here, never copied between seeds.
+ * - THE TRAP OF THE FINGERPRINTS (includes/class-huellas.php): what was edited
+ *   in the admin after a seeding is NOT overwritten (CONFLICTO); --pisar=<slug,
+ *   group, cookies, ca/<slug>> overwrites it. The fingerprint is computed on
+ *   what is STORED and read from the table: get_option() with WPML String
+ *   Translation answered the old blogname for the rest of the request, and the
+ *   next seeding saw an edit nobody made (Playground, 03-12-2026). Keys and
+ *   computation are those of the sites' idiomas.php: a site moving from
+ *   cargar.mjs keeps its fingerprints. Settings on a site NEVER seeded (no
+ *   semilla_huellas option) are written: WordPress always has a blogname.
+ * - WPML: lookups go by SQL, not get_posts()/get_term()/get_post_meta(): with
+ *   WPML switched to the other language they answer in it (03-12-2026, five
+ *   bugs found that way, two only with the real WP-CLI, one request per
+ *   command). Translated links are built on the STORED home. --activar-idioma
+ *   sets existing_content_language_verified (web-nueva.md §5).
+ * - DECISIONS GO TO PLAN (includes/class-plan.php, pure): Sembrador only asks
+ *   WordPress, calls Plan and writes. The budget of expensive tests is not
+ *   raised (tests/test-budget.test.mjs): a rule that could only be checked by
+ *   seeding a WordPress is moved to Plan and tested at level 1.
+ * - Tests: tests/pure.test.mjs and tests/sembrar.test.mjs (level 1), and
+ *   tests/sembrar-playground.mjs (the REAL command through WP-CLI in
+ *   Playground with WPML; a workbench script, not in the battery: run it
+ *   before a pull request that touches sembrar and say the result there).
  */
 
 require_once __DIR__ . '/includes/class-migracion.php';
 require_once __DIR__ . '/includes/class-runner.php';
 
 add_action( 'admin_notices', array( Runner::class, 'notice' ) );
-
 add_action(
 	'plugins_loaded',
 	static function () {
 		if ( defined( 'WP_CLI' ) && WP_CLI && class_exists( '\WP_CLI' ) ) {
-			require_once __DIR__ . '/includes/class-cli.php';
+			foreach ( array( 'semilla', 'traduccion', 'huellas', 'plan', 'wpml', 'fase', 'sembrador', 'cli' ) as $part ) {
+				require_once __DIR__ . "/includes/class-{$part}.php";
+			}
 			\WP_CLI::add_command( 'estrategia', Cli::class );
 		}
 	},

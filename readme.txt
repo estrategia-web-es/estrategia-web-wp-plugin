@@ -4,7 +4,7 @@ Tags: cookie consent, contact form, redirects, schema, gdpr
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 2.22.0
+Stable tag: 2.23.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -85,6 +85,9 @@ Its settings, yes. Your data (form submissions, redirects, company details) is k
 The cookie list includes an extract of the Open Cookie Database (https://github.com/jkwakman/Open-Cookie-Database), © Jan Kwakman and contributors, Apache License 2.0. Details in modules/consent/data/NOTICE.
 
 == Changelog ==
+
+= 2.23.0 =
+* Content migrations module (still off by default): a new WP-CLI command, «wp estrategia sembrar <folder>», applies a site's starting content from a folder of files (pages, collections, menus, forms, patterns, photos, settings and its translations with WPML), safe to repeat and without overwriting what was edited in the admin.
 
 = 2.22.0 =
 * Forms: a new «Checkboxes» field, one question with several options the visitor can check (at least one when required). It is accessible (a fieldset whose legend is the question) and the email and the submissions log show the checked options separated by commas.

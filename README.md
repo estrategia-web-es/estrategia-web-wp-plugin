@@ -45,6 +45,7 @@ stored and what it does, to this plugin.
 | `redirects` | 301/302/410 redirects editable in **Estrategia Web → Redirects**, CSV import/export, optional 404 log, `wp estrategia-web redirects import\|list\|export`: [modules/redirects/module.php](modules/redirects/module.php) | **off** |
 | `cache-purge` | (2.13.0) when a published post's fields change outside the editor (WP-CLI, a script, cron), empties THAT post's cached page in SiteGround, WP Rocket, LiteSpeed, W3 Total Cache or WP Super Cache, and fires `estrategia_web_purge_post` for any other cache. All of it in the header of [modules/cache-purge/module.php](modules/cache-purge/module.php) | on |
 | `site-health` | (2.19.0) twelve Estrategia Web checks in **Tools › Site Health** (badge «Estrategia Web»): search engines discouraged, legal pages, pending cookies, company details, locations, social profiles, security headers, login limiting, page cache, DMARC, English factory texts, llms.txt and FAQ blocks. Reports only, changes nothing; one file per check in `modules/site-health/checks/`. All of it in the header of [modules/site-health/module.php](modules/site-health/module.php) | on |
+| `migraciones` | content from WP-CLI only, never on a visit: `wp estrategia sembrar <folder>` (2.23.0) applies a site's SEED (its starting content in files, the format of the sites' `content/semilla/`) idempotently and without overwriting what was edited in the admin; `wp estrategia migrar` applies the child theme's dated migrations once each. Seed format and how each site moves to it: [modules/migraciones/README.md](modules/migraciones/README.md) | **off** |
 | `newsletter` | (2.7.0) **Posts → Newsletter**: choose and order the week's posts, preview the email, copy its HTML or create the campaign as a DRAFT in Mailchimp (never sends); settings in **Settings › Newsletter**. All of it in the header of [modules/newsletter/module.php](modules/newsletter/module.php) | **off** |
 
 **On by default: the ones Lavandería already used** (also `matomo`, which
@@ -157,7 +158,7 @@ code, with the prefix of its row.
 | Global functions (for themes) | `estrategia_web_` | `estrategia_web_type_name()` (1.2.0) |
 | PHP | namespace `EstrategiaWeb\` | `EstrategiaWeb\Site\…`, `EstrategiaWeb\Forms\…`… |
 | JS and events | `estrategiaWeb…`, `estrategia-web:` | `window.estrategiaWebConsent`, `estrategia-web:consent`, `estrategia-web:consent-ready`, `estrategia-web:form-sent` |
-| WP-CLI | `estrategia-web` | `wp estrategia-web redirects …`, `migrate-location-data`, `migrate-forms` (2.0.0), `migrate-form-markers` (2.0.1), `banners migrate-adrotate` (unreleased) |
+| WP-CLI | `estrategia-web` | `wp estrategia-web redirects …`, `migrate-location-data`, `migrate-forms` (2.0.0), `migrate-form-markers` (2.0.1), `banners migrate-adrotate` (unreleased); and the content commands of the `migraciones` module under `wp estrategia`: `migrar`, `estado`, `sembrar` (2.23.0) |
 | Text domain, folder | `estrategia-web` | — |
 
 **Two prefixes, on purpose**: `estrategia_web_` / `estrategia-web` for
@@ -865,7 +866,18 @@ runs one and its check against the WordPress of `node tests/run.mjs --serve`.
 [tests/test-budget.json](tests/test-budget.json) holds how many level 2 files
 and how many browser tests there are, and a level 1 test turns red if the count
 differs. A new one enters as level 1, or another one leaves; a browser is used
-only if it is strictly necessary. Only David raises the number: the header of
+only if it is strictly necessary. The budget is not raised: an expensive test is
+moved down a level, refactoring the code if that is what it takes (case: the
+`migraciones` module's `sembrar`, 2.23.0, whose decisions left Sembrador for
+the pure `Plan` and are tested at level 1).
+
+**WP-CLI commands are tried with WP-CLI itself, in Playground, as a workbench
+outside the battery.** It needs `tests/.cache/wp-cli.phar` (or
+`EW_WP_CLI_PHAR`), which nobody downloads for you: the official build, checked
+against its `.sha512`. How to get it, and why Playground's own «wp-cli» step
+is not used (it dies with WPML): [modules/migraciones/README.md](modules/migraciones/README.md),
+«WP-CLI for the workbench». Without the phar such a command cannot be tried
+locally. Only David raises the number: the header of
 [tests/test-budget.test.mjs](tests/test-budget.test.mjs) says how.
 
 **The whole battery takes 5 minutes or less, measured** (David, 28-10-2026; it
