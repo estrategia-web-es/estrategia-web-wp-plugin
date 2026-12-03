@@ -29,7 +29,21 @@
 // Seen red again after round 2 (28-10-2026), every test, with the mutants above (one by one where a test reads what the one before left).
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
-import { seed, settings, loadForm, hiddenFields, submit, GOOD, TEAM, FAIL, FORM, testApi, BASE } from "./lib.mjs";
+import { seed, settings, loadForm, hiddenFields, submit, GOOD as CONTACT_GOOD, TEAM, FAIL, FORM as CONTACT_FORM, testApi, BASE } from "./lib.mjs";
+
+// 2.22.0: the contact form of lib.mjs plus a required Checkboxes field (La Casa de los Smith's booking
+// question, which had four loose checkboxes), here and not in lib.mjs: the other files and the browser
+// scenarios share that form. One option carries a comma: it must come back checked as ONE option.
+// Seen red (03-12-2026) with Blocks::BLOCKS without «checkboxes» (nothing rendered: the public HTML
+// test), with the Validator's checkboxes branch removed (the scalar path: «interes» required and
+// empty in every submission, the good one a 422) and with the no-JS return checking nothing.
+const FORM = CONTACT_FORM.replace(
+  "<!-- wp:estrategia-web-forms/textarea",
+  `<!-- wp:estrategia-web-forms/checkboxes {"label":"¿Qué os interesa?","name":"interes","required":true,"options":"Fotografía\\nVídeo\\nÁlbum, impreso\\nSesión preboda","help":"Marca todo lo que quieras."} /-->
+<!-- wp:estrategia-web-forms/textarea`
+);
+const GOOD = { ...CONTACT_GOOD, interes: ["Sesión preboda", "Álbum, impreso", "Fotografía"] };
+const INTERES = "Fotografía, Álbum, impreso, Sesión preboda"; // GOOD's, in the LIST's order.
 
 // The URL of the run's WordPress, escaped for a regular expression (with EW_PORT it is not 9404).
 const SITE = BASE.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
@@ -85,16 +99,25 @@ before(async () => {
     submit(hidden, { ...GOOD, nombre: "honeypot" }, { extra: { af_website: "http://spam.example" } }),
   ]);
   await settings({ min_seconds: 1 });
-  const [invalid, goodOne] = await Promise.all([
-    submit(hidden, { ...GOOD, nombre: "invalid", email: "not-an-email", servicio: "Tintorería", mensaje: "", privacidad: "" }),
+  const [invalid, noneChecked, goodOne] = await Promise.all([
+    submit(hidden, { ...GOOD, nombre: "invalid", email: "not-an-email", servicio: "Tintorería", interes: ["Vídeo", "Tintorería"], mensaje: "", privacidad: "" }),
+    submit(hidden, { ...GOOD, nombre: "none-checked", interes: [] }),
     submit(hidden, { ...GOOD, campo_inventado: "x" }, { state: true }), // It answers the emails and the log too.
   ]);
-  sent = { tooEarly, forgedToken, noDefinition, honeypot, invalid, good: goodOne };
+  sent = { tooEarly, forgedToken, noDefinition, honeypot, invalid, noneChecked, good: goodOne };
 });
 
 test("the public HTML contains no notification recipients or templates", () => {
   assert.match(form, /name="fields\[nombre\]"/, "the form is rendered");
   assert.ok(hidden._af_def && hidden._af_token, "it carries definition and token");
+  // 2.22.0: Checkboxes is a fieldset whose legend is the question, one labelled box per option.
+  const group = form.match(/<fieldset id="af-contacto-interes"[\s\S]*?<\/fieldset>/)?.[0] ?? "";
+  assert.match(group, /class="estrategia-web-forms__field estrategia-web-forms__field--checkboxes estrategia-web-forms__field--full" aria-describedby="af-contacto-interes-help af-contacto-interes-error"/, group || form);
+  assert.match(group, /<legend class="estrategia-web-forms__label estrategia-web-forms__legend">¿Qué os interesa\? <span class="estrategia-web-forms__required" aria-hidden="true">\*<\/span><span class="estrategia-web-forms__sr-only"> \(required\)<\/span><\/legend>/);
+  assert.match(group, /<input type="checkbox" id="af-contacto-interes-3" name="fields\[interes\]\[\]" value="Álbum, impreso"><label for="af-contacto-interes-3" class="estrategia-web-forms__option-label">Álbum, impreso<\/label>/);
+  assert.equal(group.match(/type="checkbox"/g)?.length, 4, "one box per option");
+  assert.doesNotMatch(group, /\srequired[\s>]|checked/, "no «required» on a box (it would mean THAT box) and none checked before sending");
+  assert.match(group, /<p id="af-contacto-interes-help" class="estrategia-web-forms__help">Marca todo lo que quieras\.<\/p>/);
   for (const secret of [TEAM, FAIL, "Nuevo mensaje de", "Hemos recibido tu mensaje", "Aviso al equipo", "{{"]) {
     assert.ok(!form.includes(secret), `the public HTML contains «${secret}»`);
   }
@@ -109,7 +132,14 @@ test("required fields, a malformed email and an option not in the list fail on t
   const r = sent.invalid;
   assert.equal(r.status, 422);
   assert.equal(r.json.ok, false);
-  assert.deepEqual(Object.keys(r.json.errors).sort(), ["email", "mensaje", "privacidad", "servicio"], "consent is required even if the block does not say required");
+  assert.deepEqual(Object.keys(r.json.errors).sort(), ["email", "interes", "mensaje", "privacidad", "servicio"], "consent is required even if the block does not say required");
+  assert.equal(r.json.errors.interes, "Please choose one of the options.", "2.22.0: a box that is not an option («Tintorería») is refused, not dropped");
+});
+
+test("checkboxes (2.22.0): required and none checked is an error of that field alone", () => {
+  const r = sent.noneChecked;
+  assert.equal(r.status, 422);
+  assert.deepEqual(r.json.errors, { interes: "Please choose at least one option." });
 });
 
 test("tampered token or one from another definition: rejected", () => {
@@ -139,7 +169,8 @@ test("good submission: logged with everything and the N notifications go out wit
   assert.equal(row.ip, "127.0.0.0", "truncated IP, never the full one");
   assert.equal(row.user_agent, "estrategia-web-forms-test/1.0");
   assert.equal(row.status, "partial", "two notifications OK and one failed");
-  assert.deepEqual(row.data.map((d) => d.name), ["nombre", "email", "telefono", "servicio", "mensaje", "privacidad"], "only the definition's fields");
+  assert.deepEqual(row.data.map((d) => d.name), ["nombre", "email", "telefono", "servicio", "interes", "mensaje", "privacidad"], "only the definition's fields");
+  assert.deepEqual(row.data.find((d) => d.name === "interes"), { name: "interes", label: "¿Qué os interesa?", type: "checkboxes", value: INTERES }, "2.22.0: one text, in the list's order");
   assert.deepEqual(
     row.notifications.map((n) => [n.label, n.to, n.status]),
     [
@@ -162,6 +193,8 @@ test("good submission: logged with everything and the N notifications go out wit
   assert.match(team.html, /Sitio de pruebas/);
   assert.match(team.html, /<th[^>]*>Teléfono<\/th><td[^>]*>\+34 600 000 000<\/td>/, "{{all_fields}} as an HTML table");
   assert.match(team.text, /Mensaje: \nHola,\nquería información\./, "and as lines in the text version");
+  assert.ok(team.text.includes(`¿Qué os interesa?: ${INTERES}\n`), "2.22.0: the checked options in {{all_fields}}:\n" + team.text);
+  assert.match(team.html, /<th[^>]*>¿Qué os interesa\?<\/th><td[^>]*>Fotografía, Álbum, impreso, Sesión preboda<\/td>/);
   assert.deepEqual(ack.to, ["ana@ejemplo.test"], "the acknowledgement goes to the email the visitor typed");
   assert.match(ack.text, /^Hola Ana, gracias por escribir\.\nServicio: Planchado/);
   assert.match(ack.text, new RegExp(`Desde ${SITE}/contacto/ el \\S.* en Sitio de pruebas:\\nNombre: Ana\\n`), "fixed markers with spaces and capitals inside the braces");
@@ -184,6 +217,8 @@ test("without JS, with an error: 303 to the page, the field marked, what was typ
   [back, okFirst] = await Promise.all([html(r.location), okWithoutJs.status === 303 ? html(okWithoutJs.location) : ""]);
   assert.match(back, /aria-invalid="true"/, "the field with an error is marked");
   assert.match(back, /value="Ana"/, "what was typed is kept");
+  // 2.22.0: and the boxes checked, the one with a comma as ONE option.
+  assert.deepEqual([...back.matchAll(/name="fields\[interes\]\[\]" value="([^"]+)" checked/g)].map((m) => m[1]), ["Fotografía", "Álbum, impreso", "Sesión preboda"]);
   assert.ok(!back.includes("estrategia-web-forms-sent"), "an error is not a conversion");
 });
 

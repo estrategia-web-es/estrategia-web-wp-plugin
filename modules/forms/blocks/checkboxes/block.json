@@ -1,0 +1,25 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "estrategia-web-forms/checkboxes",
+	"version": "0.1.0",
+	"title": "Checkboxes",
+	"category": "widgets",
+	"icon": "forms",
+	"description": "One question with several options; the visitor checks one or more.",
+	"textdomain": "estrategiaweb-toolkit",
+	"ancestor": [ "estrategia-web-forms/form" ],
+	"usesContext": [ "estrategia-web-forms/formId", "estrategia-web-forms/dossier" ],
+	"attributes": {
+		"label": { "type": "string", "default": "" },
+		"name": { "type": "string", "default": "" },
+		"required": { "type": "boolean", "default": false },
+		"requiredToSave": { "type": "boolean", "default": false },
+		"help": { "type": "string", "default": "" },
+		"width": { "type": "string", "enum": [ "full", "half" ], "default": "full" },
+		"options": { "type": "string", "default": "" }
+	},
+	"supports": { "html": false, "reusable": false },
+	"editorScript": "estrategia-web-forms-editor",
+	"style": "estrategia-web-forms"
+}

@@ -258,7 +258,20 @@
 				__nextHasNoMarginBottom: true,
 			} )
 		);
-		if ( type !== 'checkbox' && type !== 'file' ) {
+		// 2.22.0: Checkboxes has its options and nothing else (no placeholder, no autocomplete).
+		if ( type === 'checkboxes' ) {
+			controls.push(
+				h( TextareaControl, {
+					key: 'options',
+					label: __( 'Options', 'estrategiaweb-toolkit' ),
+					help: __( 'One per line. The visitor can check several; «Required» means at least one.', 'estrategiaweb-toolkit' ),
+					value: attributes.options,
+					onChange: ( options ) => setAttributes( { options } ),
+					__nextHasNoMarginBottom: true,
+				} )
+			);
+		}
+		if ( type !== 'checkbox' && type !== 'file' && type !== 'checkboxes' ) {
 			controls.push(
 				h( TextControl, {
 					key: 'placeholder',
@@ -372,6 +385,14 @@
 				);
 			case 'checkbox':
 				return null;
+			case 'checkboxes':
+				return h(
+					'div',
+					{ className: 'estrategia-web-forms__options' },
+					( options.length ? options : [ __( 'Write the options in the side panel, one per line.', 'estrategiaweb-toolkit' ) ] ).map( ( o, i ) =>
+						h( 'div', { key: i, className: 'estrategia-web-forms__option' }, options.length ? h( 'input', { type: 'checkbox', readOnly: true, tabIndex: -1 } ) : null, h( 'span', null, o ) )
+					)
+				);
 			case 'file':
 				return h( 'input', { type: 'file', disabled: true, tabIndex: -1 } );
 			default:
@@ -418,7 +439,7 @@
 		};
 	}
 
-	[ 'text', 'email', 'tel', 'textarea', 'select', 'checkbox', 'file' ].forEach( ( type ) => {
+	[ 'text', 'email', 'tel', 'textarea', 'select', 'checkbox', 'checkboxes', 'file' ].forEach( ( type ) => {
 		registerBlockType( 'estrategia-web-forms/' + type, {
 			edit: fieldEdit( type ),
 			save: () => null,

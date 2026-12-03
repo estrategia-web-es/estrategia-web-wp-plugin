@@ -42,6 +42,7 @@ const EXCLUDED = {
   "estrategia-web-forms/textarea.name": "a key: the field's name in the log and the {{markers}}",
   "estrategia-web-forms/textarea.autocomplete": "a browser token, the same in every language",
   "estrategia-web-forms/select.name": "a key: the field's name in the log and the {{markers}}",
+  "estrategia-web-forms/checkboxes.name": "a key: the field's name in the log and the {{markers}}",
   "estrategia-web-forms/select.autocomplete": "a browser token, the same in every language",
   "estrategia-web-forms/checkbox.name": "a key: the field's name in the log and the {{markers}}",
   "estrategia-web-forms/file.name": "a key: the field's name in the log and the {{markers}}",

@@ -51,6 +51,7 @@ require_once __DIR__ . '/includes/class-settings.php';
 require_once __DIR__ . '/includes/class-migrations.php';
 require_once __DIR__ . '/includes/class-definitions.php';
 require_once __DIR__ . '/includes/class-submissions.php';
+require_once __DIR__ . '/includes/class-choices.php'; // 2.22.0: the Checkboxes field's value.
 require_once __DIR__ . '/includes/class-validator.php';
 require_once __DIR__ . '/includes/class-files.php'; // 2.11.0: the File field, stored outside the web.
 require_once __DIR__ . '/includes/class-dossier.php'; // 2.11.0: dossier mode, a submission the sender can complete later.

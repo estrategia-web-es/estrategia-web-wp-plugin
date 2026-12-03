@@ -9,6 +9,44 @@ The history of the forms up to their 1.0.0 is in
 [modules/forms/CHANGELOG.md](modules/forms/CHANGELOG.md), and that of the
 four blocks, in the theme README (armazon-wp-padre, «Versions»).
 
+## 2.22.0 — 03-12-2026 (forms: the Checkboxes field)
+
+**What each site must do:** nothing; a form keeps working as it is. A site
+that built a multiple-choice question with loose checkboxes (La Casa de los
+Smith's booking form, «Fotografía / Vídeo / Álbum artesanal / Pre /
+Postwedding»; estrategiaweb.es' digital-aid form, six «quiero_…» boxes under
+a paragraph) can replace them with one Checkboxes block when its form is
+next touched. That changes the field names in the log and the markers
+(`{{interes_fotografia}}` … become one `{{interes}}`): check the
+notifications that name them.
+
+- **New block «Checkboxes»** (`estrategia-web-forms/checkboxes`): a label
+  (the question), name, required, required to save (dossier), help text,
+  width and options, one per line like the dropdown's. In the page it is a
+  `<fieldset>` whose `<legend>` is the question, one checkbox with its own
+  `<label>` per option, help and error tied to the fieldset with
+  `aria-describedby`; «required» is said to screen readers in the legend,
+  and a wrong submission marks every box `aria-invalid` and focuses the
+  first one (also with JavaScript: `blocks/form/view.js`).
+- **Value:** the checked options in the order of the LIST, joined by «, »:
+  «Fotografía, Sesión preboda». That text is what the log, the CSV,
+  `{{interes}}` and `{{all_fields}}` show. An option with a comma inside
+  comes back checked as one option (a no-JS return, a dossier).
+- **Server validation:** only values among the options (another one is an
+  error, «Please choose one of the options.»); required = at least one
+  («Please choose at least one option.»).
+- **Looks:** the fieldset's own border goes; the legend has the label's
+  class; the options go in columns of at least
+  `--estrategia-web-forms-option-width` (14em), one on a phone. New stable
+  classes: `__field--checkboxes`, `__legend`, `__options`, `__option`,
+  `__option-label`, `__sr-only`.
+- WPML translates its label, help and options (`wpml-config.xml`), the
+  options without changing their order, like the dropdown's.
+- Translations: es_ES, ca, de_DE and de_DE_formal; also the three
+  `content-types` «adopt» strings of #38, which were left untranslated.
+- External links (#44, merged after 2.21.0): a link that already has
+  `target="_blank"` also gets `noopener` and the new-tab notice.
+
 ## 2.21.0 — 29-11-2026 (Site Health: the Estrategia Web checks)
 
 **What each site must do:** nothing. The new module is on by default and

@@ -37,6 +37,7 @@ final class Blocks {
 		'select'       => 'render_field',
 		'checkbox'     => 'render_field',
 		'file'         => 'render_field', // 2.11.0.
+		'checkboxes'   => 'render_field', // 2.22.0: a fieldset, see checkboxes_html().
 		'submit'       => 'render_submit',
 		'notification' => 'render_nothing',
 		'form-ref'     => 'render_form_ref', // 2.0.0: a form post (eweb_form) shown in a page.
@@ -293,6 +294,9 @@ final class Blocks {
 		if ( 'file' === $type ) {
 			$browser_required = $browser_required && empty( $stored['files'] );
 		}
+		if ( 'checkboxes' === $type ) {
+			return self::checkboxes_html( $id, $name, $attributes, $value, $required, $error, $width );
+		}
 
 		// 2.11.0: the help line under the field (instructions, where to find the data). The placeholder
 		// is for an EXAMPLE only: it disappears on typing and many screen readers do not read it.
@@ -360,6 +364,55 @@ final class Blocks {
 		printf( '<p id="%1$s-error" class="estrategia-web-forms__error" data-af-error="%2$s">%3$s</p>', esc_attr( $id ), esc_attr( $name ), esc_html( $error ) );
 		echo '</div>';
 		return (string) ob_get_clean();
+	}
+
+	/**
+	 * The Checkboxes field (2.22.0): ONE question with several options, as a
+	 * <fieldset> whose <legend> is the question, and one checkbox with its
+	 * own <label> per option. A screen reader announces the question when it
+	 * enters the group and the option on each box.
+	 *
+	 * - Every box is fields[<name>][]: the browser sends only the checked ones.
+	 * - There is no «required» attribute: on a checkbox it means «this box
+	 *   must be checked», and «at least one of them» does not exist in HTML.
+	 *   The server says it (Validator, «Please choose at least one option.»)
+	 *   and the legend carries the «*» and, for screen readers, «required».
+	 * - aria-invalid goes on each box, not on the fieldset: ARIA does not
+	 *   allow it on a group. help and error are tied to the fieldset with
+	 *   aria-describedby, like any other field's to its input.
+	 * - Which boxes come checked (a no-JS return, a dossier): Choices::checked().
+	 * The trap: the classes are the plugin's stable ones (assets/style.css);
+	 * the fieldset is also an estrategia-web-forms__field, so the width and
+	 * the grid work like on every other field.
+	 */
+	private static function checkboxes_html( string $id, string $name, array $attributes, string $value, bool $required, string $error, string $width ): string {
+		$options   = self::options( (string) ( $attributes['options'] ?? '' ) );
+		$checked   = Choices::checked( $options, $value );
+		$help      = self::field_help( 'checkboxes', $attributes );
+		$described = ( '' !== $help ? $id . '-help ' : '' ) . $id . '-error';
+		$mark      = $required ? ' <span class="estrategia-web-forms__required" aria-hidden="true">*</span><span class="estrategia-web-forms__sr-only"> ' . esc_html__( '(required)', 'estrategiaweb-toolkit' ) . '</span>' : '';
+
+		$out  = sprintf( '<fieldset id="%1$s" class="estrategia-web-forms__field estrategia-web-forms__field--checkboxes estrategia-web-forms__field--%2$s" aria-describedby="%3$s">', esc_attr( $id ), esc_attr( $width ), esc_attr( $described ) );
+		$out .= sprintf( '<legend class="estrategia-web-forms__label estrategia-web-forms__legend">%1$s%2$s</legend>', esc_html( self::field_label( 'checkboxes', $attributes ) ), $mark );
+		$out .= '<div class="estrategia-web-forms__options">';
+		foreach ( $options as $i => $option ) {
+			$option_id = $id . '-' . ( $i + 1 );
+			$out      .= sprintf(
+				'<div class="estrategia-web-forms__option"><input type="checkbox" id="%1$s" name="%2$s" value="%3$s"%4$s%5$s><label for="%1$s" class="estrategia-web-forms__option-label">%6$s</label></div>',
+				esc_attr( $option_id ),
+				esc_attr( 'fields[' . $name . '][]' ),
+				esc_attr( $option ),
+				in_array( $option, $checked, true ) ? ' checked' : '',
+				'' !== $error ? ' aria-invalid="true"' : '',
+				esc_html( $option )
+			);
+		}
+		$out .= '</div>';
+		if ( '' !== $help ) {
+			$out .= sprintf( '<p id="%1$s-help" class="estrategia-web-forms__help">%2$s</p>', esc_attr( $id ), esc_html( $help ) );
+		}
+		$out .= sprintf( '<p id="%1$s-error" class="estrategia-web-forms__error" data-af-error="%2$s">%3$s</p>', esc_attr( $id ), esc_attr( $name ), esc_html( $error ) );
+		return $out . '</fieldset>';
 	}
 
 	/**

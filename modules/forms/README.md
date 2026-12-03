@@ -37,7 +37,8 @@ no WPML) is in
 
 1. **Blocks**: «Form» (container) and inside it «Text field», «Email
    field», «Phone field», «Message field», «Dropdown field», «Checkbox»
-   (also the GDPR consent), «File field» (2.11.0), «Send button» and «Email notification». Each
+   (also the GDPR consent), «Checkboxes» (2.22.0: one question, several
+   options, below), «File field» (2.11.0), «Send button» and «Email notification». Each
    field has a label, name (key), required, placeholder
    text (an EXAMPLE: it disappears on typing), help text (2.12.0:
    instructions, in small print under the field) and width (full / half). They can be put inside groups and columns: the
@@ -132,11 +133,47 @@ slug link carries the text in its own language. The order of the sources,
 the reason for using the position and the pitfalls, in
 [includes/class-preselect.php](includes/class-preselect.php).
 
+### Several options of one question: «Checkboxes» (2.22.0)
+
+«What are you interested in? □ Photography □ Video □ Album». Until 2.22.0
+this was built with loose «Checkbox» blocks and a paragraph above them
+(La Casa de los Smith's booking, estrategiaweb.es' digital-aid form): the
+question was not tied to the boxes for a screen reader, each box was a
+field of its own in the email (Sí / No four times) and «at least one» could
+not be required.
+
+- **Label** = the question (the `<legend>` of a `<fieldset>`); **Options**,
+  one per line, as in the dropdown; **Required** = at least one checked.
+- **Value:** the checked options in the order of the LIST joined by «, »
+  («Fotografía, Sesión preboda»), one text in the log, the CSV, `{{name}}`
+  and `{{all_fields}}`. The server only accepts options of the list.
+- **Looks:** the options in columns of at least
+  `--estrategia-web-forms-option-width` (14em), one on a phone. A theme
+  that wants them in one column sets that variable to `100%`.
+- No per-page preselection (unlike the dropdown): nobody has asked for it.
+
+The rules (order, an option with a comma, a foreign value) are in
+[includes/class-choices.php](includes/class-choices.php); the HTML, in
+`Blocks::checkboxes_html()`.
+
+**How it is maintained.** Whoever touches the field touches the three
+places in the same commit: `Choices` (the value), `Validator` (its branch,
+before the scalar path: the field arrives as an ARRAY, `fields[name][]`)
+and `Blocks::checkboxes_html()`; level 1 in
+[tests/pure.test.mjs](tests/pure.test.mjs), level 2 in
+[tests/server.test.mjs](tests/server.test.mjs). **Edge case:** «a single
+yes/no question» is still a «Checkbox», not a Checkboxes with one option:
+the email says Sí / No and the consent mode lives there. **The trap:**
+editing the options of a form already in use changes what the old
+submissions' text matches; a dossier stored before keeps checked only the
+options that still exist (`Choices::checked()`), the renamed one comes back
+unchecked.
+
 ### Markers
 
 | Marker | What it inserts |
 |---|---|
-| `{{field_name}}` | what the visitor typed in that field (a checkbox: Sí / No) |
+| `{{field_name}}` | what the visitor typed in that field (a checkbox: Sí / No; Checkboxes: the checked options, «Fotografía, Vídeo») |
 | `{{all_fields}}` | all fields with their label; a table in HTML, lines in plain text |
 | `{{submission_date}}` | date and time of the submission, in the site's format |
 | `{{page_url}}` | the page the form was submitted from |
@@ -449,11 +486,11 @@ intercepts them with `pre_wp_mail` and stores them for the test to read.
 
 | File | Level | What it tests |
 |---|---|---|
-| [tests/pure.test.mjs](tests/pure.test.mjs) | 1 | markers, truncated IP, token, preselection (with the machine's PHP); the base CSS does not remove the dropdown arrow; (2.14.0) the entry's signed context (valid, tampered, from another form or site, absent), the entry markers, which meta `post_field` may read and the addresses after the markers (line breaks never add a header) |
+| [tests/pure.test.mjs](tests/pure.test.mjs) | 1 | markers, truncated IP, token, preselection (with the machine's PHP); the base CSS does not remove the dropdown arrow; (2.14.0) the entry's signed context (valid, tampered, from another form or site, absent), the entry markers, which meta `post_field` may read and the addresses after the markers (line breaks never add a header); (2.22.0) Checkboxes: the value in the list's order, a foreign value reported, the boxes checked again (an option with a comma, an option removed since), and the fieldset's box removed with one class |
 | [tests/form-ref.test.mjs](tests/form-ref.test.mjs) | 2 | the reference block renders and submits like the inline form; (2.14.0) an obituary's condolences: `_af_ctx` in the page, title, link and family email resolved on the server into Subject and Cc, refused metas kept out of the headers, a copied context gives none and the message still goes |
 | [tests/submissions-admin.test.mjs](tests/submissions-admin.test.mjs) | 2 | the Submissions screens: list, filter, detail, CSV, delete; (2.14.0) the detail's «Entry» link and each notification's Cc/Bcc |
 | [tests/preselect.test.mjs](tests/preselect.test.mjs) | 2 | option preselected by attribute, by URL (slug and position, foreign value ignored), per page in a synced block, and the no-JS return |
-| [tests/server.test.mjs](tests/server.test.mjs) | 2 | public HTML without recipients, empty required field on the server, invalid email and option, honeypot, minimum time, fake token, per-IP limit, full submission with N notifications and markers, no JS (303), purge; (2.11.0) a dossier with a file: multipart upload refused by its bytes or stored outside the web, the link's page (filled in, private headers), the owner's download, completing it, «send me the link», and the purge counting from the last change. Its decisions are level 1 in pure.test.mjs; the admin's «ask the client» and «revoke» have no level 2 test (not raised: the budget, David 20-11-2026) |
+| [tests/server.test.mjs](tests/server.test.mjs) | 2 | public HTML without recipients, empty required field on the server, invalid email and option, honeypot, minimum time, fake token, per-IP limit, full submission with N notifications and markers, no JS (303), purge; (2.11.0) a dossier with a file: multipart upload refused by its bytes or stored outside the web, the link's page (filled in, private headers), the owner's download, completing it, «send me the link», and the purge counting from the last change. Its decisions are level 1 in pure.test.mjs; the admin's «ask the client» and «revoke» have no level 2 test (not raised: the budget, David 20-11-2026); (2.22.0) a required Checkboxes field in the same contact form: fieldset, legend and one labelled box per option, a foreign value and none checked refused, the value in the log and in `{{all_fields}}`, the boxes checked again on the no-JS return |
 | [tests/autocomplete.test.mjs](tests/autocomplete.test.mjs) | 2 | `autocomplete` (0.2.2): the block's value is output (name, organization, on text, dropdown and textarea); email and phone with email and tel by default and changeable; a text field without it doesn't carry it; a value with quotes doesn't sneak through. Seen failing before the code |
 | browser scenarios [20-forms-js](tests/browser/20-forms-js.json) and [21-forms-no-js](tests/browser/21-forms-no-js.json) (was tests/browser.test.mjs) | browser | with JS without reloading and `aria-live`, native validation, server error bypassing the browser, real no-JS |
 | browser scenario [19-forms-editor](tests/browser/19-forms-editor.json) (was tests/admin.test.mjs; the screens went to level 2 on 28-10-2026) | browser | list, filter, detail view, CSV (and CSV injection), nonce, delete with confirmation, blocks in the editor; the preselection follows its text when reordering options, and opening and saving a page does not wipe the `content` of its synced block |

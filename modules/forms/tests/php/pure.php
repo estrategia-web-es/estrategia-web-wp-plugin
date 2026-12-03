@@ -229,6 +229,31 @@ $entry_cases = array(
 	'addresses_trusting' => Markers::addresses( "familia@example.test\nBcc: spam@example.test", static fn() => true ),
 );
 
+// 2.22.0: the Checkboxes field. The options of La Casa de los Smith's booking form (four loose
+// checkboxes until then), one with a comma inside, and two that begin the same way.
+require __DIR__ . '/../../includes/class-choices.php';
+use EstrategiaWeb\Forms\Choices;
+
+$interest      = array( 'Fotografía', 'Vídeo', 'Álbum, impreso', 'Sesión preboda' );
+$prefixes      = array( 'A', 'A, B', 'C' );
+$choices_cases = array(
+	'list_order'   => Choices::pick( $interest, array( 'Sesión preboda', 'Fotografía' ) ),
+	'repeated'     => Choices::pick( $interest, array( 'Vídeo', 'Vídeo', ' Vídeo ' ) ),
+	'comma'        => Choices::pick( $interest, array( 'Álbum, impreso', 'Vídeo' ) ),
+	'none'         => Choices::pick( $interest, array() ),
+	'empty_values' => Choices::pick( $interest, array( '', '  ' ) ),
+	'missing'      => Choices::pick( $interest, null ),
+	'foreign'      => Choices::pick( $interest, array( 'Vídeo', 'Tintorería' ) ),
+	'nested'       => Choices::pick( $interest, array( array( 'Vídeo' ) ) ),
+	'lone_string'  => Choices::pick( $interest, 'Vídeo' ),
+	'case_differs' => Choices::pick( $interest, array( 'vídeo' ) ),
+	'checked_back' => Choices::checked( $interest, Choices::pick( $interest, array( 'Álbum, impreso', 'Fotografía', 'Sesión preboda' ) )['value'] ),
+	'checked_none' => Choices::checked( $interest, '' ),
+	'checked_old'  => Choices::checked( $interest, 'Fotografía, Ya no existe' ),
+	'prefix_long'  => Choices::checked( $prefixes, 'A, B' ),
+	'prefix_both'  => Choices::checked( $prefixes, 'A, A, B, C' ),
+);
+
 echo json_encode(
 	array(
 		'known'          => Markers::replace( 'Hola {{nombre}}', $values ),
@@ -272,6 +297,8 @@ echo json_encode(
 		'dossier'           => $dossier_cases,
 		'context'           => $context_cases,
 		'entry'             => $entry_cases,
+		// 2.22.0: the Checkboxes field.
+		'choices'           => $choices_cases,
 	),
 	JSON_UNESCAPED_UNICODE
 );
