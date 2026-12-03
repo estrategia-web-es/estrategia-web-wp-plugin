@@ -47,8 +47,36 @@ The three pieces and what each one carries:
    the one activated. If there was already a theme with the same folder,
    see the `switch_theme` trap in the header of
    `lavanderia-mallorca/despliegue/desplegar.mjs`.
-5. **WPML** (if the site is bilingual; section 5) and **Rank Math** (SEO;
-   its per-type settings use the registered names, `pt_eweb_client_…`).
+5. **The third-party plugins**, from wordpress.org (table below).
+
+### The plugin stack of every site (David, 01-12-2026)
+
+«Tiene que quedar claro y documentado»: these and nothing else, unless the
+site's README says why.
+
+| Piece | What | Installed by | Why this one |
+|---|---|---|---|
+| Parent theme | `estrategia-web` (armazon-wp-padre) | the deployer | the shared design system |
+| Child theme | `<client>` (the site's repo, `theme/`) | the deployer | the brand |
+| Our plugin | `estrategia-web` (this repo) | the deployer | everything stored or done: company data, forms, cookies, schema, security headers… in modules |
+| Optimiser | **Speed Optimizer** (`sg-cachepress`) | SiteGround, or the deployer | page and browser cache, works outside SiteGround too; our plugin does not cache |
+| Security | **Security Optimizer** (`sg-security`) | SiteGround, or the deployer | login attempts, XML-RPC, hardening. The browser headers it does not send are our `security-headers` module (on in every site of ours: issue #40) |
+| SEO | **Rank Math** (`seo-by-rank-math`), free | the deployer | descriptions, titles, sitemap, from the site's `content/semilla/seo.json` (estrategiaweb-es and espana-coopera: `tools/seo-rankmath.php`). Our `local-business` module joins its graph. **Yoast** (`wordpress-seo`) only on a site that already had it (Llar d'Estels, Gastronòmicament): never both |
+| Maintenance | **MainWP Child** (`mainwp-child`) | BY HAND, from our MainWP dashboard | updates and backups from one panel. Never left active and unconnected: until it is connected, any MainWP dashboard can claim it. Installed and connected in one sitting |
+| Multilingual | **WPML** (+ String Translation) | by hand, only if the site is bilingual | paid licence per site; section 5 |
+
+**Removed:** `sg-ai-studio` (SiteGround installs it; we do not use it:
+David, 01-12-2026, «ai studio fuera»). The same deployer step deactivates
+and deletes it (espana-coopera: `QUITAR`).
+A site's deployer keeps this list in code (espana-coopera:
+`TERCEROS` in `tools/desplegar.mjs`, step «terceros», which installs and
+activates the automatic ones and prints the status of all).
+
+**How it is maintained:** a plugin enters this table only if EVERY new site
+needs it, with its why; one only one site needs goes in that site's README.
+The edge case is Yoast: it stays where it was, it is not migrated for the
+sake of it. The trap: MainWP Child automated by a deployer — it would be
+active and claimable from the first deploy.
 
 On a live site the deployer does this (section 6); by hand only on the first
 install or on a server without SSH.
