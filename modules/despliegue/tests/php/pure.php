@@ -133,7 +133,7 @@ $out['v1'] = array( $r['ok'], $cont( "$raiz/mitema/style.css" ), $cont( "$raiz/m
 
 $z2 = $zip( 'v2', array( 'mitema/style.css' => 'v2' ) );
 $r  = Paquete::desplegar( 'tema', 'mitema', $z2, strtoupper( $sha( $z2 ) ), null, static fn() => 'AVISO: sin conexión' );
-$out['v2'] = array( $r['ok'], $r['visita'], $cont( "$raiz/mitema/style.css" ), $cont( "$raiz/mitema.ant/style.css" ), file_exists( "$raiz/mitema.ant/inc/a.php" ) );
+$out['v2'] = array( $r['ok'], $r['visita'], $cont( "$raiz/mitema/style.css" ), $cont( "$raiz/mitema.ant/style.css" ), file_exists( "$raiz/mitema/inc/a.php" ) );
 
 // A visit that fails: the old one is back, in that same call, and the broken one is gone.
 $z3 = $zip( 'v3', array( 'mitema/style.css' => 'v3-roto' ) );
