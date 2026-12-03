@@ -9,6 +9,46 @@ The history of the forms up to their 1.0.0 is in
 [modules/forms/CHANGELOG.md](modules/forms/CHANGELOG.md), and that of the
 four blocks, in the theme README (armazon-wp-padre, «Versions»).
 
+## 2.23.0 — 03-12-2026 (wp estrategia sembrar: the seed, inside the plugin)
+
+**Order:** after 2.22.0 (forms «Casillas», #48); this branch is rebased on it.
+
+**What each site must do:** nothing until it moves to it; the module stays
+**off**. A site that moves (the pilot first) switches `migraciones` on, has
+its deploy upload `content/semilla/` outside `public_html` and run
+`wp estrategia sembrar <folder>` instead of `cargar.mjs --ssh`, and turns
+its own phases into `colecciones/*.json`. What changes in each of the four
+seeded sites: modules/migraciones/README.md, «Moving a site».
+
+- **`wp estrategia sembrar <folder> [--seco] [--pisar=…] [--fases=…]
+  [--activar-idioma]`** in the `migraciones` module: reads a seed with the
+  format of the sites' `content/semilla/` and applies it inside WordPress
+  (`includes/class-sembrador.php`): content types, settings, media, the new
+  generic **collections** (entries of any type with terms, photo, meta and
+  order, replacing each site's own phases), forms, synced patterns, pages,
+  menus, front page, cookies and the **languages** with WPML (pages, forms,
+  patterns, collections, terms and menus linked by trid; tagline;
+  `--activar-idioma` sets `existing_content_language_verified`). A phase
+  that cannot be data can be a `fases/<name>.php` of the seed extending
+  `Fase`.
+- **Fingerprints** (`includes/class-huellas.php`): what was edited in the
+  admin is not overwritten unless `--pisar` names it. Same keys and
+  computation as the sites' `idiomas.php` (the union of its four copies,
+  `semilla_huella_normalizar()` included), so a site keeps its fingerprints.
+  Two changes, both found on a real WordPress with WPML: options are read
+  from the table (get_option() with WPML String Translation kept the old
+  blogname for the rest of the request), and settings are written on a site
+  never seeded (WordPress always has a blogname).
+- **WPML lookups by SQL** (posts by slug, a term's pair): with WPML switched
+  to the other language, get_posts() and get_term() answered in it and a
+  translation was «adopted» with no original on every run.
+- **Photos:** design photos in the child theme (`{{tema}}`), content photos
+  (the logo included) in the seed's `media/`. docs/web-nueva.md §6
+  rewritten for the mechanism.
+- **Tests:** `modules/migraciones/tests/sembrar.test.mjs` (level 1) and
+  `tests/sembrar-playground.mjs`, a workbench script with the whole story on
+  a real WordPress with WPML (the budget of level 2 files is not raised).
+
 ## 2.22.0 — 03-12-2026 (forms: the Checkboxes field)
 
 **What each site must do:** nothing; a form keeps working as it is. A site

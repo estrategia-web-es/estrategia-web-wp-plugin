@@ -1,0 +1,20 @@
+{
+	"_que_es": "Una colección: entradas de un tipo (aquí «post», el del blog) con su término, su foto y su orden. Sustituye a las fases propias de cada web (sedes, historias, clientes…).",
+	"tipo": "post",
+	"taxonomias": {
+		"category": {
+			"marcador": "categoria-noticias",
+			"terminos": [ { "slug": "avisos", "nombre": "Avisos" } ]
+		}
+	},
+	"elementos": [
+		{
+			"slug": "bienvenida",
+			"titulo": "Bienvenida",
+			"extracto": "La primera noticia.",
+			"contenido": "<!-- wp:paragraph -->\n<p>Hola desde la categoría {{categoria-noticias:avisos}}.</p>\n<!-- /wp:paragraph -->",
+			"imagen": "marca/logo.png",
+			"terminos": { "category": [ "avisos" ] }
+		}
+	]
+}

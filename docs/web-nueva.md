@@ -253,36 +253,55 @@ shared template with the blanks marked.
 ## 6. The seed and content loading
 
 The **seed** is the starting content in files (`content/semilla/` in the
-site's repo): pages in block HTML, clients, branches, menus, company data,
-photos. The **loader** (`cargar.mjs`) uploads it through the REST API to any
-WordPress (local Playground or the server over SSH), idempotently, and since
-07-10-2026 it **does not overwrite what was edited in the admin**
-(fingerprints). In production the content belongs to the client: the seed
-is for **bootstrapping** and for the local WordPress, not for syncing.
+site's repo): pages in block HTML, collections (branches, clients, stories,
+posts…), menus, company data, the content photos, and one folder per extra
+language. In production the content belongs to the client: the seed is for
+**bootstrapping** and for the local WordPress, not for syncing.
 
-What from Lavandería is reusable, and what is tied to it:
+**Since 2.23.0 (03-12-2026) the plugin applies it**, inside WordPress, with
+the `migraciones` module:
 
-| Script | Reusable | Tied to Lavandería |
-|---|---|---|
-| `content/semilla/cargar.mjs` | the whole engine: phases, `{{media:…}}` markers, fingerprints, SSH bridge, WPML | the phases read `clientes.json`, `sedes.json`, `paginas.json` in their shape; the `en` language hard-coded; the WPML modes |
-| `content/semilla/idiomas.php`, `puente.php`, `tipos.mjs` | **yes, as is** | — |
-| `despliegue/desplegar.mjs` | copy, packages from HEAD, upload, migrators, check, recording of the OK | constants at the top (`DEST`, `URL_BASE`, `WP`, `CHILD`, `DESACTIVAR`, `MODULOS_ENCENDER`, `MU_SUBIDAS`, the pages it checks) and that site's past (spectra-one child theme, uploads MU-plugin) |
-| `despliegue/bajar-contenido.mjs` (+ `.php`) | the mechanism (download and «un-fill» markers) | the shape of Lavandería's seed |
-| `despliegue/prefijo-tipos.mjs`, `migrar-a-estrategia-web.mjs` | yes (with `--destino`/`--wp-path`) | only the defaults |
+    wp estrategia sembrar <seed folder> [--seco] [--pisar=a,b] [--fases=a,b] [--activar-idioma]
 
-**Proposal (not done, David decides): extract into a shared repo
-`armazon-wp-carga`** —or as a named tool, Armazón row 27— the loading
-engine (`cargar.mjs` without its Lavandería phases, `idiomas.php`,
-`puente.php`, `tipos.mjs`) and the skeleton of the deployer with its
-constants in a per-site `web.json`. Each site would keep only its
-`content/semilla/` and that `web.json`. Until that is done, **a new site
-copies Lavandería's scripts and changes the constants**, and a fix in one
-has to be carried over to the other by hand (which is what the proposal
-avoids).
+Idempotent, with **fingerprints**: what was edited in the admin after a
+seeding is not overwritten (CONFLICTO) unless `--pisar` names it; `--seco`
+says what it would do and writes nothing; it exits with an error if
+anything fails, so the deploy goes red. Never on a visit: WP-CLI only, like
+`wp estrategia migrar`. **Same module, two commands: `sembrar` starts the
+site; `migrar` (the child theme's dated migrations) changes it afterwards.**
+
+The deploy uploads `content/semilla/` **outside `public_html`** (it is a
+content package, not part of the theme) and runs `sembrar` on it; then
+`migrar`. The seed format, phase by phase, the collections that replace
+each site's own phases, the languages with WPML, and what each existing site
+changes to move to it: [modules/migraciones/README.md](../modules/migraciones/README.md).
+
+**Photos, David's criterion.** DESIGN photos (what templates and patterns
+use: drawings, textures) go inside the **child theme** (`{{tema}}`). CONTENT
+photos (what ends up in the media library: pages, collections, the logo) go
+in the seed's `media/`, never in the theme. The test: should the client be
+able to change it from the admin? → content. Edge case: **the logo is
+content** (`site_logo`), and so is a front page's big photo.
+
+What it replaces: each site's `content/semilla/cargar.mjs` (REST from
+outside, or an SSH bridge with `puente.php`), `idiomas.php`, `decidir.mjs`,
+`tipos.mjs` and `idiomas.mjs`, four diverging copies where a fix in one had
+to be carried to the others by hand. That was the «armazon-wp-carga»
+proposal of this section; it went into the plugin instead of a shared repo
+because the plugin is already on every site and runs where the data is.
+Until a site moves (piloto first), its `cargar.mjs` keeps working: the
+fingerprints are the same keys and the same computation, so it can move
+without a false conflict (the one exception, in the module's README).
+
+What is still per site: `despliegue/desplegar.mjs` (constants at the top),
+`bajar-contenido.mjs` (download and «un-fill» the markers) and the
+migrators with `--destino`/`--wp-path`.
 
 **GAP — no seed template.** The pages of a new site are written or
 designed from scratch (in Lavandería they came from the design kit); there
-is no minimal seed (home, contact, legal pages) to start from.
+is no minimal seed (home, contact, legal pages) to start from. The test
+seed of the module (`modules/migraciones/tests/semilla/`) shows the shape,
+not a starting text.
 
 ## 7. Checklist before going live
 

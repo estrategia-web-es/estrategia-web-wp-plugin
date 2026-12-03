@@ -1,0 +1,12 @@
+{
+	"menus": [
+		{
+			"slug": "primary",
+			"titulo": "Cabecera",
+			"elementos": [
+				{ "texto": "Inicio", "pagina": "inicio" },
+				{ "texto": "Avisos", "categoria": "avisos" }
+			]
+		}
+	]
+}
