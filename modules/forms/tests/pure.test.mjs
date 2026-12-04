@@ -153,6 +153,8 @@ test("files: after a save — one-file fields replace (the old one goes), severa
 test("dossier: which notifications go out when it is created and when it is changed", () => {
   assert.deepEqual(out.dossier.on_created, ["team", "ack", "old snapshot"], "a notification without «when» is «created»");
   assert.deepEqual(out.dossier.on_updated, ["team", "changes"], "the client's link is not sent again on every save");
+  // Payments module (04-12-2026). Seen red: with «always» matching every event, «team» came out here too.
+  assert.deepEqual(out.dossier.on_paid, ["receipt"], "«paid» only: «always» means every save, and a payment is not a save");
 });
 
 test("dossier: a link opens only while it has a hash, has not expired, and on its own form", () => {

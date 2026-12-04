@@ -83,6 +83,14 @@ final class Markers {
 	public const POST_URL   = 'post_url';
 	/** {{post_field:<key>}}: the prefix of the only marker with an argument. */
 	public const POST_FIELD = 'post_field';
+	/**
+	 * Payments module, «paid» notifications only (empty elsewhere): the amount as
+	 * the visitor reads it («5,00 €»), the concept sent to the bank and the bank's
+	 * reference of the payment.
+	 */
+	public const PAYMENT_AMOUNT    = 'payment_amount';
+	public const PAYMENT_CONCEPT   = 'payment_concept';
+	public const PAYMENT_REFERENCE = 'payment_reference';
 
 	/** A marker: a name, or «post_field:» and a key. Spaces allowed inside the braces. */
 	private const PATTERN = '/\{\{\s*([A-Za-z0-9_-]+(?::[A-Za-z0-9_-]+)?)\s*\}\}/';

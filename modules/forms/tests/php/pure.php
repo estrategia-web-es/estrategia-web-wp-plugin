@@ -140,6 +140,7 @@ $notes = array(
 	array( 'label' => 'ack', 'when' => 'created' ),
 	array( 'label' => 'changes', 'when' => 'updated' ),
 	array( 'label' => 'old snapshot' ),
+	array( 'label' => 'receipt', 'when' => 'paid' ), // Payments module.
 );
 $labels_of = static fn( $list ) => array_column( $list, 'label' );
 
@@ -161,6 +162,7 @@ $dossier_cases = array(
 	'hash_is_sha256' => Dossier::hash( 'x' ) === hash( 'sha256', 'x' ),
 	'on_created'     => $labels_of( \EstrategiaWeb\Forms\Definitions::for_event( $notes, 'created' ) ),
 	'on_updated'     => $labels_of( \EstrategiaWeb\Forms\Definitions::for_event( $notes, 'updated' ) ),
+	'on_paid'        => $labels_of( \EstrategiaWeb\Forms\Definitions::for_event( $notes, 'paid' ) ),
 	'open'           => array(
 		'valid'        => Dossier::is_open( $open, $now, 'ayuda' ),
 		'any_form'     => Dossier::is_open( $open, $now ),

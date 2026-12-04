@@ -4,7 +4,7 @@ Tags: cookie consent, contact form, redirects, schema, gdpr
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 2.23.1
+Stable tag: 2.24.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -85,6 +85,9 @@ Its settings, yes. Your data (form submissions, redirects, company details) is k
 The cookie list includes an extract of the Open Cookie Database (https://github.com/jkwakman/Open-Cookie-Database), © Jan Kwakman and contributors, Apache License 2.0. Details in modules/consent/data/NOTICE.
 
 == Changelog ==
+
+= 2.24.0 =
+* New Payments module (off by default): a form can take a payment with Stripe. After sending it, the visitor pays on Stripe's own page and comes back; the amount is always recomputed on the server, only Stripe confirms a payment, and a paid payment can never be undone by a late notice. Notifications can now be sent «When the payment is confirmed», with the amount, the concept and the reference. Test and live keys, and the switch between them, in Settings › Payments; the list in Forms › Payments.
 
 = 2.23.1 =
 * Content migrations: «wp estrategia sembrar» no longer points pages at the translated copy of a photo, no longer reports changes nobody made (settings fingerprinted by older tools, items loaded without a fingerprint, names with «&»), and one run is enough on an empty site that creates its own content types.

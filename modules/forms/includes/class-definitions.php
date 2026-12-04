@@ -44,8 +44,11 @@ final class Definitions {
 	 * plain form, as it was.
 	 * 3 (2.14.0, 24-11-2026): «cc» and «bcc» on notifications, read with
 	 * ?? '' (Notifier): a format-2 snapshot simply has no copies.
+	 * 4 (payments module, 04-12-2026): «payment» on the form (payment_settings())
+	 * and «paid» as a «when». Read with ?? array() (payments/includes/class-payments.php):
+	 * a format-3 snapshot is a form that does not charge, as it was.
 	 */
-	public const FORMAT = 3;
+	public const FORMAT = 4;
 
 	public const FIELD_BLOCKS = array(
 		'estrategia-web-forms/text'     => 'text',
@@ -60,16 +63,25 @@ final class Definitions {
 		'estrategia-web-forms/checkboxes' => 'checkboxes',
 	);
 
-	/** When a notification goes out (2.11.0). Only dossier forms have «updated»: a plain form is only ever created. */
-	public const WHEN = array( 'created', 'updated', 'always' );
+	/**
+	 * When a notification goes out (2.11.0). Only dossier forms have «updated»: a plain form is only ever created.
+	 * «paid» (payments module): when the payment the submission asked for is confirmed, maybe minutes later.
+	 */
+	public const WHEN = array( 'created', 'updated', 'always', 'paid' );
+
+	/** The events «always» goes with: every SAVE of the submission. Not «paid», which is not a save. */
+	public const SAVE_EVENTS = array( 'created', 'updated' );
 
 	/**
 	 * The notifications that go out for an event: «created» or, only in a
-	 * dossier, «updated». «always» goes with both; a notification without
-	 * «when» (a format-1 snapshot) is «created». PURE (level 1).
+	 * dossier, «updated», or «paid». «always» goes with created and updated,
+	 * NOT with paid (the edge case: an «always» notice to the team must not
+	 * arrive twice for one contribution); a notification without «when» (a
+	 * format-1 snapshot) is «created». PURE (level 1).
 	 */
 	public static function for_event( array $notifications, string $event ): array {
-		return array_values( array_filter( $notifications, static fn( $n ) => in_array( $n['when'] ?? 'created', array( $event, 'always' ), true ) ) );
+		$also = in_array( $event, self::SAVE_EVENTS, true ) ? array( $event, 'always' ) : array( $event );
+		return array_values( array_filter( $notifications, static fn( $n ) => in_array( $n['when'] ?? 'created', $also, true ) ) );
 	}
 
 	/** @var array<string, bool> Hashes already stored in this request. */
@@ -98,6 +110,30 @@ final class Definitions {
 			'dossier_days'    => min( Dossier::MAX_DAYS, max( 1, (int) ( $attributes['dossierDays'] ?? Dossier::DEFAULT_DAYS ) ) ),
 			'fields'          => array_values( $fields ),
 			'notifications'   => $notifications,
+			'payment'         => self::payment_settings( $attributes ),
+		);
+	}
+
+	/**
+	 * The form's payment settings (format 4), as the form block keeps them.
+	 * Only the shape is checked here; what they MEAN (a provider that exists,
+	 * an amount within limits) is the payments module's business, which is
+	 * the only one that reads them. With the module off they are inert: the
+	 * form only sends.
+	 */
+	public static function payment_settings( array $attributes ): array {
+		$text = static fn( string $key ): string => sanitize_text_field( (string) ( $attributes[ $key ] ?? '' ) );
+		return array(
+			'enabled'        => ! empty( $attributes['payment'] ),
+			'provider'       => self::clean_id( $text( 'paymentProvider' ) ),
+			'amount_field'   => self::clean_id( $text( 'paymentAmountField' ) ),
+			'other_field'    => self::clean_id( $text( 'paymentOtherField' ) ),
+			'concept_prefix' => $text( 'paymentConceptPrefix' ),
+			'concept_field'  => self::clean_id( $text( 'paymentConceptField' ) ),
+			'email_field'    => self::clean_id( $text( 'paymentEmailField' ) ),
+			'currency'       => strtoupper( (string) preg_replace( '/[^a-z]/i', '', $text( 'paymentCurrency' ) ) ) ?: 'EUR',
+			'min'            => max( 0, (float) ( $attributes['paymentMin'] ?? 1 ) ),
+			'max'            => max( 0, (float) ( $attributes['paymentMax'] ?? 10000 ) ),
 		);
 	}
 

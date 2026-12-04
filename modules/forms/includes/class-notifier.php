@@ -58,6 +58,57 @@ final class Notifier {
 		return $results;
 	}
 
+	/**
+	 * Sends a stored submission's notifications for an event that happens
+	 * AFTER it was saved (payments: «paid», from the bank's notice, maybe
+	 * minutes later and without the visitor's request). Everything comes from
+	 * the row: the definition by its hash, the values, the language, the
+	 * entry. The results are APPENDED to the submission's log, with their
+	 * event, and its status is recomputed over all of them.
+	 *
+	 * @param array<string, string> $extra Markers of the event ({{payment_amount}}…).
+	 * @return array|null The results, or null if the submission or its definition no longer exist
+	 *                    (the submission may have been purged after 365 days: Cron).
+	 */
+	public static function send_event( int $submission_id, string $event, array $extra = array() ): ?array {
+		$row        = Submissions::get( $submission_id );
+		$definition = $row ? Definitions::load( (string) $row['definition_hash'] ) : null;
+		if ( ! $row || ! $definition ) {
+			return null;
+		}
+		$definition['notifications'] = Definitions::for_event( (array) ( $definition['notifications'] ?? array() ), $event );
+		if ( ! $definition['notifications'] ) {
+			return array();
+		}
+		$values = array();
+		foreach ( (array) $row['data'] as $item ) {
+			$values[ (string) $item['name'] ] = (string) ( $item['value'] ?? '' );
+		}
+		$lang    = (string) ( $row['lang'] ?? $definition['lang'] ?? '' );
+		$post_id = (int) ( $row['context_post_id'] ?? 0 );
+		$state   = Language::switch_to( $lang );
+		try {
+			$results = self::send_all(
+				$definition,
+				$values,
+				array(
+					'page_url' => (string) $row['page_url'],
+					'lang'     => $lang,
+					'extra'    => $extra,
+					'post'     => $post_id ? get_post( $post_id ) : null,
+				)
+			);
+		} finally {
+			Language::restore( $state );
+		}
+		$results = array_map( static fn( array $r ): array => $r + array( 'event' => $event ), $results );
+		$all     = array_merge( (array) $row['notifications'], $results );
+		$failed  = count( array_filter( $all, static fn( $n ) => 'sent' !== ( $n['status'] ?? '' ) ) );
+		$status  = 0 === $failed ? 'sent' : ( count( $all ) === $failed ? 'failed' : 'partial' );
+		Submissions::update_notifications( $submission_id, $status, $all );
+		return $results;
+	}
+
 	private static function send_one( array $n, array $definition, array $values, array $meta, int $index ): array {
 		$markers = self::marker_values( $definition, $values, $meta );
 		$label   = '' !== $n['label'] ? $n['label'] : sprintf( 'notification-%d', $index + 1 );
@@ -174,13 +225,9 @@ final class Notifier {
 
 		// 2.11.0: the dossier's link and what is missing. Always known (empty in a plain form), so
 		// that a template copied from a dossier form does not show «{{dossier_url}}» verbatim.
-		$extra = array_merge(
-			array(
-				Markers::DOSSIER_URL => '',
-				Markers::MISSING     => '',
-			),
-			array_intersect_key( (array) ( $meta['extra'] ?? array() ), array_flip( array( Markers::DOSSIER_URL, Markers::MISSING ) ) )
-		);
+		// Payments module: the confirmed payment, only in a «paid» notification (empty in the rest).
+		$known = array_fill_keys( array( Markers::DOSSIER_URL, Markers::MISSING, Markers::PAYMENT_AMOUNT, Markers::PAYMENT_CONCEPT, Markers::PAYMENT_REFERENCE ), '' );
+		$extra = array_merge( $known, array_map( 'strval', array_intersect_key( (array) ( $meta['extra'] ?? array() ), $known ) ) );
 		$fixed = array_merge( $fixed, $extra, self::entry_values( $definition, $meta['post'] ?? null ) );
 		$text  = array_merge( $text, $fixed, array( Markers::ALL_FIELDS => rtrim( $all_text ) ) );
 		foreach ( $fixed as $key => $value ) {

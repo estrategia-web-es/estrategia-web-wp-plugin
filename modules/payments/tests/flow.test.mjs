@@ -1,0 +1,125 @@
+// NIVEL: 2 — Playground WordPress. NOT LEVEL 1 BECAUSE: what is tested is the whole way of a payment as WordPress serves it — forms' submit endpoint asking the module through its two filters, the row the module writes, the «go» and «return» redirects, the fake provider's page on template_redirect, the «paid» notifications sent by Notifier::send_event() from the stored submission, forms' result message on the way back and the admin list. The decisions it relies on (amount, states, Stripe's signature) are level 1 in pure.test.mjs.
+//
+// With the FAKE provider (includes/class-fake.php; ESTRATEGIA_WEB_PAYMENTS_FAKE is defined in
+// tests/wp/estrategia-web-test-env.php) and without a browser: every request is crafted, as the
+// visitor's browser would make it. The module is off by default, so EVERY request here carries
+// ?ew-test-modules=site,forms,payments (tests/wp/estrategia-web-site-test.php): nothing is saved
+// to the module list, and the other files keep seeing it off.
+//
+// How to maintain: a new case of the flow is a new test here, with the minimum requests (each one
+// costs ~1,3 s). What Stripe itself answers is not tested here (no internet in the test
+// WordPress): that is the first real run in test mode, written in the pull request.
+// Seen red (04-12-2026): with «always» on the team notice firing on «paid» too, the paid case found
+// two emails; with Store::move() not guarded by the state, «Pay, and the notice arrives twice» sent
+// the thanks twice.
+import { test, before } from "node:test";
+import assert from "node:assert/strict";
+import { BASE, seed, loadForm, state, waitMinTime } from "../../forms/tests/lib.mjs";
+import { adminSession } from "../../../tests/lib.mjs";
+
+const MODS = "ew-test-modules=site,forms,payments";
+const withMods = (url) => url + (url.includes("?") ? "&" : "?") + MODS;
+const TEAM = "equipo@ejemplo.test";
+const NAME = "Ana Pérez " + Date.now().toString(36); // This run's rows in the list, whatever earlier runs left.
+
+const FORM = `<!-- wp:estrategia-web-forms/form {"formId":"aportacion","title":"Aportación","payment":true,"paymentProvider":"fake","paymentAmountField":"importe","paymentOtherField":"otra_cantidad","paymentConceptPrefix":"Aportación","paymentConceptField":"nombre","paymentEmailField":"email","paymentMin":1,"paymentMax":500} -->
+<!-- wp:estrategia-web-forms/select {"label":"Importe","name":"importe","required":true,"options":"1 €\\n5 €\\nOtra cantidad"} /-->
+<!-- wp:estrategia-web-forms/text {"label":"Otra cantidad","name":"otra_cantidad"} /-->
+<!-- wp:estrategia-web-forms/text {"label":"Nombre","name":"nombre","required":true} /-->
+<!-- wp:estrategia-web-forms/email {"label":"Correo","name":"email","required":true} /-->
+<!-- wp:estrategia-web-forms/submit {"text":"Aportar"} /-->
+<!-- wp:estrategia-web-forms/notification {"label":"Aviso al equipo","to":"${TEAM}","subject":"Nueva aportación de {{nombre}}","when":"always"} /-->
+<!-- wp:estrategia-web-forms/notification {"label":"Gracias","to":"{{email}}","subject":"Gracias por tu aportación","body":"Importe: {{payment_amount}}\\nConcepto: {{payment_concept}}\\nReferencia: {{payment_reference}}","when":"paid"} /-->
+<!-- /wp:estrategia-web-forms/form -->`;
+
+let pageUrl;
+let hidden;
+
+/** The form as the JS sends it, to the submit endpoint with the module on. */
+async function send(fields) {
+  const body = new URLSearchParams();
+  for (const [k, v] of Object.entries(hidden)) body.append(k, v);
+  for (const [k, v] of Object.entries(fields)) body.append(`fields[${k}]`, v);
+  body.append("_af_js", "1");
+  const res = await fetch(withMods(BASE + "/wp-json/estrategia-web-forms/v1/submit"), { method: "POST", body, headers: { "User-Agent": "estrategia-web-payments-test/1.0" } });
+  return { status: res.status, json: await res.json() };
+}
+
+/** A GET that does not follow the redirect: where it sends the visitor. */
+async function hop(url) {
+  const res = await fetch(withMods(url.split("#")[0]), { redirect: "manual" });
+  return { status: res.status, location: res.headers.get("location") || "" };
+}
+
+/** From the submission to the fake page, then one of its buttons, then back: the page the visitor lands on. */
+async function payWith(button, fields) {
+  const sent = await send(fields);
+  assert.equal(sent.status, 200, JSON.stringify(sent.json));
+  assert.match(sent.json.redirect || "", /\/payments\/go\?p=[a-z0-9]{32}/, "the visitor goes to «go», on this site");
+  const go = await hop(sent.json.redirect);
+  assert.equal(go.status, 302);
+  assert.match(go.location, /estrategia_web_fake_payment=[a-z0-9]{32}/, "«go» sends to the provider's page");
+  const clicked = await hop(go.location + "&do=" + button);
+  assert.match(clicked.location, /\/payments\/return\?p=[a-z0-9]{32}&r=(ok|cancel)/);
+  const back = await hop(clicked.location);
+  assert.equal(back.status, 303, "forms' own way back: a 303 to the page with its result");
+  assert.ok(back.location.startsWith(pageUrl), back.location);
+  const res = await fetch(back.location.split("#")[0]);
+  return res.text();
+}
+
+before(async () => {
+  const { pages } = await seed({ pages: [{ key: "pay", slug: "aportar", content: FORM }] });
+  pageUrl = pages.pay.url;
+  ({ hidden } = await loadForm(pageUrl));
+  await waitMinTime();
+});
+
+test("the amount is checked before anything is stored: «Otra cantidad» empty, not a number, over the maximum", async () => {
+  const base = { nombre: NAME, email: "ana@ejemplo.test" };
+  const empty = await send({ ...base, importe: "Otra cantidad", otra_cantidad: "" });
+  assert.equal(empty.status, 422);
+  assert.deepEqual(Object.keys(empty.json.errors), ["otra_cantidad"], "the error goes under the field to fill");
+  const text = await send({ ...base, importe: "Otra cantidad", otra_cantidad: "veinte" });
+  assert.equal(text.status, 422);
+  const over = await send({ ...base, importe: "Otra cantidad", otra_cantidad: "501" });
+  assert.equal(over.status, 422);
+  assert.match(over.json.errors.otra_cantidad, /500,00 €/);
+  const { submissions, mails } = await state();
+  assert.equal(submissions.length, 0, "nothing stored");
+  assert.equal(mails.length, 0, "nothing sent");
+});
+
+test("paid: the page thanks, the «paid» notice goes out ONCE with amount, concept and reference, and «always» does not repeat", async () => {
+  const landed = await payWith("twice", { importe: "Otra cantidad", otra_cantidad: "20,50", nombre: NAME, email: "ana@ejemplo.test" });
+  assert.match(landed, /Thank you! Your payment has been received\./);
+  const { mails, submissions } = await state();
+  const thanks = mails.filter((m) => /Gracias por tu aportaci/.test(m.subject));
+  assert.equal(thanks.length, 1, "the duplicate notice sends nothing: " + mails.map((m) => m.subject).join(" | "));
+  assert.match(thanks[0].text || thanks[0].message || "", /Importe: 20,50 €/);
+  assert.match(thanks[0].text || thanks[0].message || "", new RegExp("Concepto: Aportación " + NAME));
+  assert.match(thanks[0].text || thanks[0].message || "", /Referencia: fake_[a-z0-9]{8}/);
+  assert.equal(mails.filter((m) => /Nueva aportaci/.test(m.subject)).length, 1, "«always» = every SAVE: once on «created», not again on «paid»");
+  assert.equal(submissions.length, 1);
+  const log = submissions[0].notifications.map((n) => `${n.label}:${n.event || "created"}:${n.status}`);
+  assert.deepEqual(log, ["Aviso al equipo:created:sent", "Gracias:paid:sent"], "the «paid» results are appended to the submission's log, with their event");
+});
+
+test("cancelled: nothing charged, no «paid» notice, and the form comes back filled in to try again", async () => {
+  const before = (await state()).mails.length;
+  const landed = await payWith("cancel", { importe: "5 €", otra_cantidad: "", nombre: NAME, email: "ana@ejemplo.test" });
+  assert.match(landed, /The payment was not completed and nothing has been charged/);
+  assert.match(landed, new RegExp('value="' + NAME + '"'), "what they typed is there again");
+  const mails = (await state()).mails.slice(before);
+  assert.deepEqual(mails.map((m) => m.subject), ["Nueva aportación de " + NAME], "only the «created» notice of this second submission");
+});
+
+test("Forms › Payments lists both, with the paid one as paid and the test tag", async () => {
+  const admin = await adminSession();
+  const list = await admin.get(withMods("/wp-admin/admin.php?page=estrategia-web-payments"));
+  assert.equal(list.status, 200);
+  const rows = list.text.split("<tr>").filter((r) => r.includes("Aportación " + NAME));
+  assert.equal(rows.length, 2, "this run's two payments");
+  assert.ok(rows.some((r) => r.includes("20,50 €") && r.includes("Paid") && r.includes("Test")), "the paid one");
+  assert.ok(rows.some((r) => r.includes("5,00 €") && r.includes("Cancelled")), "the cancelled one");
+});
