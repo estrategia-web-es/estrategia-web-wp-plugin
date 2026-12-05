@@ -157,6 +157,17 @@ test("dossier: which notifications go out when it is created and when it is chan
   assert.deepEqual(out.dossier.on_paid, ["receipt"], "«paid» only: «always» means every save, and a payment is not a save");
 });
 
+// 2.25.0 (David, 05-12-2026): any form can end on a thank-you page or on the message, as until now.
+test("thank-you page: the form's page when it has one; the message without it; never for a dossier or a form already going somewhere", () => {
+  const t = out.dossier.thanks;
+  assert.equal(t.page, 42);
+  assert.equal(t.none, 0, "0 is «show the message»");
+  assert.equal(t.format_4, 0, "a format-4 snapshot of a cached page shows the message, as it did");
+  assert.equal(t.negative, 0);
+  assert.equal(t.dossier, 0, "a dossier's answer is its private link: a thank-you page would hide it");
+  assert.equal(t.has_target, 0, "a submission that already goes somewhere (the dossier's link) keeps going there");
+});
+
 test("dossier: a link opens only while it has a hash, has not expired, and on its own form", () => {
   assert.deepEqual(out.dossier.open, { valid: true, any_form: true, other_form: false, expired: false, revoked: false, no_expiry: false });
 });

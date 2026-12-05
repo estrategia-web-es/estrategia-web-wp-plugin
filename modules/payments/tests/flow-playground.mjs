@@ -45,13 +45,22 @@ const FORM = `<!-- wp:estrategia-web-forms/form {"formId":"aportacion","title":"
 <!-- wp:estrategia-web-forms/notification {"label":"Gracias","to":"{{email}}","subject":"Gracias por tu aportación","body":"Importe: {{payment_amount}}\\nConcepto: {{payment_concept}}\\nReferencia: {{payment_reference}}","when":"paid"} /-->
 <!-- /wp:estrategia-web-forms/form -->`;
 
+// 2.25.0: the same form ending on a thank-you page, and a form without payment that does too.
+const FORM_THANKS = FORM.replace('{"formId":"aportacion",', '{"formId":"aportacion-gracias","successPage":{{id:gracias}},');
+const PLAIN_THANKS = `<!-- wp:estrategia-web-forms/form {"formId":"contacto-gracias","title":"Contacto","successPage":{{id:gracias}}} -->
+<!-- wp:estrategia-web-forms/text {"label":"Nombre","name":"nombre","required":true} /-->
+<!-- wp:estrategia-web-forms/submit {"text":"Enviar"} /-->
+<!-- /wp:estrategia-web-forms/form -->`;
+
 let pageUrl;
 let hidden;
+let thanksUrl;
+const forms = {};
 
 /** The form as the JS sends it, to the submit endpoint with the module on. */
-async function send(fields) {
+async function send(fields, h = hidden) {
   const body = new URLSearchParams();
-  for (const [k, v] of Object.entries(hidden)) body.append(k, v);
+  for (const [k, v] of Object.entries(h)) body.append(k, v);
   for (const [k, v] of Object.entries(fields)) body.append(`fields[${k}]`, v);
   body.append("_af_js", "1");
   const res = await fetch(withMods(BASE + "/wp-json/estrategia-web-forms/v1/submit"), { method: "POST", body, headers: { "User-Agent": "estrategia-web-payments-test/1.0" } });
@@ -65,8 +74,8 @@ async function hop(url) {
 }
 
 /** From the submission to the fake page, then one of its buttons, then back: the page the visitor lands on. */
-async function payWith(button, fields) {
-  const sent = await send(fields);
+async function payWith(button, fields, { h = hidden, lands = pageUrl } = {}) {
+  const sent = await send(fields, h);
   assert.equal(sent.status, 200, JSON.stringify(sent.json));
   assert.match(sent.json.redirect || "", /\/payments\/go\?p=[a-z0-9]{32}/, "the visitor goes to «go», on this site");
   const go = await hop(sent.json.redirect);
@@ -76,15 +85,25 @@ async function payWith(button, fields) {
   assert.match(clicked.location, /\/payments\/return\?p=[a-z0-9]{32}&r=(ok|cancel)/);
   const back = await hop(clicked.location);
   assert.equal(back.status, 303, "forms' own way back: a 303 to the page with its result");
-  assert.ok(back.location.startsWith(pageUrl), back.location);
+  assert.ok(back.location.startsWith(lands), back.location);
   const res = await fetch(back.location.split("#")[0]);
-  return res.text();
+  return { html: await res.text(), location: back.location };
 }
 
 before(async () => {
-  const { pages } = await seed({ pages: [{ key: "pay", slug: "aportar", content: FORM }] });
+  const { pages } = await seed({
+    pages: [
+      { key: "gracias", slug: "gracias", title: "Gracias", content: "<!-- wp:paragraph --><p>Página de gracias de la prueba</p><!-- /wp:paragraph -->" },
+      { key: "pay", slug: "aportar", content: FORM },
+      { key: "payThanks", slug: "aportar-gracias", content: FORM_THANKS },
+      { key: "plainThanks", slug: "contacto-gracias", content: PLAIN_THANKS },
+    ],
+  });
   pageUrl = pages.pay.url;
+  thanksUrl = pages.gracias.url;
   ({ hidden } = await loadForm(pageUrl));
+  forms.payThanks = { url: pages.payThanks.url, hidden: (await loadForm(pages.payThanks.url)).hidden };
+  forms.plainThanks = { url: pages.plainThanks.url, hidden: (await loadForm(pages.plainThanks.url)).hidden };
   await waitMinTime();
 });
 
@@ -104,7 +123,7 @@ test("the amount is checked before anything is stored: «Otra cantidad» empty, 
 });
 
 test("paid: the page thanks, the «paid» notice goes out ONCE with amount, concept and reference, and «always» does not repeat", async () => {
-  const landed = await payWith("twice", { importe: "Otra cantidad", otra_cantidad: "20,50", nombre: NAME, email: "ana@ejemplo.test" });
+  const { html: landed } = await payWith("twice", { importe: "Otra cantidad", otra_cantidad: "20,50", nombre: NAME, email: "ana@ejemplo.test" });
   assert.match(landed, /Thank you! Your payment has been received\./);
   const { mails, submissions } = await state();
   const thanks = mails.filter((m) => /Gracias por tu aportaci/.test(m.subject));
@@ -120,11 +139,27 @@ test("paid: the page thanks, the «paid» notice goes out ONCE with amount, conc
 
 test("cancelled: nothing charged, no «paid» notice, and the form comes back filled in to try again", async () => {
   const before = (await state()).mails.length;
-  const landed = await payWith("cancel", { importe: "5 €", otra_cantidad: "", nombre: NAME, email: "ana@ejemplo.test" });
+  const { html: landed } = await payWith("cancel", { importe: "5 €", otra_cantidad: "", nombre: NAME, email: "ana@ejemplo.test" });
   assert.match(landed, /The payment was not completed and nothing has been charged/);
   assert.match(landed, new RegExp('value="' + NAME + '"'), "what they typed is there again");
   const mails = (await state()).mails.slice(before);
   assert.deepEqual(mails.map((m) => m.subject), ["Nueva aportación de " + NAME], "only the «created» notice of this second submission");
+});
+
+// 2.25.0: the thank-you page (forms' Definitions::thanks_page(); its rule is at level 1).
+test("thank-you page: a confirmed payment lands there plain; a cancelled one comes back to the form", async () => {
+  const fields = { importe: "1 €", otra_cantidad: "", nombre: "Bea " + NAME, email: "ana@ejemplo.test" };
+  const paid = await payWith("pay", fields, { h: forms.payThanks.hidden, lands: thanksUrl });
+  assert.equal(paid.location, thanksUrl, "no ?af_result nor anchor: the page has no form to show it");
+  assert.match(paid.html, /Página de gracias de la prueba/);
+  const cancelled = await payWith("cancel", fields, { h: forms.payThanks.hidden, lands: forms.payThanks.url });
+  assert.match(cancelled.html, /The payment was not completed/);
+});
+
+test("thank-you page: a form without payment goes straight there", async () => {
+  const sent = await send({ nombre: NAME }, forms.plainThanks.hidden);
+  assert.equal(sent.status, 200, JSON.stringify(sent.json));
+  assert.equal(sent.json.redirect, thanksUrl);
 });
 
 test("Forms › Payments lists both, with the paid one as paid and the test tag", async () => {

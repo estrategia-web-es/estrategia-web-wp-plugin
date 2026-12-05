@@ -163,6 +163,15 @@ $dossier_cases = array(
 	'on_created'     => $labels_of( \EstrategiaWeb\Forms\Definitions::for_event( $notes, 'created' ) ),
 	'on_updated'     => $labels_of( \EstrategiaWeb\Forms\Definitions::for_event( $notes, 'updated' ) ),
 	'on_paid'        => $labels_of( \EstrategiaWeb\Forms\Definitions::for_event( $notes, 'paid' ) ),
+	// 2.25.0: the thank-you page.
+	'thanks'         => array(
+		'page'        => \EstrategiaWeb\Forms\Definitions::thanks_page( array( 'success_page' => 42 ), '' ),
+		'none'        => \EstrategiaWeb\Forms\Definitions::thanks_page( array( 'success_page' => 0 ), '' ),
+		'format_4'    => \EstrategiaWeb\Forms\Definitions::thanks_page( array(), '' ),
+		'negative'    => \EstrategiaWeb\Forms\Definitions::thanks_page( array( 'success_page' => -3 ), '' ),
+		'dossier'     => \EstrategiaWeb\Forms\Definitions::thanks_page( array( 'success_page' => 42, 'dossier' => true ), '' ),
+		'has_target'  => \EstrategiaWeb\Forms\Definitions::thanks_page( array( 'success_page' => 42 ), 'https://example.com/?dossier=x' ),
+	),
 	'open'           => array(
 		'valid'        => Dossier::is_open( $open, $now, 'ayuda' ),
 		'any_form'     => Dossier::is_open( $open, $now ),

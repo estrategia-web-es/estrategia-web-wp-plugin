@@ -47,8 +47,11 @@ final class Definitions {
 	 * 4 (payments module, 04-12-2026): «payment» on the form (payment_settings())
 	 * and «paid» as a «when». Read with ?? array() (payments/includes/class-payments.php):
 	 * a format-3 snapshot is a form that does not charge, as it was.
+	 * 5 (2.25.0, 05-12-2026): «success_page», the page the visitor goes to after
+	 * sending instead of the message (thanks_page()). Read with ?? 0: a format-4
+	 * snapshot shows the message, as it did.
 	 */
-	public const FORMAT = 4;
+	public const FORMAT = 5;
 
 	public const FIELD_BLOCKS = array(
 		'estrategia-web-forms/text'     => 'text',
@@ -84,6 +87,27 @@ final class Definitions {
 		return array_values( array_filter( $notifications, static fn( $n ) => in_array( $n['when'] ?? 'created', $also, true ) ) );
 	}
 
+	/**
+	 * The thank-you page a stored submission goes to, or 0 for «the message on
+	 * the form's own page», as until 2.25.0 (David, 05-12-2026: «cualquier
+	 * formulario puede acabar en una página nueva de gracias o en un mensajito
+	 * como hasta ahora»). PURE (level 1).
+	 *
+	 * Edge case, by name: a DOSSIER form never goes there. Its answer is the
+	 * private link to come back (the $target it brings), and a thank-you page
+	 * would hide it. A form that takes a payment goes there only once the
+	 * payment is confirmed (payments' back_to_form() asks with $target ''); on
+	 * sending it goes to the payment page, which the payments filter decides.
+	 *
+	 * @param string $target '' or where the submission already goes (the dossier's link).
+	 */
+	public static function thanks_page( array $definition, string $target ): int {
+		if ( '' !== $target || ! empty( $definition['dossier'] ) ) {
+			return 0;
+		}
+		return max( 0, (int) ( $definition['success_page'] ?? 0 ) );
+	}
+
 	/** @var array<string, bool> Hashes already stored in this request. */
 	private static array $stored = array();
 
@@ -105,6 +129,7 @@ final class Definitions {
 			'post_id'         => (int) get_queried_object_id(),
 			'lang'            => Language::current(),
 			'success_message' => sanitize_textarea_field( (string) ( $attributes['successMessage'] ?? '' ) ),
+			'success_page'    => max( 0, (int) ( $attributes['successPage'] ?? 0 ) ),
 			'error_message'   => sanitize_textarea_field( (string) ( $attributes['errorMessage'] ?? '' ) ),
 			'dossier'         => ! empty( $attributes['dossier'] ),
 			'dossier_days'    => min( Dossier::MAX_DAYS, max( 1, (int) ( $attributes['dossierDays'] ?? Dossier::DEFAULT_DAYS ) ) ),

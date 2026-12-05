@@ -95,6 +95,11 @@
 			// Payments module: it publishes its providers here only while it is on (payments/includes/class-editor.php).
 			const payments = window.estrategiaWebPayments || null;
 			const fieldNames = useSelect( ( select ) => ( payments ? collectNames( select( 'core/block-editor' ).getBlocks( clientId ), [] ) : [] ), [ clientId, !! payments ] );
+			// 2.25.0: the thank-you page (Definitions::thanks_page()). Published pages only: a draft would give the visitor a 404.
+			const pages = useSelect( ( select ) => select( 'core' ).getEntityRecords( 'postType', 'page', { per_page: 100, status: 'publish', orderby: 'title', order: 'asc', _fields: 'id,title' } ) || [], [] );
+			const pageOptions = [ { value: '0', label: __( 'Show the success message on the same page', 'estrategiaweb-toolkit' ) } ]
+				.concat( pages.map( ( p ) => ( { value: String( p.id ), label: ( p.title && p.title.rendered ) || '#' + p.id } ) ) )
+				.concat( attributes.successPage && ! pages.some( ( p ) => p.id === attributes.successPage ) ? [ { value: String( attributes.successPage ), label: '#' + attributes.successPage + ' ' + __( '(not published: the message is shown)', 'estrategiaweb-toolkit' ) } ] : [] );
 			const fieldSelect = ( key, label, help, optional ) =>
 				h( SelectControl, {
 					key,
@@ -212,6 +217,14 @@
 					h(
 						PanelBody,
 						{ title: __( 'Messages', 'estrategiaweb-toolkit' ), initialOpen: false },
+						h( SelectControl, {
+							label: __( 'After sending', 'estrategiaweb-toolkit' ),
+							help: __( 'A thank-you page instead of the message. With a payment, only a confirmed payment goes there; a cancelled one comes back to the form. A dossier form always shows its link.', 'estrategiaweb-toolkit' ),
+							value: String( attributes.successPage || 0 ),
+							options: pageOptions,
+							onChange: ( v ) => setAttributes( { successPage: parseInt( v, 10 ) || 0 } ),
+							__nextHasNoMarginBottom: true,
+						} ),
 						h( TextareaControl, {
 							label: __( 'Success message', 'estrategiaweb-toolkit' ),
 							help: __( 'Empty: the default message from Forms → Settings.', 'estrategiaweb-toolkit' ),

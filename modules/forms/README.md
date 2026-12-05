@@ -76,6 +76,21 @@ no WPML) is in
    the page; it no longer appears in the inserter.)
 2. In the form's side panel: the **Name in the submissions log**, the **Form
    identifier** and, if needed, custom success and error messages.
+   **After sending** (2.25.0, in «Messages»): the message on the same page,
+   as always, or a **thank-you page** of the site (published pages only; with
+   WPML, the page in the submission's language). The rule is
+   `Definitions::thanks_page()`, pure and tested at level 1:
+   - a form that takes a **payment** goes to the payment page on sending, and
+     to the thank-you page only when the payment is **confirmed**; cancelled,
+     failed or still confirming, it comes back to the form with its message
+     and what was typed, so it can be tried again;
+   - a **dossier** form never goes there: its answer is the private link;
+   - if the page is unpublished or deleted later, the visitor sees the
+     message, not a 404 (the editor shows it as «not published»).
+
+   The thank-you page gets no `?af_result`: it has no form to show it on. It
+   is an ordinary page; keep it out of menus and the sitemap if it should
+   only be reached by sending.
 3. Each field: its **name (key)** is the one used in markers (`{{email}}`)
    and in the log. It is generated automatically; change it before
    publishing, not after (the log groups by it).

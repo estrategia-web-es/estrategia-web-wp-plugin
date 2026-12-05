@@ -299,9 +299,28 @@ final class Rest {
 		 * @param array<string, string> $values     Values already validated.
 		 * @param string                $page_url   The page the form was sent from.
 		 */
-		$target = (string) apply_filters( 'estrategia_web_forms_redirect', $target, $id, $definition, $values, $page_url );
+		$thanks = self::thanks_url( $definition, $target, $lang );
+		$target = (string) apply_filters( 'estrategia_web_forms_redirect', '' !== $thanks ? $thanks : $target, $id, $definition, $values, $page_url );
 
-		return self::respond( $is_js, $page_url, $form_id, 200, 'ok', $message, array(), array(), $target );
+		return self::respond( $is_js, $page_url, $form_id, 200, 'ok', $message, array(), array(), $target, '' === $thanks || $target !== $thanks );
+	}
+
+	/**
+	 * The address of the form's thank-you page (Definitions::thanks_page()), in
+	 * the submission's language, or '' for «the message, as until 2.25.0». A
+	 * page that is not published (deleted, back to draft) also gives '': the
+	 * visitor sees the message instead of a 404.
+	 *
+	 * @param string $target '' or the dossier's link.
+	 * @param string $lang   The submission's language (WPML), '' without WPML.
+	 */
+	public static function thanks_url( array $definition, string $target, string $lang ): string {
+		$page = Definitions::thanks_page( $definition, $target );
+		if ( ! $page ) {
+			return '';
+		}
+		$page = (int) apply_filters( 'wpml_object_id', $page, 'page', true, '' !== $lang ? $lang : null );
+		return 'publish' === get_post_status( $page ) ? (string) get_permalink( $page ) : '';
 	}
 
 	/** The columns every submission has, dossier or not. */
@@ -374,8 +393,11 @@ final class Rest {
 	 * @param string                $target 2.11.0: where to go afterwards instead of back to the page (a
 	 *                                      dossier's own link). With JS too: the answer carries «redirect»
 	 *                                      and view.js goes there, so both ways land on the same page.
+	 * @param bool                  $to_form 2.25.0: false when $target is a thank-you page (thanks_url()):
+	 *                                      it has no form to show the result, so it goes there plain,
+	 *                                      without ?af_result nor the #af-…-status anchor.
 	 */
-	public static function respond( bool $is_js, string $page_url, string $form_id, int $http, string $code, string $message, array $errors = array(), array $values = array(), string $target = '' ): \WP_REST_Response {
+	public static function respond( bool $is_js, string $page_url, string $form_id, int $http, string $code, string $message, array $errors = array(), array $values = array(), string $target = '', bool $to_form = true ): \WP_REST_Response {
 		if ( $is_js && '' === $target ) {
 			return new \WP_REST_Response(
 				array(
@@ -388,20 +410,23 @@ final class Rest {
 			);
 		}
 
-		$key = strtolower( wp_generate_password( 20, false ) );
-		set_transient(
-			'estrategia_web_forms_result_' . $key,
-			array(
-				'form_id' => $form_id,
-				'status'  => $code,
-				'message' => $message,
-				'errors'  => $errors,
-				'values'  => 'ok' === $code ? array() : $values,
-			),
-			10 * MINUTE_IN_SECONDS
-		);
+		$key = '';
+		if ( $to_form || '' === $target ) {
+			$key = strtolower( wp_generate_password( 20, false ) );
+			set_transient(
+				'estrategia_web_forms_result_' . $key,
+				array(
+					'form_id' => $form_id,
+					'status'  => $code,
+					'message' => $message,
+					'errors'  => $errors,
+					'values'  => 'ok' === $code ? array() : $values,
+				),
+				10 * MINUTE_IN_SECONDS
+			);
+		}
 		$target   = wp_validate_redirect( '' !== $target ? $target : $page_url, home_url( '/' ) );
-		$location = add_query_arg( Blocks::RESULT_PARAM, $key, $target ) . ( '' !== $form_id ? '#af-' . $form_id . '-status' : '' );
+		$location = '' === $key ? $target : add_query_arg( Blocks::RESULT_PARAM, $key, $target ) . ( '' !== $form_id ? '#af-' . $form_id . '-status' : '' );
 
 		if ( $is_js ) {
 			return new \WP_REST_Response(
