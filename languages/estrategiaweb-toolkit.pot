@@ -3235,7 +3235,7 @@ msgstr ""
 msgid "Content type definition"
 msgstr ""
 
-#: modules/forms/assets/editor.js:62 modules/forms/assets/editor.js:617
+#: modules/forms/assets/editor.js:62 modules/forms/assets/editor.js:630
 msgid "Message"
 msgstr ""
 
@@ -3277,374 +3277,393 @@ msgid ""
 "{{site_name}}"
 msgstr ""
 
-#: modules/forms/assets/editor.js:104
+#: modules/forms/assets/editor.js:100
+msgid "Show the success message on the same page"
+msgstr ""
+
+#: modules/forms/assets/editor.js:102
+msgid "(not published: the message is shown)"
+msgstr ""
+
+#: modules/forms/assets/editor.js:109
 msgid "— Choose a field —"
 msgstr ""
 
-#: modules/forms/assets/editor.js:111
+#: modules/forms/assets/editor.js:116
 msgid "Payment"
 msgstr ""
 
-#: modules/forms/assets/editor.js:113
+#: modules/forms/assets/editor.js:118
 msgid "This form takes a payment"
 msgstr ""
 
-#: modules/forms/assets/editor.js:114
+#: modules/forms/assets/editor.js:119
 msgid ""
 "After sending, the visitor goes to the payment page and comes back. The "
 "submission is stored first; the notifications set to «When the payment is "
 "confirmed» go out only once it is paid."
 msgstr ""
 
-#: modules/forms/assets/editor.js:123
+#: modules/forms/assets/editor.js:128
 msgid "Payment gateway"
 msgstr ""
 
-#: modules/forms/assets/editor.js:129
+#: modules/forms/assets/editor.js:134
 msgid ""
 "A select whose options carry the amount («5 €»), or a text field with the "
 "number."
 msgstr ""
 
-#: modules/forms/assets/editor.js:129
+#: modules/forms/assets/editor.js:134
 msgid "Amount field"
 msgstr ""
 
-#: modules/forms/assets/editor.js:130
+#: modules/forms/assets/editor.js:135
 msgid "Read when the chosen option has no number in it («Other amount»)."
 msgstr ""
 
-#: modules/forms/assets/editor.js:130
+#: modules/forms/assets/editor.js:135
 msgid "«Other amount» field"
 msgstr ""
 
-#: modules/forms/assets/editor.js:133
+#: modules/forms/assets/editor.js:138
 msgid "Concept prefix"
 msgstr ""
 
-#: modules/forms/assets/editor.js:134
+#: modules/forms/assets/editor.js:139
 msgid ""
 "The concept the bank shows is this prefix followed by the concept field: "
 "«Contribution» + «Ana Pérez»."
 msgstr ""
 
-#: modules/forms/assets/editor.js:139
+#: modules/forms/assets/editor.js:144
 msgid "Concept field"
 msgstr ""
 
-#: modules/forms/assets/editor.js:140
+#: modules/forms/assets/editor.js:145
 msgid "Email field"
 msgstr ""
 
-#: modules/forms/assets/editor.js:140
+#: modules/forms/assets/editor.js:145
 msgid "Filled in on the payment page, where the receipt goes."
 msgstr ""
 
-#: modules/forms/assets/editor.js:145
+#: modules/forms/assets/editor.js:150
 msgid "Minimum amount"
 msgstr ""
 
-#: modules/forms/assets/editor.js:154
+#: modules/forms/assets/editor.js:159
 msgid "Maximum amount"
 msgstr ""
 
-#: modules/forms/assets/editor.js:174
+#: modules/forms/assets/editor.js:179
 msgid "Name in the submissions log"
 msgstr ""
 
-#: modules/forms/assets/editor.js:180
+#: modules/forms/assets/editor.js:185
 msgid "Form identifier"
 msgstr ""
 
-#: modules/forms/assets/editor.js:181
+#: modules/forms/assets/editor.js:186
 msgid ""
 "Groups the submissions of this form in the log, in every language. Change it "
 "only if two copies of the form must be counted apart."
 msgstr ""
 
-#: modules/forms/assets/editor.js:192
+#: modules/forms/assets/editor.js:197
 msgid "Dossier mode"
 msgstr ""
 
-#: modules/forms/assets/editor.js:193
+#: modules/forms/assets/editor.js:198
 msgid ""
 "The sender gets a private link to come back, see what they sent and complete "
 "it. «Required» fields can be left for later; only the ones marked «Required "
 "to save» are needed to save. Put {{dossier_url}} in the acknowledgement."
 msgstr ""
 
-#: modules/forms/assets/editor.js:203
+#: modules/forms/assets/editor.js:208
 msgid "Link valid for (days)"
 msgstr ""
 
-#: modules/forms/assets/editor.js:204
+#: modules/forms/assets/editor.js:209
 msgid "Counted from the last time the link is sent or used."
 msgstr ""
 
-#: modules/forms/assets/editor.js:214
+#: modules/forms/assets/editor.js:219
 msgid "Messages"
 msgstr ""
 
-#: modules/forms/assets/editor.js:217 modules/forms/assets/editor.js:224
+#: modules/forms/assets/editor.js:221
+msgid "After sending"
+msgstr ""
+
+#: modules/forms/assets/editor.js:222
+msgid ""
+"A thank-you page instead of the message. With a payment, only a confirmed "
+"payment goes there; a cancelled one comes back to the form. A dossier form "
+"always shows its link."
+msgstr ""
+
+#: modules/forms/assets/editor.js:230 modules/forms/assets/editor.js:237
 msgid "Empty: the default message from Forms → Settings."
 msgstr ""
 
-#: modules/forms/assets/editor.js:250
+#: modules/forms/assets/editor.js:263
 msgid ""
 "The text between braces becomes the link to the privacy policy. Empty: the "
 "default text."
 msgstr ""
 
-#: modules/forms/assets/editor.js:258
+#: modules/forms/assets/editor.js:271
 msgid "Name (key)"
 msgstr ""
 
-#: modules/forms/assets/editor.js:259
+#: modules/forms/assets/editor.js:272
 msgid ""
 "Used in the email markers, e.g. {{name}}, and in the log. Lowercase letters, "
 "numbers, - and _."
 msgstr ""
 
-#: modules/forms/assets/editor.js:269
+#: modules/forms/assets/editor.js:282
 msgid "Required"
 msgstr ""
 
-#: modules/forms/assets/editor.js:280
+#: modules/forms/assets/editor.js:293
 msgid "Required to save"
 msgstr ""
 
-#: modules/forms/assets/editor.js:281
+#: modules/forms/assets/editor.js:294
 msgid ""
 "Without it the dossier cannot even be saved half-way. Keep it for the "
 "contact details; the first email field marked like this receives the link."
 msgstr ""
 
-#: modules/forms/assets/editor.js:293
+#: modules/forms/assets/editor.js:306
 msgid "Accepted types"
 msgstr ""
 
-#: modules/forms/assets/editor.js:294
+#: modules/forms/assets/editor.js:307
 msgid ""
 "Any of pdf, jpg, png, separated by commas. Checked by the content of the "
 "file, not by its name."
 msgstr ""
 
-#: modules/forms/assets/editor.js:303
+#: modules/forms/assets/editor.js:316
 msgid "Maximum size per file (MB)"
 msgstr ""
 
-#: modules/forms/assets/editor.js:304
+#: modules/forms/assets/editor.js:317
 msgid "It cannot be more than the server accepts: see Forms → Settings."
 msgstr ""
 
-#: modules/forms/assets/editor.js:311
+#: modules/forms/assets/editor.js:324
 msgid "Several files"
 msgstr ""
 
-#: modules/forms/assets/editor.js:322
+#: modules/forms/assets/editor.js:335
 msgid "Help text"
 msgstr ""
 
-#: modules/forms/assets/editor.js:325
+#: modules/forms/assets/editor.js:338
 msgid "Under the field. Empty: the accepted types and the maximum size."
 msgstr ""
 
-#: modules/forms/assets/editor.js:326
+#: modules/forms/assets/editor.js:339
 msgid ""
 "Under the field, in small print: instructions, where to find the data. Leave "
 "the placeholder for an example."
 msgstr ""
 
-#: modules/forms/assets/editor.js:337 modules/forms/assets/editor.js:370
+#: modules/forms/assets/editor.js:350 modules/forms/assets/editor.js:383
 msgid "Options"
 msgstr ""
 
-#: modules/forms/assets/editor.js:338
+#: modules/forms/assets/editor.js:351
 msgid ""
 "One per line. The visitor can check several; «Required» means at least one."
 msgstr ""
 
-#: modules/forms/assets/editor.js:349
+#: modules/forms/assets/editor.js:362
 msgid "First option (empty value)"
 msgstr ""
 
-#: modules/forms/assets/editor.js:349
+#: modules/forms/assets/editor.js:362
 msgid "Placeholder"
 msgstr ""
 
-#: modules/forms/assets/editor.js:350
+#: modules/forms/assets/editor.js:363
 msgid ""
 "An example of what goes here. It disappears when typing: instructions go in "
 "«Help text»."
 msgstr ""
 
-#: modules/forms/assets/editor.js:358
+#: modules/forms/assets/editor.js:371
 msgid "Autocomplete"
 msgstr ""
 
-#: modules/forms/assets/editor.js:359
+#: modules/forms/assets/editor.js:372
 msgid ""
 "What the browser may fill in: name, organization, email, tel, street-"
 "address… Empty: email and phone fields still get email and tel."
 msgstr ""
 
-#: modules/forms/assets/editor.js:371
+#: modules/forms/assets/editor.js:384
 msgid "One per line."
 msgstr ""
 
-#: modules/forms/assets/editor.js:378
+#: modules/forms/assets/editor.js:391
 msgid "Preselected option"
 msgstr ""
 
-#: modules/forms/assets/editor.js:379
+#: modules/forms/assets/editor.js:392
 msgid ""
 "In a synced pattern, set it per page in the pattern block instead. A link "
 "can also choose it with ?af_ followed by the field name."
 msgstr ""
 
-#: modules/forms/assets/editor.js:381
+#: modules/forms/assets/editor.js:394
 msgid "None"
 msgstr ""
 
-#: modules/forms/assets/editor.js:393
+#: modules/forms/assets/editor.js:406
 msgid "Privacy consent"
 msgstr ""
 
-#: modules/forms/assets/editor.js:394
+#: modules/forms/assets/editor.js:407
 msgid "Always required, and links to the privacy policy."
 msgstr ""
 
-#: modules/forms/assets/editor.js:404
+#: modules/forms/assets/editor.js:417
 msgid "Privacy policy URL"
 msgstr ""
 
-#: modules/forms/assets/editor.js:405
+#: modules/forms/assets/editor.js:418
 msgid ""
 "Empty: the privacy policy page set in Settings → Privacy (translated, with "
 "WPML)."
 msgstr ""
 
-#: modules/forms/assets/editor.js:416
+#: modules/forms/assets/editor.js:429
 msgid "Width"
 msgstr ""
 
-#: modules/forms/assets/editor.js:419
+#: modules/forms/assets/editor.js:432
 msgid "Full"
 msgstr ""
 
-#: modules/forms/assets/editor.js:420
+#: modules/forms/assets/editor.js:433
 msgid "Half"
 msgstr ""
 
-#: modules/forms/assets/editor.js:426
+#: modules/forms/assets/editor.js:439
 msgid "Field"
 msgstr ""
 
-#: modules/forms/assets/editor.js:463
+#: modules/forms/assets/editor.js:476
 msgid "Write the options in the side panel, one per line."
 msgstr ""
 
-#: modules/forms/assets/editor.js:537
+#: modules/forms/assets/editor.js:550
 msgid "Button text"
 msgstr ""
 
-#: modules/forms/assets/editor.js:592 modules/forms/assets/editor.js:629
+#: modules/forms/assets/editor.js:605 modules/forms/assets/editor.js:642
 msgid "Email notification"
 msgstr ""
 
-#: modules/forms/assets/editor.js:593
+#: modules/forms/assets/editor.js:606
 msgid "Name of this notification"
 msgstr ""
 
-#: modules/forms/assets/editor.js:594
+#: modules/forms/assets/editor.js:607
 msgid ""
 "Addresses separated by commas, or a marker such as {{email}}. Empty: the "
 "site administrator email."
 msgstr ""
 
-#: modules/forms/assets/editor.js:594 modules/forms/assets/editor.js:630
+#: modules/forms/assets/editor.js:607 modules/forms/assets/editor.js:643
 msgid "To"
 msgstr ""
 
-#: modules/forms/assets/editor.js:595
+#: modules/forms/assets/editor.js:608
 msgid "An address or a marker such as {{email}}. Optional."
 msgstr ""
 
-#: modules/forms/assets/editor.js:595
+#: modules/forms/assets/editor.js:608
 msgid "Reply to"
 msgstr ""
 
-#: modules/forms/assets/editor.js:596
+#: modules/forms/assets/editor.js:609
 msgid "Cc"
 msgstr ""
 
-#: modules/forms/assets/editor.js:596
+#: modules/forms/assets/editor.js:609
 msgid ""
 "Copy: addresses separated by commas, or a marker such as {{post_field:"
 "<key>}} (a field of the entry the form is shown in). Optional."
 msgstr ""
 
-#: modules/forms/assets/editor.js:597
+#: modules/forms/assets/editor.js:610
 msgid "Bcc"
 msgstr ""
 
-#: modules/forms/assets/editor.js:597
+#: modules/forms/assets/editor.js:610
 msgid "Blind copy: like Cc, but the other recipients do not see it. Optional."
 msgstr ""
 
-#: modules/forms/assets/editor.js:598 modules/forms/assets/editor.js:631
+#: modules/forms/assets/editor.js:611 modules/forms/assets/editor.js:644
 msgid "Subject"
 msgstr ""
 
-#: modules/forms/assets/editor.js:602
+#: modules/forms/assets/editor.js:615
 msgid "Send it"
 msgstr ""
 
-#: modules/forms/assets/editor.js:603
+#: modules/forms/assets/editor.js:616
 msgid "In a dossier form, also when the sender comes back and saves changes."
 msgstr ""
 
-#: modules/forms/assets/editor.js:606
+#: modules/forms/assets/editor.js:619
 msgid "When it is sent"
 msgstr ""
 
-#: modules/forms/assets/editor.js:607
+#: modules/forms/assets/editor.js:620
 msgid "When a dossier is changed"
 msgstr ""
 
-#: modules/forms/assets/editor.js:608
+#: modules/forms/assets/editor.js:621
 msgid "Both"
 msgstr ""
 
-#: modules/forms/assets/editor.js:610
+#: modules/forms/assets/editor.js:623
 msgid "When the payment is confirmed"
 msgstr ""
 
-#: modules/forms/assets/editor.js:618
+#: modules/forms/assets/editor.js:631
 msgid "Available markers:"
 msgstr ""
 
-#: modules/forms/assets/editor.js:630
+#: modules/forms/assets/editor.js:643
 msgid "site administrator"
 msgstr ""
 
-#: modules/forms/assets/editor.js:632
+#: modules/forms/assets/editor.js:645
 msgid "Not shown to visitors. Edit it in the side panel."
 msgstr ""
 
-#: modules/forms/assets/editor.js:667
+#: modules/forms/assets/editor.js:680
 msgid "Choose a form"
 msgstr ""
 
-#: modules/forms/assets/editor.js:670
+#: modules/forms/assets/editor.js:683
 msgid "not published"
 msgstr ""
 
-#: modules/forms/assets/editor.js:682
+#: modules/forms/assets/editor.js:695
 msgid "Edit this form"
 msgstr ""
 
-#: modules/forms/assets/editor.js:695
+#: modules/forms/assets/editor.js:708
 msgid ""
 "Choose which of the site's forms to show here. Forms are created and edited "
 "in Forms → Forms."
@@ -5221,55 +5240,55 @@ msgstr ""
 msgid "Test"
 msgstr ""
 
-#: modules/payments/includes/class-payments.php:77
+#: modules/payments/includes/class-payments.php:76
 msgid "Fake (tests only)"
 msgstr ""
 
-#: modules/payments/includes/class-payments.php:123
+#: modules/payments/includes/class-payments.php:112
 msgid "Payments are not available right now. Please try again later."
 msgstr ""
 
-#: modules/payments/includes/class-payments.php:130
-msgid "Choose an amount."
-msgstr ""
-
-#: modules/payments/includes/class-payments.php:130
+#: modules/payments/includes/class-payments.php:115
 msgid "Write the amount."
 msgstr ""
 
-#: modules/payments/includes/class-payments.php:133
-msgid "Write the amount as a number, for example 20."
+#: modules/payments/includes/class-payments.php:118
+msgid "Choose an amount."
 msgstr ""
 
 #. translators: %s: the minimum amount, such as «1,00 €».
-#: modules/payments/includes/class-payments.php:137
+#: modules/payments/includes/class-payments.php:122
 #, php-format
 msgid "The minimum is %s."
 msgstr ""
 
 #. translators: %s: the maximum amount, such as «10.000,00 €».
-#: modules/payments/includes/class-payments.php:141
+#: modules/payments/includes/class-payments.php:126
 #, php-format
 msgid "The maximum is %s."
 msgstr ""
 
-#: modules/payments/includes/class-payments.php:314
+#: modules/payments/includes/class-payments.php:129
+msgid "Write the amount as a number, for example 20."
+msgstr ""
+
+#: modules/payments/includes/class-payments.php:293
 msgid "Thank you! Your payment has been received."
 msgstr ""
 
-#: modules/payments/includes/class-payments.php:317
+#: modules/payments/includes/class-payments.php:294
 msgid ""
 "Thank you. We are confirming your payment with the bank; it only takes a "
 "moment."
 msgstr ""
 
-#: modules/payments/includes/class-payments.php:320
+#: modules/payments/includes/class-payments.php:295
 msgid ""
 "The payment page could not be opened and nothing has been charged. Please "
 "try again in a few minutes."
 msgstr ""
 
-#: modules/payments/includes/class-payments.php:321
+#: modules/payments/includes/class-payments.php:296
 msgid ""
 "The payment was not completed and nothing has been charged. You can try "
 "again."

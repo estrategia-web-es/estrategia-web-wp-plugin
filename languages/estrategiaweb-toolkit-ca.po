@@ -419,7 +419,9 @@ msgid ""
 "A form can take a payment: after sending it, the visitor pays on the "
 "gateway's page (Stripe) and comes back. Notifications can wait for the "
 "payment."
-msgstr "Un formulari pot cobrar: en enviar-lo, el visitant paga a la pàgina de la passarel·la (Stripe) i torna. Els avisos poden esperar el pagament."
+msgstr ""
+"Un formulari pot cobrar: en enviar-lo, el visitant paga a la pàgina de la "
+"passarel·la (Stripe) i torna. Els avisos poden esperar el pagament."
 
 #: includes/admin/module-strings.php:60
 msgctxt "module description"
@@ -3544,7 +3546,7 @@ msgstr "Definicions de tipus de contingut"
 msgid "Content type definition"
 msgstr "Definició de tipus de contingut"
 
-#: modules/forms/assets/editor.js:62 modules/forms/assets/editor.js:617
+#: modules/forms/assets/editor.js:62 modules/forms/assets/editor.js:630
 msgid "Message"
 msgstr "Missatge"
 
@@ -3596,86 +3598,101 @@ msgstr ""
 "\n"
 "{{site_name}}"
 
-#: modules/forms/assets/editor.js:104
+#: modules/forms/assets/editor.js:100
+msgid "Show the success message on the same page"
+msgstr "Mostra el missatge d'èxit a la mateixa pàgina"
+
+#: modules/forms/assets/editor.js:102
+msgid "(not published: the message is shown)"
+msgstr "(sense publicar: es mostra el missatge)"
+
+#: modules/forms/assets/editor.js:109
 msgid "— Choose a field —"
 msgstr "— Tria un camp —"
 
-#: modules/forms/assets/editor.js:111
+#: modules/forms/assets/editor.js:116
 msgid "Payment"
 msgstr "Pagament"
 
-#: modules/forms/assets/editor.js:113
+#: modules/forms/assets/editor.js:118
 msgid "This form takes a payment"
 msgstr "Aquest formulari cobra"
 
-#: modules/forms/assets/editor.js:114
+#: modules/forms/assets/editor.js:119
 msgid ""
 "After sending, the visitor goes to the payment page and comes back. The "
 "submission is stored first; the notifications set to «When the payment is "
 "confirmed» go out only once it is paid."
-msgstr "En enviar, el visitant va a la pàgina de pagament i torna. L'enviament es desa abans; els avisos amb «Quan es confirma el pagament» només surten quan està pagat."
+msgstr ""
+"En enviar, el visitant va a la pàgina de pagament i torna. L'enviament es "
+"desa abans; els avisos amb «Quan es confirma el pagament» només surten quan "
+"està pagat."
 
-#: modules/forms/assets/editor.js:123
+#: modules/forms/assets/editor.js:128
 msgid "Payment gateway"
 msgstr "Passarel·la de pagament"
 
-#: modules/forms/assets/editor.js:129
+#: modules/forms/assets/editor.js:134
 msgid ""
 "A select whose options carry the amount («5 €»), or a text field with the "
 "number."
-msgstr "Un desplegable les opcions del qual porten l'import («5 €») o un camp de text amb la xifra."
+msgstr ""
+"Un desplegable les opcions del qual porten l'import («5 €») o un camp de "
+"text amb la xifra."
 
-#: modules/forms/assets/editor.js:129
+#: modules/forms/assets/editor.js:134
 msgid "Amount field"
 msgstr "Camp de l'import"
 
-#: modules/forms/assets/editor.js:130
+#: modules/forms/assets/editor.js:135
 msgid "Read when the chosen option has no number in it («Other amount»)."
 msgstr "Es llegeix quan l'opció triada no porta xifra («Una altra quantitat»)."
 
-#: modules/forms/assets/editor.js:130
+#: modules/forms/assets/editor.js:135
 msgid "«Other amount» field"
 msgstr "Camp d'«Una altra quantitat»"
 
-#: modules/forms/assets/editor.js:133
+#: modules/forms/assets/editor.js:138
 msgid "Concept prefix"
 msgstr "Prefix del concepte"
 
-#: modules/forms/assets/editor.js:134
+#: modules/forms/assets/editor.js:139
 msgid ""
 "The concept the bank shows is this prefix followed by the concept field: "
 "«Contribution» + «Ana Pérez»."
-msgstr "El concepte que mostra el banc és aquest prefix seguit del camp del concepte: «Aportació» + «Ana Pérez»."
+msgstr ""
+"El concepte que mostra el banc és aquest prefix seguit del camp del "
+"concepte: «Aportació» + «Ana Pérez»."
 
-#: modules/forms/assets/editor.js:139
+#: modules/forms/assets/editor.js:144
 msgid "Concept field"
 msgstr "Camp del concepte"
 
-#: modules/forms/assets/editor.js:140
+#: modules/forms/assets/editor.js:145
 msgid "Email field"
 msgstr "Camp del correu"
 
-#: modules/forms/assets/editor.js:140
+#: modules/forms/assets/editor.js:145
 msgid "Filled in on the payment page, where the receipt goes."
 msgstr "S'emplena a la pàgina de pagament; hi va el justificant."
 
-#: modules/forms/assets/editor.js:145
+#: modules/forms/assets/editor.js:150
 msgid "Minimum amount"
 msgstr "Import mínim"
 
-#: modules/forms/assets/editor.js:154
+#: modules/forms/assets/editor.js:159
 msgid "Maximum amount"
 msgstr "Import màxim"
 
-#: modules/forms/assets/editor.js:174
+#: modules/forms/assets/editor.js:179
 msgid "Name in the submissions log"
 msgstr "Nom al registre d'enviaments"
 
-#: modules/forms/assets/editor.js:180
+#: modules/forms/assets/editor.js:185
 msgid "Form identifier"
 msgstr "Identificador del formulari"
 
-#: modules/forms/assets/editor.js:181
+#: modules/forms/assets/editor.js:186
 msgid ""
 "Groups the submissions of this form in the log, in every language. Change it "
 "only if two copies of the form must be counted apart."
@@ -3683,11 +3700,11 @@ msgstr ""
 "Agrupa els enviaments d'aquest formulari al registre, en tots els idiomes. "
 "Canvia'l només si dues còpies del formulari s'han de comptar per separat."
 
-#: modules/forms/assets/editor.js:192
+#: modules/forms/assets/editor.js:197
 msgid "Dossier mode"
 msgstr "Mode expedient"
 
-#: modules/forms/assets/editor.js:193
+#: modules/forms/assets/editor.js:198
 msgid ""
 "The sender gets a private link to come back, see what they sent and complete "
 "it. «Required» fields can be left for later; only the ones marked «Required "
@@ -3698,23 +3715,35 @@ msgstr ""
 "desar només calen els marcats com a «Obligatori per desar». Posa "
 "{{dossier_url}} al justificant."
 
-#: modules/forms/assets/editor.js:203
+#: modules/forms/assets/editor.js:208
 msgid "Link valid for (days)"
 msgstr "Enllaç vàlid durant (dies)"
 
-#: modules/forms/assets/editor.js:204
+#: modules/forms/assets/editor.js:209
 msgid "Counted from the last time the link is sent or used."
 msgstr "Es compta des de l'última vegada que s'envia o s'utilitza l'enllaç."
 
-#: modules/forms/assets/editor.js:214
+#: modules/forms/assets/editor.js:219
 msgid "Messages"
 msgstr "Missatges"
 
-#: modules/forms/assets/editor.js:217 modules/forms/assets/editor.js:224
+#: modules/forms/assets/editor.js:221
+#
+msgid "After sending"
+msgstr "Després d'enviar"
+
+#: modules/forms/assets/editor.js:222
+msgid ""
+"A thank-you page instead of the message. With a payment, only a confirmed "
+"payment goes there; a cancelled one comes back to the form. A dossier form "
+"always shows its link."
+msgstr "Una pàgina d'agraïment en lloc del missatge. Amb un pagament, només hi arriba un pagament confirmat; un de cancel·lat torna al formulari. Un formulari en mode expedient sempre mostra el seu enllaç."
+
+#: modules/forms/assets/editor.js:230 modules/forms/assets/editor.js:237
 msgid "Empty: the default message from Forms → Settings."
 msgstr "Buit: el missatge per defecte de Formularis → Paràmetres."
 
-#: modules/forms/assets/editor.js:250
+#: modules/forms/assets/editor.js:263
 msgid ""
 "The text between braces becomes the link to the privacy policy. Empty: the "
 "default text."
@@ -3722,11 +3751,11 @@ msgstr ""
 "El text entre claus es converteix en l'enllaç a la política de privadesa. "
 "Buit: el text per defecte."
 
-#: modules/forms/assets/editor.js:258
+#: modules/forms/assets/editor.js:271
 msgid "Name (key)"
 msgstr "Nom (clau)"
 
-#: modules/forms/assets/editor.js:259
+#: modules/forms/assets/editor.js:272
 msgid ""
 "Used in the email markers, e.g. {{name}}, and in the log. Lowercase letters, "
 "numbers, - and _."
@@ -3734,15 +3763,15 @@ msgstr ""
 "Es fa servir als marcadors dels correus, p. ex. {{name}}, i al registre. "
 "Minúscules, nombres, - i _."
 
-#: modules/forms/assets/editor.js:269
+#: modules/forms/assets/editor.js:282
 msgid "Required"
 msgstr "Obligatori"
 
-#: modules/forms/assets/editor.js:280
+#: modules/forms/assets/editor.js:293
 msgid "Required to save"
 msgstr "Obligatori per desar"
 
-#: modules/forms/assets/editor.js:281
+#: modules/forms/assets/editor.js:294
 msgid ""
 "Without it the dossier cannot even be saved half-way. Keep it for the "
 "contact details; the first email field marked like this receives the link."
@@ -3750,11 +3779,11 @@ msgstr ""
 "Sense aquest camp, l'expedient no es pot desar ni a mitges. Reserva'l per a "
 "les dades de contacte; el primer camp de correu marcat així rep l'enllaç."
 
-#: modules/forms/assets/editor.js:293
+#: modules/forms/assets/editor.js:306
 msgid "Accepted types"
 msgstr "Tipus acceptats"
 
-#: modules/forms/assets/editor.js:294
+#: modules/forms/assets/editor.js:307
 msgid ""
 "Any of pdf, jpg, png, separated by commas. Checked by the content of the "
 "file, not by its name."
@@ -3762,28 +3791,28 @@ msgstr ""
 "Qualsevol de pdf, jpg, png, separats per comes. Es comprova pel contingut "
 "del fitxer, no pel nom."
 
-#: modules/forms/assets/editor.js:303
+#: modules/forms/assets/editor.js:316
 msgid "Maximum size per file (MB)"
 msgstr "Mida màxima per fitxer (MB)"
 
-#: modules/forms/assets/editor.js:304
+#: modules/forms/assets/editor.js:317
 msgid "It cannot be more than the server accepts: see Forms → Settings."
 msgstr ""
 "No pot superar el que accepta el servidor: consulta Formularis → Paràmetres."
 
-#: modules/forms/assets/editor.js:311
+#: modules/forms/assets/editor.js:324
 msgid "Several files"
 msgstr "Diversos fitxers"
 
-#: modules/forms/assets/editor.js:322
+#: modules/forms/assets/editor.js:335
 msgid "Help text"
 msgstr "Text d'ajuda"
 
-#: modules/forms/assets/editor.js:325
+#: modules/forms/assets/editor.js:338
 msgid "Under the field. Empty: the accepted types and the maximum size."
 msgstr "Sota el camp. Buit: els tipus acceptats i la mida màxima."
 
-#: modules/forms/assets/editor.js:326
+#: modules/forms/assets/editor.js:339
 msgid ""
 "Under the field, in small print: instructions, where to find the data. Leave "
 "the placeholder for an example."
@@ -3791,26 +3820,26 @@ msgstr ""
 "Davall del camp, en lletra petita: instruccions o on trobar la dada. El text "
 "d'exemple, per a un exemple."
 
-#: modules/forms/assets/editor.js:337 modules/forms/assets/editor.js:370
+#: modules/forms/assets/editor.js:350 modules/forms/assets/editor.js:383
 msgid "Options"
 msgstr "Opcions"
 
-#: modules/forms/assets/editor.js:338
+#: modules/forms/assets/editor.js:351
 msgid ""
 "One per line. The visitor can check several; «Required» means at least one."
 msgstr ""
 "Una per línia. Se'n poden marcar diverses; «Obligatori» vol dir com a mínim "
 "una."
 
-#: modules/forms/assets/editor.js:349
+#: modules/forms/assets/editor.js:362
 msgid "First option (empty value)"
 msgstr "Primera opció (valor buit)"
 
-#: modules/forms/assets/editor.js:349
+#: modules/forms/assets/editor.js:362
 msgid "Placeholder"
 msgstr "Text d'exemple"
 
-#: modules/forms/assets/editor.js:350
+#: modules/forms/assets/editor.js:363
 msgid ""
 "An example of what goes here. It disappears when typing: instructions go in "
 "«Help text»."
@@ -3818,11 +3847,11 @@ msgstr ""
 "Un exemple del que va aquí. Desapareix en escriure: les instruccions van a "
 "«Text d'ajuda»."
 
-#: modules/forms/assets/editor.js:358
+#: modules/forms/assets/editor.js:371
 msgid "Autocomplete"
 msgstr "Emplenament automàtic"
 
-#: modules/forms/assets/editor.js:359
+#: modules/forms/assets/editor.js:372
 msgid ""
 "What the browser may fill in: name, organization, email, tel, street-"
 "address… Empty: email and phone fields still get email and tel."
@@ -3830,15 +3859,15 @@ msgstr ""
 "El que pot emplenar el navegador: name, organization, email, tel, street-"
 "address… Buit: els camps de correu i telèfon porten igualment email i tel."
 
-#: modules/forms/assets/editor.js:371
+#: modules/forms/assets/editor.js:384
 msgid "One per line."
 msgstr "Una per línia."
 
-#: modules/forms/assets/editor.js:378
+#: modules/forms/assets/editor.js:391
 msgid "Preselected option"
 msgstr "Opció preseleccionada"
 
-#: modules/forms/assets/editor.js:379
+#: modules/forms/assets/editor.js:392
 msgid ""
 "In a synced pattern, set it per page in the pattern block instead. A link "
 "can also choose it with ?af_ followed by the field name."
@@ -3846,23 +3875,23 @@ msgstr ""
 "En un patró sincronitzat es fixa per pàgina, al bloc del patró. Un enllaç "
 "també la pot triar amb ?af_ seguit del nom del camp."
 
-#: modules/forms/assets/editor.js:381
+#: modules/forms/assets/editor.js:394
 msgid "None"
 msgstr "Cap"
 
-#: modules/forms/assets/editor.js:393
+#: modules/forms/assets/editor.js:406
 msgid "Privacy consent"
 msgstr "Consentiment de privadesa"
 
-#: modules/forms/assets/editor.js:394
+#: modules/forms/assets/editor.js:407
 msgid "Always required, and links to the privacy policy."
 msgstr "Sempre obligatori, i enllaça a la política de privadesa."
 
-#: modules/forms/assets/editor.js:404
+#: modules/forms/assets/editor.js:417
 msgid "Privacy policy URL"
 msgstr "URL de la política de privadesa"
 
-#: modules/forms/assets/editor.js:405
+#: modules/forms/assets/editor.js:418
 msgid ""
 "Empty: the privacy policy page set in Settings → Privacy (translated, with "
 "WPML)."
@@ -3870,39 +3899,39 @@ msgstr ""
 "Buit: la pàgina de política de privadesa de Paràmetres → Privadesa "
 "(traduïda, amb WPML)."
 
-#: modules/forms/assets/editor.js:416
+#: modules/forms/assets/editor.js:429
 msgid "Width"
 msgstr "Amplada"
 
-#: modules/forms/assets/editor.js:419
+#: modules/forms/assets/editor.js:432
 msgid "Full"
 msgstr "Completa"
 
-#: modules/forms/assets/editor.js:420
+#: modules/forms/assets/editor.js:433
 msgid "Half"
 msgstr "Mitja"
 
-#: modules/forms/assets/editor.js:426
+#: modules/forms/assets/editor.js:439
 msgid "Field"
 msgstr "Camp"
 
-#: modules/forms/assets/editor.js:463
+#: modules/forms/assets/editor.js:476
 msgid "Write the options in the side panel, one per line."
 msgstr "Escriu les opcions al tauler lateral, una per línia."
 
-#: modules/forms/assets/editor.js:537
+#: modules/forms/assets/editor.js:550
 msgid "Button text"
 msgstr "Text del botó"
 
-#: modules/forms/assets/editor.js:592 modules/forms/assets/editor.js:629
+#: modules/forms/assets/editor.js:605 modules/forms/assets/editor.js:642
 msgid "Email notification"
 msgstr "Avís per correu"
 
-#: modules/forms/assets/editor.js:593
+#: modules/forms/assets/editor.js:606
 msgid "Name of this notification"
 msgstr "Nom d'aquest avís"
 
-#: modules/forms/assets/editor.js:594
+#: modules/forms/assets/editor.js:607
 msgid ""
 "Addresses separated by commas, or a marker such as {{email}}. Empty: the "
 "site administrator email."
@@ -3910,23 +3939,23 @@ msgstr ""
 "Adreces separades per comes, o un marcador com ara {{email}}. Buit: el "
 "correu de l'administrador del web."
 
-#: modules/forms/assets/editor.js:594 modules/forms/assets/editor.js:630
+#: modules/forms/assets/editor.js:607 modules/forms/assets/editor.js:643
 msgid "To"
 msgstr "Per a"
 
-#: modules/forms/assets/editor.js:595
+#: modules/forms/assets/editor.js:608
 msgid "An address or a marker such as {{email}}. Optional."
 msgstr "Una adreça o un marcador com ara {{email}}. Opcional."
 
-#: modules/forms/assets/editor.js:595
+#: modules/forms/assets/editor.js:608
 msgid "Reply to"
 msgstr "Respon a"
 
-#: modules/forms/assets/editor.js:596
+#: modules/forms/assets/editor.js:609
 msgid "Cc"
 msgstr "Cc"
 
-#: modules/forms/assets/editor.js:596
+#: modules/forms/assets/editor.js:609
 msgid ""
 "Copy: addresses separated by commas, or a marker such as {{post_field:"
 "<key>}} (a field of the entry the form is shown in). Optional."
@@ -3934,69 +3963,69 @@ msgstr ""
 "Còpia: adreces separades per comes, o un marcador com ara {{post_field:"
 "<key>}} (un camp de l'entrada on es mostra el formulari). Opcional."
 
-#: modules/forms/assets/editor.js:597
+#: modules/forms/assets/editor.js:610
 msgid "Bcc"
 msgstr "Cco"
 
-#: modules/forms/assets/editor.js:597
+#: modules/forms/assets/editor.js:610
 msgid "Blind copy: like Cc, but the other recipients do not see it. Optional."
 msgstr ""
 "Còpia oculta: com Cc, però els altres destinataris no la veuen. Opcional."
 
-#: modules/forms/assets/editor.js:598 modules/forms/assets/editor.js:631
+#: modules/forms/assets/editor.js:611 modules/forms/assets/editor.js:644
 msgid "Subject"
 msgstr "Assumpte"
 
-#: modules/forms/assets/editor.js:602
+#: modules/forms/assets/editor.js:615
 msgid "Send it"
 msgstr "Envia-ho"
 
-#: modules/forms/assets/editor.js:603
+#: modules/forms/assets/editor.js:616
 msgid "In a dossier form, also when the sender comes back and saves changes."
 msgstr ""
 "En un formulari d'expedient, també quan el remitent torna i desa canvis."
 
-#: modules/forms/assets/editor.js:606
+#: modules/forms/assets/editor.js:619
 msgid "When it is sent"
 msgstr "Quan s'envia"
 
-#: modules/forms/assets/editor.js:607
+#: modules/forms/assets/editor.js:620
 msgid "When a dossier is changed"
 msgstr "Quan es modifica un expedient"
 
-#: modules/forms/assets/editor.js:608
+#: modules/forms/assets/editor.js:621
 msgid "Both"
 msgstr "En tots dos casos"
 
-#: modules/forms/assets/editor.js:610
+#: modules/forms/assets/editor.js:623
 msgid "When the payment is confirmed"
 msgstr "Quan es confirma el pagament"
 
-#: modules/forms/assets/editor.js:618
+#: modules/forms/assets/editor.js:631
 msgid "Available markers:"
 msgstr "Marcadors disponibles:"
 
-#: modules/forms/assets/editor.js:630
+#: modules/forms/assets/editor.js:643
 msgid "site administrator"
 msgstr "administrador del web"
 
-#: modules/forms/assets/editor.js:632
+#: modules/forms/assets/editor.js:645
 msgid "Not shown to visitors. Edit it in the side panel."
 msgstr "Els visitants no el veuen. Es modifica al tauler lateral."
 
-#: modules/forms/assets/editor.js:667
+#: modules/forms/assets/editor.js:680
 msgid "Choose a form"
 msgstr "Tria un formulari"
 
-#: modules/forms/assets/editor.js:670
+#: modules/forms/assets/editor.js:683
 msgid "not published"
 msgstr "sense publicar"
 
-#: modules/forms/assets/editor.js:682
+#: modules/forms/assets/editor.js:695
 msgid "Edit this form"
 msgstr "Edita aquest formulari"
 
-#: modules/forms/assets/editor.js:695
+#: modules/forms/assets/editor.js:708
 msgid ""
 "Choose which of the site's forms to show here. Forms are created and edited "
 "in Forms → Forms."
@@ -5691,7 +5720,9 @@ msgstr "Cancel·lat"
 msgid ""
 "Only «Paid» is money received. Refunds are made in the payment gateway and "
 "are not reflected here."
-msgstr "Només «Pagat» és diners rebuts. Les devolucions es fan a la passarel·la de pagament i no s'hi reflecteixen."
+msgstr ""
+"Només «Pagat» és diners rebuts. Les devolucions es fan a la passarel·la de "
+"pagament i no s'hi reflecteixen."
 
 #: modules/payments/includes/class-admin.php:64
 msgid "All"
@@ -5718,59 +5749,64 @@ msgstr "Encara no hi ha pagaments."
 msgid "Test"
 msgstr "Prova"
 
-#: modules/payments/includes/class-payments.php:77
+#: modules/payments/includes/class-payments.php:76
 msgid "Fake (tests only)"
 msgstr "Simulada (només proves)"
 
-#: modules/payments/includes/class-payments.php:123
+#: modules/payments/includes/class-payments.php:112
 msgid "Payments are not available right now. Please try again later."
 msgstr "Ara mateix no es poden fer pagaments. Torna-ho a provar més tard."
 
-#: modules/payments/includes/class-payments.php:130
-msgid "Choose an amount."
-msgstr "Tria un import."
-
-#: modules/payments/includes/class-payments.php:130
+#: modules/payments/includes/class-payments.php:115
 msgid "Write the amount."
 msgstr "Escriu l'import."
 
-#: modules/payments/includes/class-payments.php:133
-msgid "Write the amount as a number, for example 20."
-msgstr "Escriu l'import amb xifres, per exemple 20."
+#: modules/payments/includes/class-payments.php:118
+msgid "Choose an amount."
+msgstr "Tria un import."
 
 #. translators: %s: the minimum amount, such as «1,00 €».
-#: modules/payments/includes/class-payments.php:137
+#: modules/payments/includes/class-payments.php:122
 #, php-format
 msgid "The minimum is %s."
 msgstr "El mínim és %s."
 
 #. translators: %s: the maximum amount, such as «10.000,00 €».
-#: modules/payments/includes/class-payments.php:141
+#: modules/payments/includes/class-payments.php:126
 #, php-format
 msgid "The maximum is %s."
 msgstr "El màxim és %s."
 
-#: modules/payments/includes/class-payments.php:314
+#: modules/payments/includes/class-payments.php:129
+msgid "Write the amount as a number, for example 20."
+msgstr "Escriu l'import amb xifres, per exemple 20."
+
+#: modules/payments/includes/class-payments.php:293
 msgid "Thank you! Your payment has been received."
 msgstr "Gràcies! Hem rebut el teu pagament."
 
-#: modules/payments/includes/class-payments.php:317
+#: modules/payments/includes/class-payments.php:294
 msgid ""
 "Thank you. We are confirming your payment with the bank; it only takes a "
 "moment."
-msgstr "Gràcies. S'està confirmant el teu pagament amb el banc; només tarda un moment."
+msgstr ""
+"Gràcies. S'està confirmant el teu pagament amb el banc; només tarda un "
+"moment."
 
-#: modules/payments/includes/class-payments.php:320
+#: modules/payments/includes/class-payments.php:295
 msgid ""
 "The payment page could not be opened and nothing has been charged. Please "
 "try again in a few minutes."
-msgstr "No s'ha pogut obrir la pàgina de pagament i no s'ha cobrat res. Torna-ho a provar d'aquí a uns minuts."
+msgstr ""
+"No s'ha pogut obrir la pàgina de pagament i no s'ha cobrat res. Torna-ho a "
+"provar d'aquí a uns minuts."
 
-#: modules/payments/includes/class-payments.php:321
+#: modules/payments/includes/class-payments.php:296
 msgid ""
 "The payment was not completed and nothing has been charged. You can try "
 "again."
-msgstr "El pagament no s'ha completat i no s'ha cobrat res. Ho pots tornar a provar."
+msgstr ""
+"El pagament no s'ha completat i no s'ha cobrat res. Ho pots tornar a provar."
 
 #. translators: 1: the beginning a key must have, such as sk_test_.
 #: modules/payments/includes/class-settings.php:130
@@ -5778,13 +5814,17 @@ msgstr "El pagament no s'ha completat i no s'ha cobrat res. Ho pots tornar a pro
 msgid ""
 "A key that does not start with %s was not saved: check that it is the right "
 "key and the right mode."
-msgstr "No s'ha desat una clau que no comença per %s: comprova que és la clau correcta i del mode correcte."
+msgstr ""
+"No s'ha desat una clau que no comença per %s: comprova que és la clau "
+"correcta i del mode correcte."
 
 #: modules/payments/includes/class-settings.php:138
 msgid ""
 "Live mode needs the live secret key and the live webhook secret. The mode "
 "was not changed."
-msgstr "El mode real necessita la clau secreta real i el secret del webhook real. No s'ha canviat el mode."
+msgstr ""
+"El mode real necessita la clau secreta real i el secret del webhook real. No "
+"s'ha canviat el mode."
 
 #: modules/payments/includes/class-settings.php:176
 msgid "Forget it"
@@ -5798,7 +5838,10 @@ msgstr "Mode"
 msgid ""
 "In test mode no card is charged: Stripe accepts its test cards (4242 4242 "
 "4242 4242, any future date and CVC). A payment keeps the mode it was made in."
-msgstr "En mode de prova no es cobra cap targeta: Stripe accepta les seves targetes de prova (4242 4242 4242 4242, qualsevol data futura i CVC). Cada pagament conserva el mode en què es va fer."
+msgstr ""
+"En mode de prova no es cobra cap targeta: Stripe accepta les seves targetes "
+"de prova (4242 4242 4242 4242, qualsevol data futura i CVC). Cada pagament "
+"conserva el mode en què es va fer."
 
 #: modules/payments/includes/class-settings.php:187
 msgid "Live: real charges"
@@ -5815,11 +5858,18 @@ msgid ""
 "checkout.session.async_payment_failed and checkout.session.expired. Its "
 "signing secret (whsec_…) goes below. One endpoint in test mode and another "
 "in live mode."
-msgstr "Stripe → Desenvolupadors → Webhooks → Afegeix una destinació, amb aquesta adreça i els esdeveniments checkout.session.completed, checkout.session.async_payment_succeeded, checkout.session.async_payment_failed i checkout.session.expired. El seu secret de signatura (whsec_…) va a sota. Una destinació en mode de prova i una altra en mode real."
+msgstr ""
+"Stripe → Desenvolupadors → Webhooks → Afegeix una destinació, amb aquesta "
+"adreça i els esdeveniments checkout.session.completed, "
+"checkout.session.async_payment_succeeded, "
+"checkout.session.async_payment_failed i checkout.session.expired. El seu "
+"secret de signatura (whsec_…) va a sota. Una destinació en mode de prova i "
+"una altra en mode real."
 
 #: modules/payments/includes/class-settings.php:199
 msgid "Stripe → Developers → API keys, with «Test mode» on."
-msgstr "Stripe → Desenvolupadors → Claus d'API, amb el «Mode de prova» activat."
+msgstr ""
+"Stripe → Desenvolupadors → Claus d'API, amb el «Mode de prova» activat."
 
 #: modules/payments/includes/class-settings.php:199
 msgid "Test secret key"
@@ -5839,7 +5889,8 @@ msgstr "Clau secreta real"
 
 #: modules/payments/includes/class-settings.php:201
 msgid "Stripe → Developers → API keys, with «Test mode» off."
-msgstr "Stripe → Desenvolupadors → Claus d'API, amb el «Mode de prova» desactivat."
+msgstr ""
+"Stripe → Desenvolupadors → Claus d'API, amb el «Mode de prova» desactivat."
 
 #: modules/payments/includes/class-settings.php:202
 msgid "Live webhook secret"

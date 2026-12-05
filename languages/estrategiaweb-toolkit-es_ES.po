@@ -425,7 +425,9 @@ msgid ""
 "A form can take a payment: after sending it, the visitor pays on the "
 "gateway's page (Stripe) and comes back. Notifications can wait for the "
 "payment."
-msgstr "Un formulario puede cobrar: al enviarlo, el visitante paga en la página de la pasarela (Stripe) y vuelve. Los avisos pueden esperar al pago."
+msgstr ""
+"Un formulario puede cobrar: al enviarlo, el visitante paga en la página de "
+"la pasarela (Stripe) y vuelve. Los avisos pueden esperar al pago."
 
 #: includes/admin/module-strings.php:60
 msgctxt "module description"
@@ -3547,7 +3549,7 @@ msgstr "Definiciones de tipos de contenido"
 msgid "Content type definition"
 msgstr "Definición de tipo de contenido"
 
-#: modules/forms/assets/editor.js:62 modules/forms/assets/editor.js:617
+#: modules/forms/assets/editor.js:62 modules/forms/assets/editor.js:630
 msgid "Message"
 msgstr "Mensaje"
 
@@ -3600,86 +3602,101 @@ msgstr ""
 "\n"
 "{{site_name}}"
 
-#: modules/forms/assets/editor.js:104
+#: modules/forms/assets/editor.js:100
+msgid "Show the success message on the same page"
+msgstr "Mostrar el mensaje de éxito en la misma página"
+
+#: modules/forms/assets/editor.js:102
+msgid "(not published: the message is shown)"
+msgstr "(sin publicar: se muestra el mensaje)"
+
+#: modules/forms/assets/editor.js:109
 msgid "— Choose a field —"
 msgstr "— Elige un campo —"
 
-#: modules/forms/assets/editor.js:111
+#: modules/forms/assets/editor.js:116
 msgid "Payment"
 msgstr "Pago"
 
-#: modules/forms/assets/editor.js:113
+#: modules/forms/assets/editor.js:118
 msgid "This form takes a payment"
 msgstr "Este formulario cobra"
 
-#: modules/forms/assets/editor.js:114
+#: modules/forms/assets/editor.js:119
 msgid ""
 "After sending, the visitor goes to the payment page and comes back. The "
 "submission is stored first; the notifications set to «When the payment is "
 "confirmed» go out only once it is paid."
-msgstr "Al enviar, el visitante va a la página de pago y vuelve. El envío se guarda antes; los avisos con «Cuando se confirma el pago» solo salen cuando está pagado."
+msgstr ""
+"Al enviar, el visitante va a la página de pago y vuelve. El envío se guarda "
+"antes; los avisos con «Cuando se confirma el pago» solo salen cuando está "
+"pagado."
 
-#: modules/forms/assets/editor.js:123
+#: modules/forms/assets/editor.js:128
 msgid "Payment gateway"
 msgstr "Pasarela de pago"
 
-#: modules/forms/assets/editor.js:129
+#: modules/forms/assets/editor.js:134
 msgid ""
 "A select whose options carry the amount («5 €»), or a text field with the "
 "number."
-msgstr "Un desplegable cuyas opciones llevan el importe («5 €») o un campo de texto con la cifra."
+msgstr ""
+"Un desplegable cuyas opciones llevan el importe («5 €») o un campo de texto "
+"con la cifra."
 
-#: modules/forms/assets/editor.js:129
+#: modules/forms/assets/editor.js:134
 msgid "Amount field"
 msgstr "Campo del importe"
 
-#: modules/forms/assets/editor.js:130
+#: modules/forms/assets/editor.js:135
 msgid "Read when the chosen option has no number in it («Other amount»)."
 msgstr "Se lee cuando la opción elegida no lleva cifra («Otra cantidad»)."
 
-#: modules/forms/assets/editor.js:130
+#: modules/forms/assets/editor.js:135
 msgid "«Other amount» field"
 msgstr "Campo de «Otra cantidad»"
 
-#: modules/forms/assets/editor.js:133
+#: modules/forms/assets/editor.js:138
 msgid "Concept prefix"
 msgstr "Prefijo del concepto"
 
-#: modules/forms/assets/editor.js:134
+#: modules/forms/assets/editor.js:139
 msgid ""
 "The concept the bank shows is this prefix followed by the concept field: "
 "«Contribution» + «Ana Pérez»."
-msgstr "El concepto que muestra el banco es este prefijo seguido del campo del concepto: «Aportación» + «Ana Pérez»."
+msgstr ""
+"El concepto que muestra el banco es este prefijo seguido del campo del "
+"concepto: «Aportación» + «Ana Pérez»."
 
-#: modules/forms/assets/editor.js:139
+#: modules/forms/assets/editor.js:144
 msgid "Concept field"
 msgstr "Campo del concepto"
 
-#: modules/forms/assets/editor.js:140
+#: modules/forms/assets/editor.js:145
 msgid "Email field"
 msgstr "Campo del correo"
 
-#: modules/forms/assets/editor.js:140
+#: modules/forms/assets/editor.js:145
 msgid "Filled in on the payment page, where the receipt goes."
 msgstr "Se rellena en la página de pago; ahí va el justificante."
 
-#: modules/forms/assets/editor.js:145
+#: modules/forms/assets/editor.js:150
 msgid "Minimum amount"
 msgstr "Importe mínimo"
 
-#: modules/forms/assets/editor.js:154
+#: modules/forms/assets/editor.js:159
 msgid "Maximum amount"
 msgstr "Importe máximo"
 
-#: modules/forms/assets/editor.js:174
+#: modules/forms/assets/editor.js:179
 msgid "Name in the submissions log"
 msgstr "Nombre en el registro de envíos"
 
-#: modules/forms/assets/editor.js:180
+#: modules/forms/assets/editor.js:185
 msgid "Form identifier"
 msgstr "Identificador del formulario"
 
-#: modules/forms/assets/editor.js:181
+#: modules/forms/assets/editor.js:186
 msgid ""
 "Groups the submissions of this form in the log, in every language. Change it "
 "only if two copies of the form must be counted apart."
@@ -3687,11 +3704,11 @@ msgstr ""
 "Agrupa los envíos de este formulario en el registro, en todos los idiomas. "
 "Cámbialo solo si dos copias del formulario deben contarse por separado."
 
-#: modules/forms/assets/editor.js:192
+#: modules/forms/assets/editor.js:197
 msgid "Dossier mode"
 msgstr "Modo expediente"
 
-#: modules/forms/assets/editor.js:193
+#: modules/forms/assets/editor.js:198
 msgid ""
 "The sender gets a private link to come back, see what they sent and complete "
 "it. «Required» fields can be left for later; only the ones marked «Required "
@@ -3702,23 +3719,35 @@ msgstr ""
 "guardar solo hacen falta los marcados como «Obligatorio para guardar». Pon "
 "{{dossier_url}} en el acuse."
 
-#: modules/forms/assets/editor.js:203
+#: modules/forms/assets/editor.js:208
 msgid "Link valid for (days)"
 msgstr "Enlace válido durante (días)"
 
-#: modules/forms/assets/editor.js:204
+#: modules/forms/assets/editor.js:209
 msgid "Counted from the last time the link is sent or used."
 msgstr "Se cuenta desde la última vez que se envía o se usa el enlace."
 
-#: modules/forms/assets/editor.js:214
+#: modules/forms/assets/editor.js:219
 msgid "Messages"
 msgstr "Mensajes"
 
-#: modules/forms/assets/editor.js:217 modules/forms/assets/editor.js:224
+#: modules/forms/assets/editor.js:221
+#
+msgid "After sending"
+msgstr "Después de enviar"
+
+#: modules/forms/assets/editor.js:222
+msgid ""
+"A thank-you page instead of the message. With a payment, only a confirmed "
+"payment goes there; a cancelled one comes back to the form. A dossier form "
+"always shows its link."
+msgstr "Una página de agradecimiento en lugar del mensaje. Con un pago, solo llega ahí un pago confirmado; uno cancelado vuelve al formulario. Un formulario en modo expediente siempre muestra su enlace."
+
+#: modules/forms/assets/editor.js:230 modules/forms/assets/editor.js:237
 msgid "Empty: the default message from Forms → Settings."
 msgstr "Vacío: el mensaje por defecto de Formularios → Ajustes."
 
-#: modules/forms/assets/editor.js:250
+#: modules/forms/assets/editor.js:263
 msgid ""
 "The text between braces becomes the link to the privacy policy. Empty: the "
 "default text."
@@ -3726,11 +3755,11 @@ msgstr ""
 "El texto entre llaves se convierte en el enlace a la política de privacidad. "
 "Vacío: el texto por defecto."
 
-#: modules/forms/assets/editor.js:258
+#: modules/forms/assets/editor.js:271
 msgid "Name (key)"
 msgstr "Nombre (clave)"
 
-#: modules/forms/assets/editor.js:259
+#: modules/forms/assets/editor.js:272
 msgid ""
 "Used in the email markers, e.g. {{name}}, and in the log. Lowercase letters, "
 "numbers, - and _."
@@ -3738,15 +3767,15 @@ msgstr ""
 "Se usa en los marcadores de los correos, p. ej. {{name}}, y en el registro. "
 "Minúsculas, números, - y _."
 
-#: modules/forms/assets/editor.js:269
+#: modules/forms/assets/editor.js:282
 msgid "Required"
 msgstr "Obligatorio"
 
-#: modules/forms/assets/editor.js:280
+#: modules/forms/assets/editor.js:293
 msgid "Required to save"
 msgstr "Obligatorio para guardar"
 
-#: modules/forms/assets/editor.js:281
+#: modules/forms/assets/editor.js:294
 msgid ""
 "Without it the dossier cannot even be saved half-way. Keep it for the "
 "contact details; the first email field marked like this receives the link."
@@ -3754,11 +3783,11 @@ msgstr ""
 "Sin él, el expediente no se puede guardar ni a medias. Resérvalo para los "
 "datos de contacto; el primer campo de correo marcado así recibe el enlace."
 
-#: modules/forms/assets/editor.js:293
+#: modules/forms/assets/editor.js:306
 msgid "Accepted types"
 msgstr "Tipos aceptados"
 
-#: modules/forms/assets/editor.js:294
+#: modules/forms/assets/editor.js:307
 msgid ""
 "Any of pdf, jpg, png, separated by commas. Checked by the content of the "
 "file, not by its name."
@@ -3766,28 +3795,28 @@ msgstr ""
 "Cualquiera de pdf, jpg, png, separados por comas. Se comprueba por el "
 "contenido del archivo, no por su nombre."
 
-#: modules/forms/assets/editor.js:303
+#: modules/forms/assets/editor.js:316
 msgid "Maximum size per file (MB)"
 msgstr "Tamaño máximo por archivo (MB)"
 
-#: modules/forms/assets/editor.js:304
+#: modules/forms/assets/editor.js:317
 msgid "It cannot be more than the server accepts: see Forms → Settings."
 msgstr ""
 "No puede superar lo que acepta el servidor: mira Formularios → Ajustes."
 
-#: modules/forms/assets/editor.js:311
+#: modules/forms/assets/editor.js:324
 msgid "Several files"
 msgstr "Varios archivos"
 
-#: modules/forms/assets/editor.js:322
+#: modules/forms/assets/editor.js:335
 msgid "Help text"
 msgstr "Texto de ayuda"
 
-#: modules/forms/assets/editor.js:325
+#: modules/forms/assets/editor.js:338
 msgid "Under the field. Empty: the accepted types and the maximum size."
 msgstr "Debajo del campo. Vacío: los tipos aceptados y el tamaño máximo."
 
-#: modules/forms/assets/editor.js:326
+#: modules/forms/assets/editor.js:339
 msgid ""
 "Under the field, in small print: instructions, where to find the data. Leave "
 "the placeholder for an example."
@@ -3795,26 +3824,26 @@ msgstr ""
 "Debajo del campo, en letra pequeña: instrucciones o dónde encontrar el dato. "
 "El marcador de posición, para un ejemplo."
 
-#: modules/forms/assets/editor.js:337 modules/forms/assets/editor.js:370
+#: modules/forms/assets/editor.js:350 modules/forms/assets/editor.js:383
 msgid "Options"
 msgstr "Opciones"
 
-#: modules/forms/assets/editor.js:338
+#: modules/forms/assets/editor.js:351
 msgid ""
 "One per line. The visitor can check several; «Required» means at least one."
 msgstr ""
 "Una por línea. Se pueden marcar varias; «Obligatorio» quiere decir al menos "
 "una."
 
-#: modules/forms/assets/editor.js:349
+#: modules/forms/assets/editor.js:362
 msgid "First option (empty value)"
 msgstr "Primera opción (valor vacío)"
 
-#: modules/forms/assets/editor.js:349
+#: modules/forms/assets/editor.js:362
 msgid "Placeholder"
 msgstr "Texto de ejemplo"
 
-#: modules/forms/assets/editor.js:350
+#: modules/forms/assets/editor.js:363
 msgid ""
 "An example of what goes here. It disappears when typing: instructions go in "
 "«Help text»."
@@ -3822,11 +3851,11 @@ msgstr ""
 "Un ejemplo de lo que va aquí. Desaparece al escribir: las instrucciones van "
 "en «Texto de ayuda»."
 
-#: modules/forms/assets/editor.js:358
+#: modules/forms/assets/editor.js:371
 msgid "Autocomplete"
 msgstr "Autocompletar"
 
-#: modules/forms/assets/editor.js:359
+#: modules/forms/assets/editor.js:372
 msgid ""
 "What the browser may fill in: name, organization, email, tel, street-"
 "address… Empty: email and phone fields still get email and tel."
@@ -3835,15 +3864,15 @@ msgstr ""
 "address… Vacío: los campos de correo y teléfono llevan igualmente email y "
 "tel."
 
-#: modules/forms/assets/editor.js:371
+#: modules/forms/assets/editor.js:384
 msgid "One per line."
 msgstr "Una por línea."
 
-#: modules/forms/assets/editor.js:378
+#: modules/forms/assets/editor.js:391
 msgid "Preselected option"
 msgstr "Opción preseleccionada"
 
-#: modules/forms/assets/editor.js:379
+#: modules/forms/assets/editor.js:392
 msgid ""
 "In a synced pattern, set it per page in the pattern block instead. A link "
 "can also choose it with ?af_ followed by the field name."
@@ -3851,23 +3880,23 @@ msgstr ""
 "En un patrón sincronizado se fija por página, en el bloque del patrón. Un "
 "enlace también puede elegirla con ?af_ y el nombre del campo."
 
-#: modules/forms/assets/editor.js:381
+#: modules/forms/assets/editor.js:394
 msgid "None"
 msgstr "Ninguna"
 
-#: modules/forms/assets/editor.js:393
+#: modules/forms/assets/editor.js:406
 msgid "Privacy consent"
 msgstr "Consentimiento de privacidad"
 
-#: modules/forms/assets/editor.js:394
+#: modules/forms/assets/editor.js:407
 msgid "Always required, and links to the privacy policy."
 msgstr "Siempre obligatorio, y enlaza a la política de privacidad."
 
-#: modules/forms/assets/editor.js:404
+#: modules/forms/assets/editor.js:417
 msgid "Privacy policy URL"
 msgstr "URL de la política de privacidad"
 
-#: modules/forms/assets/editor.js:405
+#: modules/forms/assets/editor.js:418
 msgid ""
 "Empty: the privacy policy page set in Settings → Privacy (translated, with "
 "WPML)."
@@ -3875,39 +3904,39 @@ msgstr ""
 "Vacío: la página de política de privacidad de Ajustes → Privacidad "
 "(traducida, con WPML)."
 
-#: modules/forms/assets/editor.js:416
+#: modules/forms/assets/editor.js:429
 msgid "Width"
 msgstr "Ancho"
 
-#: modules/forms/assets/editor.js:419
+#: modules/forms/assets/editor.js:432
 msgid "Full"
 msgstr "Completo"
 
-#: modules/forms/assets/editor.js:420
+#: modules/forms/assets/editor.js:433
 msgid "Half"
 msgstr "Medio"
 
-#: modules/forms/assets/editor.js:426
+#: modules/forms/assets/editor.js:439
 msgid "Field"
 msgstr "Campo"
 
-#: modules/forms/assets/editor.js:463
+#: modules/forms/assets/editor.js:476
 msgid "Write the options in the side panel, one per line."
 msgstr "Escribe las opciones en el panel lateral, una por línea."
 
-#: modules/forms/assets/editor.js:537
+#: modules/forms/assets/editor.js:550
 msgid "Button text"
 msgstr "Texto del botón"
 
-#: modules/forms/assets/editor.js:592 modules/forms/assets/editor.js:629
+#: modules/forms/assets/editor.js:605 modules/forms/assets/editor.js:642
 msgid "Email notification"
 msgstr "Aviso por correo"
 
-#: modules/forms/assets/editor.js:593
+#: modules/forms/assets/editor.js:606
 msgid "Name of this notification"
 msgstr "Nombre de este aviso"
 
-#: modules/forms/assets/editor.js:594
+#: modules/forms/assets/editor.js:607
 msgid ""
 "Addresses separated by commas, or a marker such as {{email}}. Empty: the "
 "site administrator email."
@@ -3915,23 +3944,23 @@ msgstr ""
 "Direcciones separadas por comas, o un marcador como {{email}}. Vacío: el "
 "correo del administrador de la web."
 
-#: modules/forms/assets/editor.js:594 modules/forms/assets/editor.js:630
+#: modules/forms/assets/editor.js:607 modules/forms/assets/editor.js:643
 msgid "To"
 msgstr "Para"
 
-#: modules/forms/assets/editor.js:595
+#: modules/forms/assets/editor.js:608
 msgid "An address or a marker such as {{email}}. Optional."
 msgstr "Una dirección o un marcador como {{email}}. Opcional."
 
-#: modules/forms/assets/editor.js:595
+#: modules/forms/assets/editor.js:608
 msgid "Reply to"
 msgstr "Responder a"
 
-#: modules/forms/assets/editor.js:596
+#: modules/forms/assets/editor.js:609
 msgid "Cc"
 msgstr "Cc"
 
-#: modules/forms/assets/editor.js:596
+#: modules/forms/assets/editor.js:609
 msgid ""
 "Copy: addresses separated by commas, or a marker such as {{post_field:"
 "<key>}} (a field of the entry the form is shown in). Optional."
@@ -3940,70 +3969,70 @@ msgstr ""
 "<key>}} (un campo de la entrada en la que se muestra el formulario). "
 "Opcional."
 
-#: modules/forms/assets/editor.js:597
+#: modules/forms/assets/editor.js:610
 msgid "Bcc"
 msgstr "Cco"
 
-#: modules/forms/assets/editor.js:597
+#: modules/forms/assets/editor.js:610
 msgid "Blind copy: like Cc, but the other recipients do not see it. Optional."
 msgstr ""
 "Copia oculta: como Cc, pero los demás destinatarios no la ven. Opcional."
 
-#: modules/forms/assets/editor.js:598 modules/forms/assets/editor.js:631
+#: modules/forms/assets/editor.js:611 modules/forms/assets/editor.js:644
 msgid "Subject"
 msgstr "Asunto"
 
-#: modules/forms/assets/editor.js:602
+#: modules/forms/assets/editor.js:615
 msgid "Send it"
 msgstr "Enviarlo"
 
-#: modules/forms/assets/editor.js:603
+#: modules/forms/assets/editor.js:616
 msgid "In a dossier form, also when the sender comes back and saves changes."
 msgstr ""
 "En un formulario de expediente, también cuando el remitente vuelve y guarda "
 "cambios."
 
-#: modules/forms/assets/editor.js:606
+#: modules/forms/assets/editor.js:619
 msgid "When it is sent"
 msgstr "Cuando se envía"
 
-#: modules/forms/assets/editor.js:607
+#: modules/forms/assets/editor.js:620
 msgid "When a dossier is changed"
 msgstr "Cuando cambia un expediente"
 
-#: modules/forms/assets/editor.js:608
+#: modules/forms/assets/editor.js:621
 msgid "Both"
 msgstr "En ambos casos"
 
-#: modules/forms/assets/editor.js:610
+#: modules/forms/assets/editor.js:623
 msgid "When the payment is confirmed"
 msgstr "Cuando se confirma el pago"
 
-#: modules/forms/assets/editor.js:618
+#: modules/forms/assets/editor.js:631
 msgid "Available markers:"
 msgstr "Marcadores disponibles:"
 
-#: modules/forms/assets/editor.js:630
+#: modules/forms/assets/editor.js:643
 msgid "site administrator"
 msgstr "administrador de la web"
 
-#: modules/forms/assets/editor.js:632
+#: modules/forms/assets/editor.js:645
 msgid "Not shown to visitors. Edit it in the side panel."
 msgstr "No lo ven los visitantes. Se edita en el panel lateral."
 
-#: modules/forms/assets/editor.js:667
+#: modules/forms/assets/editor.js:680
 msgid "Choose a form"
 msgstr "Elige un formulario"
 
-#: modules/forms/assets/editor.js:670
+#: modules/forms/assets/editor.js:683
 msgid "not published"
 msgstr "sin publicar"
 
-#: modules/forms/assets/editor.js:682
+#: modules/forms/assets/editor.js:695
 msgid "Edit this form"
 msgstr "Editar este formulario"
 
-#: modules/forms/assets/editor.js:695
+#: modules/forms/assets/editor.js:708
 msgid ""
 "Choose which of the site's forms to show here. Forms are created and edited "
 "in Forms → Forms."
@@ -5702,7 +5731,9 @@ msgstr "Cancelado"
 msgid ""
 "Only «Paid» is money received. Refunds are made in the payment gateway and "
 "are not reflected here."
-msgstr "Solo «Pagado» es dinero recibido. Las devoluciones se hacen en la pasarela de pago y no se reflejan aquí."
+msgstr ""
+"Solo «Pagado» es dinero recibido. Las devoluciones se hacen en la pasarela "
+"de pago y no se reflejan aquí."
 
 #: modules/payments/includes/class-admin.php:64
 msgid "All"
@@ -5729,59 +5760,64 @@ msgstr "Todavía no hay pagos."
 msgid "Test"
 msgstr "Prueba"
 
-#: modules/payments/includes/class-payments.php:77
+#: modules/payments/includes/class-payments.php:76
 msgid "Fake (tests only)"
 msgstr "Simulada (solo pruebas)"
 
-#: modules/payments/includes/class-payments.php:123
+#: modules/payments/includes/class-payments.php:112
 msgid "Payments are not available right now. Please try again later."
 msgstr "Ahora mismo no se pueden hacer pagos. Vuelve a intentarlo más tarde."
 
-#: modules/payments/includes/class-payments.php:130
-msgid "Choose an amount."
-msgstr "Elige un importe."
-
-#: modules/payments/includes/class-payments.php:130
+#: modules/payments/includes/class-payments.php:115
 msgid "Write the amount."
 msgstr "Escribe el importe."
 
-#: modules/payments/includes/class-payments.php:133
-msgid "Write the amount as a number, for example 20."
-msgstr "Escribe el importe con cifras, por ejemplo 20."
+#: modules/payments/includes/class-payments.php:118
+msgid "Choose an amount."
+msgstr "Elige un importe."
 
 #. translators: %s: the minimum amount, such as «1,00 €».
-#: modules/payments/includes/class-payments.php:137
+#: modules/payments/includes/class-payments.php:122
 #, php-format
 msgid "The minimum is %s."
 msgstr "El mínimo es %s."
 
 #. translators: %s: the maximum amount, such as «10.000,00 €».
-#: modules/payments/includes/class-payments.php:141
+#: modules/payments/includes/class-payments.php:126
 #, php-format
 msgid "The maximum is %s."
 msgstr "El máximo es %s."
 
-#: modules/payments/includes/class-payments.php:314
+#: modules/payments/includes/class-payments.php:129
+msgid "Write the amount as a number, for example 20."
+msgstr "Escribe el importe con cifras, por ejemplo 20."
+
+#: modules/payments/includes/class-payments.php:293
 msgid "Thank you! Your payment has been received."
 msgstr "¡Gracias! Hemos recibido tu pago."
 
-#: modules/payments/includes/class-payments.php:317
+#: modules/payments/includes/class-payments.php:294
 msgid ""
 "Thank you. We are confirming your payment with the bank; it only takes a "
 "moment."
-msgstr "Gracias. Estamos confirmando tu pago con el banco; solo tarda un momento."
+msgstr ""
+"Gracias. Estamos confirmando tu pago con el banco; solo tarda un momento."
 
-#: modules/payments/includes/class-payments.php:320
+#: modules/payments/includes/class-payments.php:295
 msgid ""
 "The payment page could not be opened and nothing has been charged. Please "
 "try again in a few minutes."
-msgstr "No se ha podido abrir la página de pago y no se ha cobrado nada. Vuelve a intentarlo en unos minutos."
+msgstr ""
+"No se ha podido abrir la página de pago y no se ha cobrado nada. Vuelve a "
+"intentarlo en unos minutos."
 
-#: modules/payments/includes/class-payments.php:321
+#: modules/payments/includes/class-payments.php:296
 msgid ""
 "The payment was not completed and nothing has been charged. You can try "
 "again."
-msgstr "El pago no se ha completado y no se ha cobrado nada. Puedes volver a intentarlo."
+msgstr ""
+"El pago no se ha completado y no se ha cobrado nada. Puedes volver a "
+"intentarlo."
 
 #. translators: 1: the beginning a key must have, such as sk_test_.
 #: modules/payments/includes/class-settings.php:130
@@ -5789,13 +5825,17 @@ msgstr "El pago no se ha completado y no se ha cobrado nada. Puedes volver a int
 msgid ""
 "A key that does not start with %s was not saved: check that it is the right "
 "key and the right mode."
-msgstr "No se ha guardado una clave que no empieza por %s: comprueba que es la clave correcta y del modo correcto."
+msgstr ""
+"No se ha guardado una clave que no empieza por %s: comprueba que es la clave "
+"correcta y del modo correcto."
 
 #: modules/payments/includes/class-settings.php:138
 msgid ""
 "Live mode needs the live secret key and the live webhook secret. The mode "
 "was not changed."
-msgstr "El modo real necesita la clave secreta real y el secreto del webhook real. No se ha cambiado el modo."
+msgstr ""
+"El modo real necesita la clave secreta real y el secreto del webhook real. "
+"No se ha cambiado el modo."
 
 #: modules/payments/includes/class-settings.php:176
 msgid "Forget it"
@@ -5809,7 +5849,10 @@ msgstr "Modo"
 msgid ""
 "In test mode no card is charged: Stripe accepts its test cards (4242 4242 "
 "4242 4242, any future date and CVC). A payment keeps the mode it was made in."
-msgstr "En modo de prueba no se cobra ninguna tarjeta: Stripe acepta sus tarjetas de prueba (4242 4242 4242 4242, cualquier fecha futura y CVC). Cada pago conserva el modo en que se hizo."
+msgstr ""
+"En modo de prueba no se cobra ninguna tarjeta: Stripe acepta sus tarjetas de "
+"prueba (4242 4242 4242 4242, cualquier fecha futura y CVC). Cada pago "
+"conserva el modo en que se hizo."
 
 #: modules/payments/includes/class-settings.php:187
 msgid "Live: real charges"
@@ -5826,11 +5869,18 @@ msgid ""
 "checkout.session.async_payment_failed and checkout.session.expired. Its "
 "signing secret (whsec_…) goes below. One endpoint in test mode and another "
 "in live mode."
-msgstr "Stripe → Desarrolladores → Webhooks → Añadir destino, con esta dirección y los eventos checkout.session.completed, checkout.session.async_payment_succeeded, checkout.session.async_payment_failed y checkout.session.expired. Su secreto de firma (whsec_…) va abajo. Un destino en modo de prueba y otro en modo real."
+msgstr ""
+"Stripe → Desarrolladores → Webhooks → Añadir destino, con esta dirección y "
+"los eventos checkout.session.completed, "
+"checkout.session.async_payment_succeeded, "
+"checkout.session.async_payment_failed y checkout.session.expired. Su secreto "
+"de firma (whsec_…) va abajo. Un destino en modo de prueba y otro en modo "
+"real."
 
 #: modules/payments/includes/class-settings.php:199
 msgid "Stripe → Developers → API keys, with «Test mode» on."
-msgstr "Stripe → Desarrolladores → Claves de API, con el «Modo de prueba» activado."
+msgstr ""
+"Stripe → Desarrolladores → Claves de API, con el «Modo de prueba» activado."
 
 #: modules/payments/includes/class-settings.php:199
 msgid "Test secret key"
@@ -5850,7 +5900,9 @@ msgstr "Clave secreta real"
 
 #: modules/payments/includes/class-settings.php:201
 msgid "Stripe → Developers → API keys, with «Test mode» off."
-msgstr "Stripe → Desarrolladores → Claves de API, con el «Modo de prueba» desactivado."
+msgstr ""
+"Stripe → Desarrolladores → Claves de API, con el «Modo de prueba» "
+"desactivado."
 
 #: modules/payments/includes/class-settings.php:202
 msgid "Live webhook secret"

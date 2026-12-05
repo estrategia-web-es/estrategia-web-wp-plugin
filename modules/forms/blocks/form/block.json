@@ -13,6 +13,7 @@
 		"formId": { "type": "string", "default": "" },
 		"title": { "type": "string", "default": "" },
 		"successMessage": { "type": "string", "default": "" },
+		"successPage": { "type": "integer", "default": 0 },
 		"errorMessage": { "type": "string", "default": "" },
 		"dossier": { "type": "boolean", "default": false },
 		"dossierDays": { "type": "integer", "default": 90 },

@@ -295,7 +295,20 @@ final class Payments {
 			'unavailable'   => __( 'The payment page could not be opened and nothing has been charged. Please try again in a few minutes.', 'estrategiaweb-toolkit' ),
 			'not_completed' => __( 'The payment was not completed and nothing has been charged. You can try again.', 'estrategiaweb-toolkit' ),
 		);
+		// 2.25.0: a confirmed payment goes to the form's thank-you page, if it has one. Anything else
+		// comes back to the form, where the visitor can try again (Definitions::thanks_page()).
+		$thanks = 'paid' === $land['message'] ? self::thanks_of( $payment ) : '';
+		if ( '' !== $thanks ) {
+			return Forms_Rest::respond( false, (string) $payment['page_url'], (string) $payment['form_id'], 200, $land['result'], $messages['paid'], array(), array(), $thanks, false );
+		}
 		return Forms_Rest::respond( false, (string) $payment['page_url'], (string) $payment['form_id'], 200, $land['result'], $messages[ $land['message'] ], array(), $land['refill'] ? self::values_of( $payment ) : array() );
+	}
+
+	/** The thank-you page of the form the payment came from (the definition the visitor saw), or ''. */
+	private static function thanks_of( array $payment ): string {
+		$row        = Submissions::get( (int) $payment['submission_id'] );
+		$definition = $row ? Definitions::load( (string) $row['definition_hash'] ) : null;
+		return $definition ? Forms_Rest::thanks_url( $definition, '', (string) ( $payment['lang'] ?? '' ) ) : '';
 	}
 
 	/** What the visitor typed, from the payment's submission (to fill the form again). */

@@ -9,6 +9,27 @@ The history of the forms up to their 1.0.0 is in
 [modules/forms/CHANGELOG.md](modules/forms/CHANGELOG.md), and that of the
 four blocks, in the theme README (armazon-wp-padre, «Versions»).
 
+## 2.25.0 — 05-12-2026 (forms: a thank-you page after sending)
+
+Nothing to change on the sites: a form without the new setting shows its
+message as before.
+
+- **Any form can end on a thank-you page** instead of the message (David,
+  05-12-2026: «cualquier formulario puede acabar en una página nueva de
+  gracias o en un mensajito como hasta ahora»). Form › Messages › «After
+  sending»: a published page of the site, in the submission's language with
+  WPML. Definition format 5 (`success_page`); a format-4 snapshot of a cached
+  page shows the message, as it did.
+- **With a payment**, only a confirmed payment goes there; cancelled, failed
+  or still confirming, the visitor comes back to the form as in 2.24.0.
+- **A dossier form never goes there**: its answer is the private link.
+- The page goes plain, without `?af_result` (`Rest::respond()`'s new
+  `$to_form`); an unpublished page falls back to the message, not a 404.
+- Tests: `Definitions::thanks_page()` is pure, six cases at level 1
+  (`modules/forms/tests/pure.test.mjs`), three mutations seen red. No new
+  expensive test.
+- First site: espanacoopera.com, the contribution form.
+
 ## 2.24.0 — 04-12-2026 (payments module: a form that charges, with Stripe)
 
 **What each site must do:** nothing. The module is off by default; a site
