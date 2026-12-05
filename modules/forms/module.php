@@ -71,6 +71,7 @@ add_action( 'plugins_loaded', array( Migrations::class, 'maybe_run' ) );
 add_action( 'init', array( Cron::class, 'schedule' ) );
 
 add_action( 'init', array( Blocks::class, 'register' ) );
+add_filter( 'render_block', array( Blocks::class, 'thanks_blocks' ), 10, 2 ); // 2.26.0: af-if-sent / af-if-not-sent.
 Form_Post_Type::boot();
 Dossier::boot();
 add_action( 'rest_api_init', array( Rest::class, 'register_routes' ) );

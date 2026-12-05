@@ -172,6 +172,17 @@ $dossier_cases = array(
 		'dossier'     => \EstrategiaWeb\Forms\Definitions::thanks_page( array( 'success_page' => 42, 'dossier' => true ), '' ),
 		'has_target'  => \EstrategiaWeb\Forms\Definitions::thanks_page( array( 'success_page' => 42 ), 'https://example.com/?dossier=x' ),
 	),
+	// 2.26.0: af-if-sent / af-if-not-sent.
+	'visibility'     => array(
+		'sent_with'     => \EstrategiaWeb\Forms\Definitions::thanks_visibility( 'af-if-sent', true ),
+		'sent_without'  => \EstrategiaWeb\Forms\Definitions::thanks_visibility( 'af-if-sent', false ),
+		'not_with'      => \EstrategiaWeb\Forms\Definitions::thanks_visibility( 'is-style-hero af-if-not-sent', true ),
+		'not_without'   => \EstrategiaWeb\Forms\Definitions::thanks_visibility( 'is-style-hero af-if-not-sent', false ),
+		'neither'       => \EstrategiaWeb\Forms\Definitions::thanks_visibility( 'is-style-hero', true ),
+		'both'          => \EstrategiaWeb\Forms\Definitions::thanks_visibility( 'af-if-sent af-if-not-sent', true ),
+		'prefix_only'   => \EstrategiaWeb\Forms\Definitions::thanks_visibility( 'af-if-sent-x', false ),
+		'spaces'        => \EstrategiaWeb\Forms\Definitions::thanks_visibility( "  ec-box\taf-if-sent  ", false ),
+	),
 	'open'           => array(
 		'valid'        => Dossier::is_open( $open, $now, 'ayuda' ),
 		'any_form'     => Dossier::is_open( $open, $now ),
