@@ -9,6 +9,28 @@ The history of the forms up to their 1.0.0 is in
 [modules/forms/CHANGELOG.md](modules/forms/CHANGELOG.md), and that of the
 four blocks, in the theme README (armazon-wp-padre, «Versions»).
 
+## 2.27.0 — 05-12-2026 (forms: emails that look like the site)
+
+Nothing to change on the sites. A site whose theme carries its own copy of
+the email template keeps it; it can use the three new variables.
+
+- **Every notification email looks like the site, with nothing to
+  configure** (David, 05-12-2026: «basta algo por defecto como un recuadro,
+  el logo centradito, un pie»): the site's logo centred on top, a band and
+  the links in the theme's «primary» colour, and a footer with the site's
+  name, the Settings footer text and the site's address
+  (`includes/class-email-look.php`; the template gets `$logo_url`, `$accent`
+  and `$home_url`).
+- The logo goes as a PNG copy made once in `uploads/estrategia-web-forms/`:
+  Outlook for Windows does not show WebP. The copy turns off
+  `image_editor_output_format` for itself, or the webp module writes a .webp
+  (seen on espanacoopera.com: the PNG address gave 404).
+- Tests: `Email_Look::accent()` is pure, seven cases at level 1, three
+  mutations seen red; forms `server` (14) and `wpml` (3) and the payments
+  workbench (6) pass with the new template. The look itself was rendered on
+  espanacoopera.com with its real logo before releasing. No new expensive
+  test.
+
 ## 2.26.0 — 05-12-2026 (forms: the thank-you page knows whether you sent the form)
 
 Nothing to change on the sites: a page without the new classes shows

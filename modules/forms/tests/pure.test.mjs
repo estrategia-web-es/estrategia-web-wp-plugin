@@ -168,6 +168,18 @@ test("thank-you page: the form's page when it has one; the message without it; n
   assert.equal(t.has_target, 0, "a submission that already goes somewhere (the dossier's link) keeps going there");
 });
 
+// 2.27.0 (David, 05-12-2026): more corporate emails without configuring anything.
+test("emails: the band and links take the theme's «primary», else «contrast», only as a plain hex colour", () => {
+  const a = out.dossier.accent;
+  assert.equal(a.primary, "#c8102e", "primary wins, lowercased");
+  assert.equal(a.contrast, "#14213d", "without primary, contrast");
+  assert.equal(a.short_hex, "#c00");
+  assert.equal(a.variable, "#14213d", "a CSS variable means nothing in an email: the next one");
+  assert.equal(a.gradient, "#1e1e1e");
+  assert.equal(a.none, "#1e1e1e", "a theme without palette: dark grey");
+  assert.equal(a.other_slugs, "#1e1e1e", "not any colour: a pale «accent» would make the links unreadable");
+});
+
 // 2.26.0 (David, 05-12-2026): /gracias/ opened without sending anything shows something neutral.
 test("thank-you page: af-if-sent only right after sending, af-if-not-sent otherwise; other blocks are not ours", () => {
   const v = out.dossier.visibility;

@@ -11,6 +11,7 @@ require __DIR__ . '/../../includes/class-markers.php';
 require __DIR__ . '/../../includes/class-ip.php';
 require __DIR__ . '/../../includes/class-token.php';
 require __DIR__ . '/../../includes/class-preselect.php';
+require __DIR__ . '/../../includes/class-email-look.php'; // 2.27.0: Email_Look::accent().
 
 use EstrategiaWeb\Forms\Ip;
 use EstrategiaWeb\Forms\Markers;
@@ -171,6 +172,16 @@ $dossier_cases = array(
 		'negative'    => \EstrategiaWeb\Forms\Definitions::thanks_page( array( 'success_page' => -3 ), '' ),
 		'dossier'     => \EstrategiaWeb\Forms\Definitions::thanks_page( array( 'success_page' => 42, 'dossier' => true ), '' ),
 		'has_target'  => \EstrategiaWeb\Forms\Definitions::thanks_page( array( 'success_page' => 42 ), 'https://example.com/?dossier=x' ),
+	),
+	// 2.27.0: the emails' colour.
+	'accent'         => array(
+		'primary'      => \EstrategiaWeb\Forms\Email_Look::accent( array( array( 'slug' => 'base', 'color' => '#ffffff' ), array( 'slug' => 'primary', 'color' => '#C8102E' ), array( 'slug' => 'contrast', 'color' => '#14213d' ) ) ),
+		'contrast'     => \EstrategiaWeb\Forms\Email_Look::accent( array( array( 'slug' => 'contrast', 'color' => '#14213d' ) ) ),
+		'short_hex'    => \EstrategiaWeb\Forms\Email_Look::accent( array( array( 'slug' => 'primary', 'color' => '#c00' ) ) ),
+		'variable'     => \EstrategiaWeb\Forms\Email_Look::accent( array( array( 'slug' => 'primary', 'color' => 'var(--x)' ), array( 'slug' => 'contrast', 'color' => '#14213d' ) ) ),
+		'gradient'     => \EstrategiaWeb\Forms\Email_Look::accent( array( array( 'slug' => 'primary', 'color' => 'linear-gradient(#000,#fff)' ) ) ),
+		'none'         => \EstrategiaWeb\Forms\Email_Look::accent( array() ),
+		'other_slugs'  => \EstrategiaWeb\Forms\Email_Look::accent( array( array( 'slug' => 'accent', 'color' => '#fdf1c7' ) ) ),
 	),
 	// 2.26.0: af-if-sent / af-if-not-sent.
 	'visibility'     => array(

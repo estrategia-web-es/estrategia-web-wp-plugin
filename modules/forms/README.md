@@ -286,6 +286,15 @@ plain-text version as the alternative. The template is
 touching the plugin** by copying it to `<theme>/estrategia-web-forms/email.php`
 (child or parent).
 
+Since 2.27.0 it looks like the site **without configuring anything**
+([includes/class-email-look.php](includes/class-email-look.php)): the site's
+logo centred on top, a thin band and the links in the theme's «primary»
+colour (else «contrast», else dark grey), and a footer with the site's name,
+the footer text of Settings and the site's address. The logo goes as a PNG
+copy made once in `uploads/estrategia-web-forms/` (Outlook for Windows does
+not show WebP); a site without a logo gets its name in text. Templates per
+form, and colours of its own, are for later.
+
 ## How a child theme uses it
 
 Nothing to code: install the plugin and use the blocks. To style it:

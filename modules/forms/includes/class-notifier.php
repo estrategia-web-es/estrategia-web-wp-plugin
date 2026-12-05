@@ -322,6 +322,10 @@ final class Notifier {
 		}
 		$footer    = Settings::text( 'email_footer', $lang );
 		$site_name = wp_specialchars_decode( (string) get_option( 'blogname' ), ENT_QUOTES );
+		// 2.27.0 (Email_Look): what a theme's own copy of the template may also use.
+		$logo_url = Email_Look::logo_url();
+		$accent   = Email_Look::site_accent();
+		$home_url = home_url( '/' );
 		ob_start();
 		include $template;
 		return (string) ob_get_clean();
