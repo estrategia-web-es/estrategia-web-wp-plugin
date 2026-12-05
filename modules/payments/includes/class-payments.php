@@ -5,7 +5,6 @@ namespace EstrategiaWeb\Payments;
 defined( 'ABSPATH' ) || exit;
 
 use EstrategiaWeb\Forms\Definitions;
-use EstrategiaWeb\Forms\Markers;
 use EstrategiaWeb\Forms\Notifier;
 use EstrategiaWeb\Forms\Rest as Forms_Rest;
 use EstrategiaWeb\Forms\Submissions;
@@ -94,20 +93,6 @@ final class Payments {
 	}
 
 	/**
-	 * The amount from the values, by the form's settings.
-	 *
-	 * @return array{cents: int|null, error: string|null}
-	 */
-	public static function amount_of( array $p, array $values ): array {
-		return Rules::amount(
-			(string) ( $values[ $p['amount_field'] ?? '' ] ?? '' ),
-			(string) ( $values[ $p['other_field'] ?? '' ] ?? '' ),
-			(float) ( $p['min'] ?? 1 ),
-			(float) ( $p['max'] ?? 0 )
-		);
-	}
-
-	/**
 	 * On «estrategia_web_forms_errors»: the amount, checked before anything is stored.
 	 *
 	 * @param array<string, string> $errors
@@ -117,30 +102,33 @@ final class Payments {
 		if ( ! $p ) {
 			return $errors;
 		}
-		$amount_field = (string) ( $p['amount_field'] ?? '' );
-		$other_field  = '' !== (string) ( $p['other_field'] ?? '' ) ? (string) $p['other_field'] : $amount_field;
-		if ( '' === $amount_field || ! self::ready( (string) $p['provider'] ) || ! in_array( (string) $p['currency'], Rules::CURRENCIES, true ) ) {
-			$errors[ '' !== $amount_field ? $amount_field : '_form' ] = __( 'Payments are not available right now. Please try again later.', 'estrategiaweb-toolkit' );
+		$problem = Rules::amount_problem( $p, $values, self::ready( (string) $p['provider'] ) );
+		if ( ! $problem ) {
 			return $errors;
 		}
-		$amount = self::amount_of( $p, $values );
-		switch ( $amount['error'] ) {
-			case 'missing':
-				$chose_other = null === Rules::number( (string) ( $values[ $amount_field ] ?? '' ) ) && '' !== (string) ( $values[ $amount_field ] ?? '' );
-				$errors[ $chose_other ? $other_field : $amount_field ] = $chose_other ? __( 'Write the amount.', 'estrategiaweb-toolkit' ) : __( 'Choose an amount.', 'estrategiaweb-toolkit' );
+		$limit = Rules::format_amount( $problem['limit'], (string) $p['currency'] );
+		switch ( $problem['code'] ) {
+			case 'unavailable':
+				$message = __( 'Payments are not available right now. Please try again later.', 'estrategiaweb-toolkit' );
 				break;
-			case 'invalid':
-				$errors[ $other_field ] = __( 'Write the amount as a number, for example 20.', 'estrategiaweb-toolkit' );
+			case 'write':
+				$message = __( 'Write the amount.', 'estrategiaweb-toolkit' );
+				break;
+			case 'choose':
+				$message = __( 'Choose an amount.', 'estrategiaweb-toolkit' );
 				break;
 			case 'below':
 				/* translators: %s: the minimum amount, such as «1,00 €». */
-				$errors[ $other_field ] = sprintf( __( 'The minimum is %s.', 'estrategiaweb-toolkit' ), Rules::format_amount( (int) round( (float) $p['min'] * 100 ), (string) $p['currency'] ) );
+				$message = sprintf( __( 'The minimum is %s.', 'estrategiaweb-toolkit' ), $limit );
 				break;
 			case 'above':
 				/* translators: %s: the maximum amount, such as «10.000,00 €». */
-				$errors[ $other_field ] = sprintf( __( 'The maximum is %s.', 'estrategiaweb-toolkit' ), Rules::format_amount( (int) round( (float) $p['max'] * 100 ), (string) $p['currency'] ) );
+				$message = sprintf( __( 'The maximum is %s.', 'estrategiaweb-toolkit' ), $limit );
 				break;
+			default:
+				$message = __( 'Write the amount as a number, for example 20.', 'estrategiaweb-toolkit' );
 		}
+		$errors[ $problem['field'] ] = $message;
 		return $errors;
 	}
 
@@ -153,23 +141,22 @@ final class Payments {
 		if ( ! $p ) {
 			return $target;
 		}
-		$amount = self::amount_of( $p, $values );
-		if ( null === $amount['cents'] ) {
-			return $target; // errors() already refused it; unreachable unless a filter changed the values.
-		}
-		$payment = Store::create(
+		$row = Rules::payment_row(
+			$p,
+			$values,
 			array(
-				'provider'      => (string) $p['provider'],
-				'mode'          => 'fake' === $p['provider'] ? 'test' : Settings::mode(),
-				'amount'        => (int) $amount['cents'],
-				'currency'      => (string) $p['currency'],
-				'concept'       => Rules::concept( (string) $p['concept_prefix'], (string) ( $values[ $p['concept_field'] ?? '' ] ?? '' ), (string) $definition['title'] ),
+				'title'         => (string) $definition['title'],
 				'form_id'       => (string) $definition['form_id'],
+				'lang'          => (string) $definition['lang'],
 				'submission_id' => $submission_id,
 				'page_url'      => $page_url,
-				'lang'          => (string) $definition['lang'],
-			)
+			),
+			Settings::mode()
 		);
+		if ( ! $row ) {
+			return $target; // errors() already refused it; unreachable unless a filter changed the values.
+		}
+		$payment = Store::create( $row );
 		return $payment ? add_query_arg( 'p', $payment['token'], rest_url( self::NS . '/payments/go' ) ) : $target;
 	}
 
@@ -289,15 +276,7 @@ final class Payments {
 		 *                    form_id, submission_id (the ORIGIN: read what was consented there), reference…
 		 */
 		do_action( 'estrategia_web_payment_paid', $paid );
-		Notifier::send_event(
-			(int) $paid['submission_id'],
-			'paid',
-			array(
-				Markers::PAYMENT_AMOUNT    => Rules::format_amount( (int) $paid['amount'], (string) $paid['currency'] ),
-				Markers::PAYMENT_CONCEPT   => (string) $paid['concept'],
-				Markers::PAYMENT_REFERENCE => (string) $paid['reference'],
-			)
-		);
+		Notifier::send_event( (int) $paid['submission_id'], 'paid', Rules::paid_markers( $paid ) );
 		return true;
 	}
 
@@ -309,17 +288,14 @@ final class Payments {
 	 * @param string $way ok | cancel | unavailable | '' (the go address used again after the end).
 	 */
 	private static function back_to_form( array $payment, string $way ): \WP_REST_Response {
-		$state = (string) $payment['state'];
-		if ( 'paid' === $state ) {
-			return Forms_Rest::respond( false, (string) $payment['page_url'], (string) $payment['form_id'], 200, 'ok', __( 'Thank you! Your payment has been received.', 'estrategiaweb-toolkit' ) );
-		}
-		if ( 'ok' === $way && 'pending' === $state ) {
-			return Forms_Rest::respond( false, (string) $payment['page_url'], (string) $payment['form_id'], 200, 'ok', __( 'Thank you. We are confirming your payment with the bank; it only takes a moment.', 'estrategiaweb-toolkit' ) );
-		}
-		$message = 'unavailable' === $way
-			? __( 'The payment page could not be opened and nothing has been charged. Please try again in a few minutes.', 'estrategiaweb-toolkit' )
-			: __( 'The payment was not completed and nothing has been charged. You can try again.', 'estrategiaweb-toolkit' );
-		return Forms_Rest::respond( false, (string) $payment['page_url'], (string) $payment['form_id'], 200, 'payment_' . ( '' !== $way ? $way : $state ), $message, array(), self::values_of( $payment ) );
+		$land     = Rules::landing( (string) $payment['state'], $way );
+		$messages = array(
+			'paid'          => __( 'Thank you! Your payment has been received.', 'estrategiaweb-toolkit' ),
+			'confirming'    => __( 'Thank you. We are confirming your payment with the bank; it only takes a moment.', 'estrategiaweb-toolkit' ),
+			'unavailable'   => __( 'The payment page could not be opened and nothing has been charged. Please try again in a few minutes.', 'estrategiaweb-toolkit' ),
+			'not_completed' => __( 'The payment was not completed and nothing has been charged. You can try again.', 'estrategiaweb-toolkit' ),
+		);
+		return Forms_Rest::respond( false, (string) $payment['page_url'], (string) $payment['form_id'], 200, $land['result'], $messages[ $land['message'] ], array(), $land['refill'] ? self::values_of( $payment ) : array() );
 	}
 
 	/** What the visitor typed, from the payment's submission (to fill the form again). */

@@ -1,4 +1,17 @@
-// NIVEL: 2 — Playground WordPress. NOT LEVEL 1 BECAUSE: what is tested is the whole way of a payment as WordPress serves it — forms' submit endpoint asking the module through its two filters, the row the module writes, the «go» and «return» redirects, the fake provider's page on template_redirect, the «paid» notifications sent by Notifier::send_event() from the stored submission, forms' result message on the way back and the admin list. The decisions it relies on (amount, states, Stripe's signature) are level 1 in pure.test.mjs.
+// NIVEL: BANCO DE TRABAJO — not a test the runner discovers (no «.test.mjs»): the whole way of a payment as WordPress serves it, run BY HAND before a pull request that touches payments.
+//
+//     node tests/run.mjs --serve                          (in another terminal: the test WordPress)
+//     node modules/payments/tests/flow-playground.mjs     4 cases, ~15 s
+//
+// WHY IT IS NOT IN THE BATTERY (David, 05-12-2026, third case of «OVER THE BUDGET…» in
+// tests/test-budget.test.mjs): as a level 2 file it took the budget to 59 of 58, and the budget is
+// not raised. Every DECISION it relied on went to level 1 (pure.test.mjs: amount_problem,
+// payment_row, landing, paid_markers, can_move, Stripe's signature and events), so what is left here
+// only exists with WordPress: forms' submit endpoint asking the module through its two filters, the
+// guarded UPDATE that lets only one notice win, the «go» and «return» redirects, the fake provider's
+// page on template_redirect, Notifier::send_event() from the stored submission and the admin list.
+// Who runs it: whoever touches modules/payments or the forms filters it hooks into, and says in the
+// pull request that it passed. It exits 1 if a case fails.
 //
 // With the FAKE provider (includes/class-fake.php; ESTRATEGIA_WEB_PAYMENTS_FAKE is defined in
 // tests/wp/estrategia-web-test-env.php) and without a browser: every request is crafted, as the

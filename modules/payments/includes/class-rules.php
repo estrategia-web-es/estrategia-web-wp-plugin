@@ -13,6 +13,15 @@ defined( 'ABSPATH' ) || exit;
  *   can_move()      the state machine: pending → paid | failed | cancelled; paid is final
  *   format_amount() cents → «5,00 €», for the notifications
  *   stripe_*()      the Checkout session's parameters, the webhook's signature, what an event means
+ *   amount_problem() which error, under which field; payment_row() the row a submission creates;
+ *   landing()       the message back on the form's page; paid_markers() the «paid» notification's values
+ *
+ * WHY THE FLOW'S DECISIONS ARE HERE TOO (05-12-2026): the expensive-test
+ * budget (tests/test-budget.test.mjs, «OVER THE BUDGET…») is not raised.
+ * Payments.php only asks WordPress, calls these and writes; what only exists
+ * with WordPress (the filters, the redirects, the guarded UPDATE, the admin
+ * list) is checked by the workbench tests/flow-playground.mjs, by hand,
+ * before a pull request.
  *
  * How to maintain:
  * - Who and when: whoever adds a provider adds its pure part here (its
@@ -237,6 +246,101 @@ final class Rules {
 		return array(
 			'outcome'   => 'paid' === ( $session['payment_status'] ?? '' ) ? 'paid' : ( 'expired' === ( $session['status'] ?? '' ) ? 'cancelled' : null ),
 			'reference' => (string) ( $session['payment_intent'] ?? $session['id'] ?? '' ),
+		);
+	}
+
+	/**
+	 * What is wrong with the amount of a submission, and UNDER WHICH FIELD it
+	 * is said; null if nothing. Payments::errors() only puts the words to the code.
+	 *
+	 * @param array $p     The form's payment settings (Definitions::payment_settings()).
+	 * @param bool  $ready Whether its provider can take a payment now (Payments::ready()).
+	 * @return array{field: string, code: string, limit: int}|null code: unavailable | choose | write | invalid | below | above;
+	 *                                                              limit: the minimum or maximum in cents, for below and above.
+	 */
+	public static function amount_problem( array $p, array $values, bool $ready ): ?array {
+		$amount_field = (string) ( $p['amount_field'] ?? '' );
+		$other_field  = '' !== (string) ( $p['other_field'] ?? '' ) ? (string) $p['other_field'] : $amount_field;
+		if ( '' === $amount_field || ! $ready || ! in_array( (string) ( $p['currency'] ?? '' ), self::CURRENCIES, true ) ) {
+			return array( 'field' => '' !== $amount_field ? $amount_field : '_form', 'code' => 'unavailable', 'limit' => 0 );
+		}
+		$choice = (string) ( $values[ $amount_field ] ?? '' );
+		$amount = self::amount( $choice, (string) ( $values[ $p['other_field'] ?? '' ] ?? '' ), (float) ( $p['min'] ?? 1 ), (float) ( $p['max'] ?? 0 ) );
+		switch ( $amount['error'] ) {
+			case null:
+				return null;
+			case 'missing':
+				// An option without a number («Otra cantidad») was chosen: what is missing is the other field.
+				return null === self::number( $choice ) && '' !== $choice
+					? array( 'field' => $other_field, 'code' => 'write', 'limit' => 0 )
+					: array( 'field' => $amount_field, 'code' => 'choose', 'limit' => 0 );
+			case 'below':
+				return array( 'field' => $other_field, 'code' => 'below', 'limit' => (int) round( (float) $p['min'] * 100 ) );
+			case 'above':
+				return array( 'field' => $other_field, 'code' => 'above', 'limit' => (int) round( (float) $p['max'] * 100 ) );
+			default:
+				return array( 'field' => $other_field, 'code' => 'invalid', 'limit' => 0 );
+		}
+	}
+
+	/**
+	 * The row of a new payment, the amount recomputed from the values (never
+	 * carried over from the check before); null if the amount is not valid.
+	 *
+	 * @param array  $origin title, form_id, lang (of the definition), submission_id, page_url.
+	 * @param string $mode   The site's mode (test | live). The fake provider is always «test».
+	 */
+	public static function payment_row( array $p, array $values, array $origin, string $mode ): ?array {
+		$amount = self::amount(
+			(string) ( $values[ $p['amount_field'] ?? '' ] ?? '' ),
+			(string) ( $values[ $p['other_field'] ?? '' ] ?? '' ),
+			(float) ( $p['min'] ?? 1 ),
+			(float) ( $p['max'] ?? 0 )
+		);
+		if ( null === $amount['cents'] ) {
+			return null;
+		}
+		return array(
+			'provider'      => (string) $p['provider'],
+			'mode'          => 'fake' === $p['provider'] ? 'test' : $mode,
+			'amount'        => (int) $amount['cents'],
+			'currency'      => (string) $p['currency'],
+			'concept'       => self::concept( (string) ( $p['concept_prefix'] ?? '' ), (string) ( $values[ $p['concept_field'] ?? '' ] ?? '' ), (string) ( $origin['title'] ?? '' ) ),
+			'form_id'       => (string) ( $origin['form_id'] ?? '' ),
+			'submission_id' => (int) ( $origin['submission_id'] ?? 0 ),
+			'page_url'      => (string) ( $origin['page_url'] ?? '' ),
+			'lang'          => (string) ( $origin['lang'] ?? '' ),
+		);
+	}
+
+	/**
+	 * Where the visitor lands back on the form's page: forms' result code,
+	 * which message, and whether what they typed is filled in again (only when
+	 * it was not paid, so they can try again without retyping).
+	 *
+	 * @param string $way ok | cancel | unavailable | '' (the «go» address used again after the end).
+	 * @return array{result: string, message: string, refill: bool} message: paid | confirming | unavailable | not_completed.
+	 */
+	public static function landing( string $state, string $way ): array {
+		if ( 'paid' === $state ) {
+			return array( 'result' => 'ok', 'message' => 'paid', 'refill' => false );
+		}
+		if ( 'ok' === $way && 'pending' === $state ) {
+			return array( 'result' => 'ok', 'message' => 'confirming', 'refill' => false );
+		}
+		return array(
+			'result'  => 'payment_' . ( '' !== $way ? $way : $state ),
+			'message' => 'unavailable' === $way ? 'unavailable' : 'not_completed',
+			'refill'  => true,
+		);
+	}
+
+	/** The values of the payment markers in the «paid» notifications (forms' Markers::PAYMENT_*). */
+	public static function paid_markers( array $payment ): array {
+		return array(
+			'payment_amount'    => self::format_amount( (int) $payment['amount'], (string) $payment['currency'] ),
+			'payment_concept'   => (string) $payment['concept'],
+			'payment_reference' => (string) $payment['reference'],
 		);
 	}
 }

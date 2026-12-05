@@ -56,8 +56,53 @@ foreach ( Rules::STATES as $from ) {
 	}
 }
 
+// The flow's decisions (05-12-2026: they left the level 2 flow test, see tests/flow-playground.mjs).
+$form    = array(
+	'enabled'        => true,
+	'provider'       => 'stripe',
+	'amount_field'   => 'importe',
+	'other_field'    => 'otra_cantidad',
+	'concept_prefix' => 'Aportación',
+	'concept_field'  => 'nombre',
+	'currency'       => 'EUR',
+	'min'            => 1,
+	'max'            => 500,
+);
+$problem = static fn( array $values, bool $ready = true, array $change = array() ) => Rules::amount_problem( $change + $form, $values, $ready );
+$origin  = array( 'title' => 'Aportación', 'form_id' => 'aportacion', 'lang' => 'es', 'submission_id' => 7, 'page_url' => 'https://x.test/aportar/' );
+$flow    = array(
+	'problem' => array(
+		'fine'          => $problem( array( 'importe' => 'Otra cantidad', 'otra_cantidad' => '20,50' ) ),
+		'other_empty'   => $problem( array( 'importe' => 'Otra cantidad', 'otra_cantidad' => '' ) ),
+		'nothing'       => $problem( array( 'importe' => '', 'otra_cantidad' => '' ) ),
+		'text'          => $problem( array( 'importe' => 'Otra cantidad', 'otra_cantidad' => 'veinte' ) ),
+		'over'          => $problem( array( 'importe' => 'Otra cantidad', 'otra_cantidad' => '501' ) ),
+		'under'         => $problem( array( 'importe' => 'Otra cantidad', 'otra_cantidad' => '0,50' ) ),
+		'not_ready'     => $problem( array( 'importe' => '5 €' ), false ),
+		'bad_currency'  => $problem( array( 'importe' => '5 €' ), true, array( 'currency' => 'JPY' ) ),
+		'no_field'      => $problem( array( 'importe' => '5 €' ), true, array( 'amount_field' => '' ) ),
+		'no_other'      => $problem( array( 'importe' => 'Otra cantidad' ), true, array( 'other_field' => '' ) ),
+	),
+	'row'     => array(
+		'other'   => Rules::payment_row( $form, array( 'importe' => 'Otra cantidad', 'otra_cantidad' => '20,50', 'nombre' => ' Ana  Pérez ' ), $origin, 'live' ),
+		'option'  => Rules::payment_row( $form, array( 'importe' => '5 €', 'otra_cantidad' => '400', 'nombre' => '' ), $origin, 'test' ),
+		'fake'    => Rules::payment_row( array( 'provider' => 'fake' ) + $form, array( 'importe' => '5 €' ), $origin, 'live' ),
+		'invalid' => Rules::payment_row( $form, array( 'importe' => 'Otra cantidad', 'otra_cantidad' => '501' ), $origin, 'live' ),
+	),
+	'landing' => array(
+		'paid'            => Rules::landing( 'paid', 'ok' ),
+		'paid_cancel'     => Rules::landing( 'paid', 'cancel' ),
+		'pending_ok'      => Rules::landing( 'pending', 'ok' ),
+		'cancelled'       => Rules::landing( 'cancelled', 'cancel' ),
+		'unavailable'     => Rules::landing( 'pending', 'unavailable' ),
+		'go_again_failed' => Rules::landing( 'failed', '' ),
+	),
+	'markers' => Rules::paid_markers( array( 'amount' => 2050, 'currency' => 'EUR', 'concept' => 'Aportación Ana Pérez', 'reference' => 'pi_1' ) ),
+);
+
 echo json_encode(
 	array(
+		'flow'    => $flow,
 		'amount'  => array(
 			'option'          => $amount( '5 €' ),
 			'option_decimals' => $amount( '2,50 €' ),

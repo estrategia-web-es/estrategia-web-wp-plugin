@@ -10,6 +10,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
+import fs from "node:fs";
 
 const r = spawnSync("php", [path.join(import.meta.dirname, "php", "pure.php")], { encoding: "utf8" });
 assert.equal(r.status, 0, "php did not run: " + (r.error?.message || r.stderr || r.stdout));
@@ -105,4 +106,50 @@ test("Stripe session read on the way back: paid, still open, expired", () => {
     open: { outcome: null, reference: "cs_test_1" },
     expired: { outcome: "cancelled", reference: "cs_test_1" },
   });
+});
+
+// The flow's decisions (05-12-2026). They were checked by a level 2 test that would have taken the budget to 59 of 58;
+// here they cost nothing, and only what needs WordPress is left to the workbench tests/flow-playground.mjs.
+const at = (field, code, limit = 0) => ({ field, code, limit });
+
+test("amount_problem: the error goes under the field the visitor has to fix, before anything is stored", () => {
+  const p = out.flow.problem;
+  assert.equal(p.fine, null);
+  assert.deepEqual(p.other_empty, at("otra_cantidad", "write"), "«Otra cantidad» and nothing typed: under the field to fill");
+  assert.deepEqual(p.nothing, at("importe", "choose"));
+  assert.deepEqual(p.text, at("otra_cantidad", "invalid"));
+  assert.deepEqual(p.over, at("otra_cantidad", "above", 50000), "the limit in cents, for «The maximum is 500,00 €»");
+  assert.deepEqual(p.under, at("otra_cantidad", "below", 100));
+  assert.deepEqual(p.not_ready, at("importe", "unavailable"), "a provider without keys refuses, it does not store a payment nobody can pay");
+  assert.deepEqual(p.bad_currency, at("importe", "unavailable"), "a currency without two decimals is refused, never charged ×100");
+  assert.deepEqual(p.no_field, at("_form", "unavailable"));
+  assert.deepEqual(p.no_other, at("importe", "write"), "no other field configured: the error stays on the amount field");
+});
+
+test("payment_row: the amount recomputed, the concept, the origin; the fake provider is always «test»", () => {
+  const r = out.flow.row;
+  assert.deepEqual(r.other, { provider: "stripe", mode: "live", amount: 2050, currency: "EUR", concept: "Aportación Ana Pérez", form_id: "aportacion", submission_id: 7, page_url: "https://x.test/aportar/", lang: "es" });
+  assert.equal(r.option.amount, 500, "«5 €» wins over the 400 left typed in «other»");
+  assert.equal(r.option.concept, "Aportación");
+  assert.equal(r.option.mode, "test");
+  assert.equal(r.fake.mode, "test", "the fake provider never counts as live money, whatever the site's mode");
+  assert.equal(r.invalid, null, "an amount out of limits creates no payment");
+});
+
+test("landing: thanks when paid, «confirming» when Stripe has not said yet, and the form filled in again only when it was not paid", () => {
+  const l = out.flow.landing;
+  assert.deepEqual(l.paid, { result: "ok", message: "paid", refill: false });
+  assert.deepEqual(l.paid_cancel, l.paid, "paid is final: a late «cancel» on the way back still thanks");
+  assert.deepEqual(l.pending_ok, { result: "ok", message: "confirming", refill: false }, "«r=ok» alone never says paid");
+  assert.deepEqual(l.cancelled, { result: "payment_cancel", message: "not_completed", refill: true });
+  assert.deepEqual(l.unavailable, { result: "payment_unavailable", message: "unavailable", refill: true });
+  assert.deepEqual(l.go_again_failed, { result: "payment_failed", message: "not_completed", refill: true });
+});
+
+test("paid_markers: amount formatted, concept and reference, under forms' marker names", () => {
+  assert.deepEqual(out.flow.markers, { payment_amount: "20,50 €", payment_concept: "Aportación Ana Pérez", payment_reference: "pi_1" });
+  const markers = fs.readFileSync(path.join(import.meta.dirname, "..", "..", "forms", "includes", "class-markers.php"), "utf8");
+  for (const name of Object.keys(out.flow.markers)) {
+    assert.match(markers, new RegExp(`PAYMENT_\\w+\\s*=\\s*'${name}'`), `forms' Markers declares «${name}»: a rename there would leave the notification's {{${name}}} empty`);
+  }
 });

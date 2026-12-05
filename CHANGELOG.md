@@ -40,6 +40,13 @@ on 04-12-2026, and its rules in the header of `modules/payments/module.php`:
   wp-config.php, never on a real site) tests the whole flow without a bank.
 - Out of scope: refunds, recurring payments, invoices, Stripe Connect;
   Redsys (BBVA) will be the second provider.
+- **Tests: no new expensive test** (the budget stays at 58; David,
+  05-12-2026: «el tope está para eso, para no superarlo»). Every decision of
+  the flow is a pure function in `Rules` checked at level 1
+  (`modules/payments/tests/pure.test.mjs`, 12 cases, each seen red with a
+  mutation); the whole flow on a real WordPress is the workbench
+  `modules/payments/tests/flow-playground.mjs`, run by hand before a pull
+  request (4 of 4).
 
 ## 2.23.1 — 03-12-2026 (wp estrategia sembrar: what the first pilot found)
 
