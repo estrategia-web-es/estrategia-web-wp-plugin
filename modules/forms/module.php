@@ -55,6 +55,7 @@ require_once __DIR__ . '/includes/class-choices.php'; // 2.22.0: the Checkboxes 
 require_once __DIR__ . '/includes/class-validator.php';
 require_once __DIR__ . '/includes/class-files.php'; // 2.11.0: the File field, stored outside the web.
 require_once __DIR__ . '/includes/class-dossier.php'; // 2.11.0: dossier mode, a submission the sender can complete later.
+require_once __DIR__ . '/includes/class-email-look.php'; // 2.27.0: logo, colour and footer of the emails.
 require_once __DIR__ . '/includes/class-notifier.php';
 require_once __DIR__ . '/includes/class-blocks.php';
 require_once __DIR__ . '/includes/class-form-post-type.php'; // 2.0.0: the form as a post of its own (eweb_form).
