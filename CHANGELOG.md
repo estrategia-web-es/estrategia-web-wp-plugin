@@ -9,6 +9,45 @@ The history of the forms up to their 1.0.0 is in
 [modules/forms/CHANGELOG.md](modules/forms/CHANGELOG.md), and that of the
 four blocks, in the theme README (armazon-wp-padre, «Versions»).
 
+## 2.24.0 — 04-12-2026 (payments module: a form that charges, with Stripe)
+
+**What each site must do:** nothing. The module is off by default; a site
+that charges turns it on, pastes Stripe's keys in Estrategia Web › Settings ›
+Payments and creates the webhook endpoint the tab shows.
+
+Born with España Coopera's contribution form. The design, agreed with David
+on 04-12-2026, and its rules in the header of `modules/payments/module.php`:
+
+- **Stripe Checkout**, Stripe's own page, reached by redirection: the card
+  never touches the site. Two calls with `wp_remote_*`, no SDK.
+- **The server decides the amount and the state.** The amount is recomputed
+  from the definition and the values (an option «5 €», or «Otra cantidad» and
+  the other field), within the form's limits. A payment becomes paid only from
+  Stripe: its signed webhook, or the session read with the secret key when the
+  visitor comes back. **Paid is final** (`Rules::can_move`), and only the call
+  that made it paid sends the notifications (`Store::move`, one guarded UPDATE).
+- **Forms** gets a «Payment» panel on the form block (gateway, amount field,
+  «other amount» field, concept prefix + concept field, email field, limits),
+  a fourth «Send it» choice, **«When the payment is confirmed»** (`paid`, which
+  «Both» does NOT include), the markers `{{payment_amount}}`,
+  `{{payment_concept}}` and `{{payment_reference}}`, two filters
+  (`estrategia_web_forms_errors`, `estrategia_web_forms_redirect`) and
+  `Notifier::send_event()`. Definition format 4; a format-3 snapshot is a form
+  that does not charge.
+- For themes: `do_action( 'estrategia_web_payment_paid', $payment )` once per
+  payment, and `Payments\Store::totals( $form_id )`.
+- A **fake provider** (`define( 'ESTRATEGIA_WEB_PAYMENTS_FAKE', true )` in
+  wp-config.php, never on a real site) tests the whole flow without a bank.
+- Out of scope: refunds, recurring payments, invoices, Stripe Connect;
+  Redsys (BBVA) will be the second provider.
+- **Tests: no new expensive test** (the budget stays at 58; David,
+  05-12-2026: «el tope está para eso, para no superarlo»). Every decision of
+  the flow is a pure function in `Rules` checked at level 1
+  (`modules/payments/tests/pure.test.mjs`, 12 cases, each seen red with a
+  mutation); the whole flow on a real WordPress is the workbench
+  `modules/payments/tests/flow-playground.mjs`, run by hand before a pull
+  request (4 of 4).
+
 ## 2.23.1 — 03-12-2026 (wp estrategia sembrar: what the first pilot found)
 
 **What each site must do:** nothing. A site that moves to `sembrar` now asks

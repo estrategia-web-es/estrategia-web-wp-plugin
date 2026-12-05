@@ -178,45 +178,50 @@ msgstr "Newsletter"
 
 #: includes/admin/module-strings.php:30
 msgctxt "module name"
+msgid "Payments"
+msgstr "Zahlungen"
+
+#: includes/admin/module-strings.php:31
+msgctxt "module name"
 msgid "Redirects"
 msgstr "Weiterleitungen"
 
-#: includes/admin/module-strings.php:31
+#: includes/admin/module-strings.php:32
 msgctxt "module name"
 msgid "Security headers"
 msgstr "Sicherheits-Header"
 
-#: includes/admin/module-strings.php:32
+#: includes/admin/module-strings.php:33
 msgctxt "module name"
 msgid "Site Health checks"
 msgstr "Website-Zustand-Prüfungen"
 
-#: includes/admin/module-strings.php:33
+#: includes/admin/module-strings.php:34
 msgctxt "module name"
 msgid "Company data"
 msgstr "Firmendaten"
 
-#: includes/admin/module-strings.php:34
+#: includes/admin/module-strings.php:35
 msgctxt "module name"
 msgid "Social networks"
 msgstr "Soziale Netzwerke"
 
-#: includes/admin/module-strings.php:35
+#: includes/admin/module-strings.php:36
 msgctxt "module name"
 msgid "Image uploads"
 msgstr "Bild-Uploads"
 
-#: includes/admin/module-strings.php:36
+#: includes/admin/module-strings.php:37
 msgctxt "module name"
 msgid "WebP images"
 msgstr "WebP-Bilder"
 
-#: includes/admin/module-strings.php:37
+#: includes/admin/module-strings.php:38
 msgctxt "module name"
 msgid "WhatsApp button"
 msgstr "WhatsApp-Button"
 
-#: includes/admin/module-strings.php:40
+#: includes/admin/module-strings.php:41
 msgctxt "module description"
 msgid ""
 "Image or code banners by zone and dates, with daily views and clicks, and "
@@ -225,7 +230,7 @@ msgstr ""
 "Bild- oder Code-Banner nach Bereich und Zeitraum, mit täglichen Ansichten "
 "und Klicks sowie Migration von AdRotate."
 
-#: includes/admin/module-strings.php:41
+#: includes/admin/module-strings.php:42
 msgctxt "module description"
 msgid ""
 "When a published post's fields change without going through the editor (a "
@@ -238,7 +243,7 @@ msgstr ""
 "Funktion die Seite dieses Beitrags im Cache-Plugin der Website: SiteGround, "
 "WP Rocket, LiteSpeed, W3 Total Cache oder WP Super Cache."
 
-#: includes/admin/module-strings.php:42
+#: includes/admin/module-strings.php:43
 msgctxt "module description"
 msgid ""
 "Carousel block: a horizontal scrolling row of any blocks (or the posts of a "
@@ -249,7 +254,7 @@ msgstr ""
 "der Beiträge eines Abfrage-Loops) mit Pfeilen, optionalen Punkten, "
 "Endlosschleife und automatischer Wiedergabe nur auf Wunsch."
 
-#: includes/admin/module-strings.php:43
+#: includes/admin/module-strings.php:44
 msgctxt "module description"
 msgid ""
 "Turns comments off everywhere: closed on every post, no Comments menu, "
@@ -260,7 +265,7 @@ msgstr ""
 "„Kommentare“, kein Dashboard-Widget und kein Eintrag in der Werkzeugleiste, "
 "keine Kommentar-Blöcke auf der Website und keine Kommentar-Feeds."
 
-#: includes/admin/module-strings.php:44
+#: includes/admin/module-strings.php:45
 msgctxt "module description"
 msgid ""
 "Own cookie consent notice (Accept / Reject / Settings with declarable "
@@ -274,7 +279,7 @@ msgstr ""
 "befüllte Cookie-Liste und ein Cookie-Tabellen-Block für die Cookie-"
 "Richtlinie."
 
-#: includes/admin/module-strings.php:45
+#: includes/admin/module-strings.php:46
 msgctxt "module description"
 msgid ""
 "Build your own content types, taxonomies and fields from the panel (or start "
@@ -285,7 +290,7 @@ msgstr ""
 "starten Sie mit einem Template: Kunden, Testimonials, Standorte, Projekte, "
 "Portfolio), inklusive generiertem Editor-Panel, Block Bindings und WPML."
 
-#: includes/admin/module-strings.php:46
+#: includes/admin/module-strings.php:47
 msgctxt "module description"
 msgid ""
 "Links to another domain open in a new tab, with rel=\"noopener\" and a "
@@ -295,7 +300,7 @@ msgstr ""
 "rel=\"noopener\" und einem versteckten „(öffnet in einem neuen Tab)“ für "
 "Screenreader."
 
-#: includes/admin/module-strings.php:47
+#: includes/admin/module-strings.php:48
 msgctxt "module description"
 msgid ""
 "Publishes the page's FAQ accordions as schema.org FAQPage, inside Rank "
@@ -304,7 +309,7 @@ msgstr ""
 "Veröffentlicht die FAQ-Akkordeons der Seite als schema.org FAQPage, "
 "innerhalb des Graphen von Rank Math oder Yoast, falls vorhanden."
 
-#: includes/admin/module-strings.php:48
+#: includes/admin/module-strings.php:49
 msgctxt "module description"
 msgid ""
 "Featured images with a fixed width in px download a file of that size, and a "
@@ -315,7 +320,7 @@ msgstr ""
 "Größe, und ein Logo, dessen Alternativtext nur den daneben angezeigten Titel "
 "wiederholt, wird als dekorativ markiert."
 
-#: includes/admin/module-strings.php:49
+#: includes/admin/module-strings.php:50
 msgctxt "module description"
 msgid ""
 "Block-based forms with several email notifications made from templates, a "
@@ -325,7 +330,7 @@ msgstr ""
 "Templates, einem Protokoll von allem, was gesendet wurde, und WPML-"
 "Unterstützung."
 
-#: includes/admin/module-strings.php:50
+#: includes/admin/module-strings.php:51
 msgctxt "module description"
 msgid ""
 "Google Analytics 4, Google Ads (with an optional conversion for form "
@@ -336,7 +341,7 @@ msgstr ""
 "Einsendungen) und Google Tag Manager hinter dem Cookie-Hinweis, mit Consent "
 "Mode v2. Ein leeres Feld lädt nichts."
 
-#: includes/admin/module-strings.php:51
+#: includes/admin/module-strings.php:52
 msgctxt "module description"
 msgid ""
 "The «ES ▾» of the header: switches language to the same page, keyboard-"
@@ -346,7 +351,7 @@ msgstr ""
 "bedienbar und mit hreflang. Benötigt WPML; ohne WPML wird nichts angezeigt."
 
 #
-#: includes/admin/module-strings.php:52
+#: includes/admin/module-strings.php:53
 msgctxt "module description"
 msgid ""
 "Serves /llms.txt, the text AI assistants read to describe the site: "
@@ -358,7 +363,7 @@ msgstr ""
 "oder verfasst unter „Estrategia Web › Einstellungen › llms.txt“, mit WPML "
 "einer pro Sprache."
 
-#: includes/admin/module-strings.php:53
+#: includes/admin/module-strings.php:54
 msgctxt "module description"
 msgid ""
 "Tells search engines about the company and its locations with schema.org "
@@ -370,7 +375,7 @@ msgstr ""
 "Koordinaten), innerhalb des Graphen von Rank Math oder Yoast, falls "
 "vorhanden."
 
-#: includes/admin/module-strings.php:54
+#: includes/admin/module-strings.php:55
 msgctxt "module description"
 msgid ""
 "Two-click map block: a static image with the address; the Google Maps embed "
@@ -380,7 +385,7 @@ msgstr ""
 "eingebettete Google Maps-Karte lädt erst, wenn der Besucher sie anfordert "
 "(oder die Karten-Cookies akzeptiert hat)."
 
-#: includes/admin/module-strings.php:55
+#: includes/admin/module-strings.php:56
 msgctxt "module description"
 msgid ""
 "Matomo tracking code, cookieless or hybrid (no cookies until the visitor "
@@ -389,7 +394,7 @@ msgstr ""
 "Matomo-Tracking-Code, cookielos oder hybrid (keine Cookies, bis der Besucher "
 "Statistiken im Cookie-Hinweis akzeptiert)."
 
-#: includes/admin/module-strings.php:56
+#: includes/admin/module-strings.php:57
 msgctxt "module description"
 msgid ""
 "Runs the content migrations the site's child theme ships in its migraciones/ "
@@ -400,7 +405,7 @@ msgstr ""
 "Ordner migraciones/ mitbringt, jede nur einmal und nur über WP-CLI (das "
 "Deployment startet sie); das Dashboard warnt vor ausstehenden."
 
-#: includes/admin/module-strings.php:57
+#: includes/admin/module-strings.php:58
 msgctxt "module description"
 msgid ""
 "Choose the week's posts, preview the newsletter and copy its code or create "
@@ -410,7 +415,15 @@ msgstr ""
 "Vorschau an und kopieren Sie den Code oder legen Sie den Entwurf in "
 "Mailchimp an. Versendet nie."
 
-#: includes/admin/module-strings.php:58
+#: includes/admin/module-strings.php:59
+msgctxt "module description"
+msgid ""
+"A form can take a payment: after sending it, the visitor pays on the "
+"gateway's page (Stripe) and comes back. Notifications can wait for the "
+"payment."
+msgstr "Ein Formular kann eine Zahlung entgegennehmen: Nach dem Absenden zahlt der Besucher auf der Seite des Zahlungsanbieters (Stripe) und kehrt zurück. Benachrichtigungen können auf die Zahlung warten."
+
+#: includes/admin/module-strings.php:60
 msgctxt "module description"
 msgid ""
 "Editable 301, 302 and 410 redirects with hit counters, CSV import and "
@@ -419,7 +432,7 @@ msgstr ""
 "Bearbeitbare 301-, 302- und 410-Weiterleitungen mit Aufrufzählern, CSV-"
 "Import und -Export und optionalem 404-Protokoll."
 
-#: includes/admin/module-strings.php:59
+#: includes/admin/module-strings.php:61
 msgctxt "module description"
 msgid ""
 "Adds the browser security headers a site is missing (HSTS over https, "
@@ -433,7 +446,7 @@ msgstr ""
 "Version. Einen Header, den schon ein anderes Plugin sendet, sendet es nie "
 "doppelt."
 
-#: includes/admin/module-strings.php:60
+#: includes/admin/module-strings.php:62
 msgctxt "module description"
 msgid ""
 "Adds the Estrategia Web checks to Tools › Site Health: search engines, legal "
@@ -449,7 +462,7 @@ msgstr ""
 "wichtig ist, und verlinkt die Seite, auf der es behoben wird. Sie meldet "
 "nur: Sie ändert nichts."
 
-#: includes/admin/module-strings.php:61
+#: includes/admin/module-strings.php:63
 msgctxt "module description"
 msgid ""
 "Company details with Block Bindings and the [estrategia_web_company] "
@@ -460,7 +473,7 @@ msgstr ""
 "die Daten eines Standorts als Block-Bindings-Quelle und bereinigte SVG-"
 "Uploads."
 
-#: includes/admin/module-strings.php:62
+#: includes/admin/module-strings.php:64
 msgctxt "module description"
 msgid ""
 "Free, ordered list of social network links (name, link, icon from an "
@@ -470,7 +483,7 @@ msgstr ""
 "aus einer mitgelieferten Sammlung oder eigenes SVG) und ein Block, der sie "
 "anzeigt."
 
-#: includes/admin/module-strings.php:63
+#: includes/admin/module-strings.php:65
 msgctxt "module description"
 msgid ""
 "Phone photos can be uploaded (up to 20 MB by default); WordPress scales them "
@@ -480,7 +493,7 @@ msgstr ""
 "verkleinert sie auf 2560 px und auf dem Server bleibt nur die verkleinerte "
 "Kopie."
 
-#: includes/admin/module-strings.php:64
+#: includes/admin/module-strings.php:66
 msgctxt "module description"
 msgid ""
 "Image sizes generated from JPEG and PNG uploads are saved as WebP (quality "
@@ -489,7 +502,7 @@ msgstr ""
 "Die aus hochgeladenen JPEG- und PNG-Dateien erzeugten Bildgrößen werden als "
 "WebP gespeichert (Qualität 75)."
 
-#: includes/admin/module-strings.php:65
+#: includes/admin/module-strings.php:67
 msgctxt "module description"
 msgid ""
 "Floating button that opens a WhatsApp chat with a predefined message. The "
@@ -499,37 +512,37 @@ msgstr ""
 "Nachricht öffnet. Nummer und Nachricht sind Website-Optionen, nicht pro "
 "Seite."
 
-#: includes/admin/module-strings.php:68
+#: includes/admin/module-strings.php:70
 msgctxt "module category"
 msgid "Content"
 msgstr "Inhalt"
 
-#: includes/admin/module-strings.php:69
+#: includes/admin/module-strings.php:71
 msgctxt "module category"
 msgid "Media & performance"
 msgstr "Medien & Performance"
 
-#: includes/admin/module-strings.php:70
+#: includes/admin/module-strings.php:72
 msgctxt "module category"
 msgid "Privacy & analytics"
 msgstr "Datenschutz & Statistiken"
 
-#: includes/admin/module-strings.php:71
+#: includes/admin/module-strings.php:73
 msgctxt "module category"
 msgid "SEO"
 msgstr "SEO"
 
-#: includes/admin/module-strings.php:72
+#: includes/admin/module-strings.php:74
 msgctxt "module category"
 msgid "Contact"
 msgstr "Kontakt"
 
-#: includes/admin/module-strings.php:73
+#: includes/admin/module-strings.php:75
 msgctxt "module category"
 msgid "Languages"
 msgstr "Sprachen"
 
-#: includes/admin/module-strings.php:74
+#: includes/admin/module-strings.php:76
 msgctxt "module category"
 msgid "Other"
 msgstr "Sonstiges"
@@ -751,6 +764,7 @@ msgstr "Zeitraum"
 
 #: modules/banners/includes/class-post-type.php:317
 #: modules/forms/includes/admin/class-admin.php:287
+#: modules/payments/includes/class-admin.php:75
 msgid "State"
 msgstr "Zustand"
 
@@ -956,6 +970,7 @@ msgstr "Sie sind leider nicht berechtigt, das zu tun."
 
 #: modules/consent/includes/admin/class-cookies-page.php:146
 #: modules/forms/includes/admin/class-submissions-table.php:74
+#: modules/payments/includes/class-admin.php:40
 msgid "Pending"
 msgstr "Ausstehend"
 
@@ -2357,6 +2372,7 @@ msgstr "Bild"
 #: modules/content-types/includes/admin/class-page.php:401
 #: modules/forms/includes/admin/class-admin.php:177
 #: modules/forms/includes/admin/class-submissions-table.php:81
+#: modules/payments/includes/class-admin.php:72
 msgid "Date"
 msgstr "Datum"
 
@@ -2523,14 +2539,14 @@ msgstr "Inhaltsfeld"
 
 #: modules/content-types/includes/class-bindings.php:148
 #: modules/forms/includes/admin/class-admin.php:148
-#: modules/forms/includes/class-notifier.php:266
+#: modules/forms/includes/class-notifier.php:313
 #: modules/redirects/includes/admin/class-tables.php:174
 msgid "Yes"
 msgstr "Ja"
 
 #: modules/content-types/includes/class-bindings.php:149
 #: modules/forms/includes/admin/class-admin.php:148
-#: modules/forms/includes/class-notifier.php:266
+#: modules/forms/includes/class-notifier.php:313
 #: modules/redirects/includes/admin/class-tables.php:174
 msgid "No"
 msgstr "Nein"
@@ -2795,7 +2811,7 @@ msgstr ""
 "behalten daher ihren vorherigen Wert: %s."
 
 #. translators: %s: post type name
-#: modules/content-types/includes/class-registrar.php:170
+#: modules/content-types/includes/class-registrar.php:187
 #, php-format
 msgid ""
 "The type “%s” is already registered by other code: this file is ignored."
@@ -2804,7 +2820,7 @@ msgstr ""
 "ignoriert."
 
 #. translators: %s: taxonomy name
-#: modules/content-types/includes/class-registrar.php:202
+#: modules/content-types/includes/class-registrar.php:219
 #, php-format
 msgid ""
 "The taxonomy “%s” is already registered by other code: it is not registered "
@@ -2815,22 +2831,22 @@ msgstr ""
 
 #. translators: %s: singular name of a taxonomy, e.g. Cuisine
 #. translators: %s: singular name of a content type, e.g. Restaurant
-#: modules/content-types/includes/class-registrar.php:217
-#: modules/content-types/includes/class-registrar.php:338
+#: modules/content-types/includes/class-registrar.php:234
+#: modules/content-types/includes/class-registrar.php:355
 #, php-format
 msgid "Add %s"
 msgstr "%s hinzufügen"
 
 #. translators: %s: singular name of a taxonomy
 #. translators: %s: singular name of a content type
-#: modules/content-types/includes/class-registrar.php:219
-#: modules/content-types/includes/class-registrar.php:340
+#: modules/content-types/includes/class-registrar.php:236
+#: modules/content-types/includes/class-registrar.php:357
 #, php-format
 msgid "Edit %s"
 msgstr "%s bearbeiten"
 
 #. translators: 1: field name, 2: post type name
-#: modules/content-types/includes/class-registrar.php:323
+#: modules/content-types/includes/class-registrar.php:340
 #, php-format
 msgid ""
 "The relation “%1$s” points to the type “%2$s”, which is not registered: it "
@@ -2840,28 +2856,28 @@ msgstr ""
 "ist: Diese kann nur 0 speichern."
 
 #. translators: %s: singular name of a content type
-#: modules/content-types/includes/class-registrar.php:342
+#: modules/content-types/includes/class-registrar.php:359
 #, php-format
 msgid "View %s"
 msgstr "%s ansehen"
 
 #. translators: %s: plural name of a content type, e.g. Restaurants
-#: modules/content-types/includes/class-registrar.php:344
+#: modules/content-types/includes/class-registrar.php:361
 #, php-format
 msgid "Search %s"
 msgstr "%s durchsuchen"
 
-#: modules/content-types/includes/class-registrar.php:345
+#: modules/content-types/includes/class-registrar.php:362
 #: modules/newsletter/includes/class-screen.php:78
 msgid "Nothing found."
 msgstr "Nichts gefunden."
 
-#: modules/content-types/includes/class-registrar.php:346
+#: modules/content-types/includes/class-registrar.php:363
 msgid "Nothing found in the trash."
 msgstr "Im Papierkorb wurde nichts gefunden."
 
 #. translators: %s: list of field names
-#: modules/content-types/includes/class-registrar.php:464
+#: modules/content-types/includes/class-registrar.php:481
 #, php-format
 msgid "Fill in these fields before publishing: %s."
 msgstr "Füllen Sie diese Felder vor dem Veröffentlichen aus: %s."
@@ -2994,7 +3010,9 @@ msgstr "„name“ muss „%1$s“ sein: Das ist der Typ des Templates „%2$s�
 msgid ""
 "“slug” is required with “adopt”: it is the URL the type already has, and it "
 "must not change."
-msgstr "„slug“ ist bei „adopt“ Pflicht: Es ist die URL, die der Inhaltstyp schon hat, und sie darf sich nicht ändern."
+msgstr ""
+"„slug“ ist bei „adopt“ Pflicht: Es ist die URL, die der Inhaltstyp schon "
+"hat, und sie darf sich nicht ändern."
 
 #: modules/content-types/includes/class-schema.php:183
 msgid "“description” must be a string or an object of locale → string."
@@ -3153,7 +3171,9 @@ msgstr "%s: muss der Name einer Taxonomie oder ein Objekt sein."
 msgid ""
 "%s.slug is required with “adopt”: it is the URL the taxonomy already has, "
 "and it must not change."
-msgstr "%s.slug ist bei „adopt“ Pflicht: Es ist die URL, die die Taxonomie schon hat, und sie darf sich nicht ändern."
+msgstr ""
+"%s.slug ist bei „adopt“ Pflicht: Es ist die URL, die die Taxonomie schon "
+"hat, und sie darf sich nicht ändern."
 
 #. translators: 1: where in the file, 2: a key
 #: modules/content-types/includes/class-schema.php:548
@@ -3556,21 +3576,21 @@ msgstr "Inhaltstyp-Definitionen"
 msgid "Content type definition"
 msgstr "Inhaltstyp-Definition"
 
-#: modules/forms/assets/editor.js:60 modules/forms/assets/editor.js:539
+#: modules/forms/assets/editor.js:62 modules/forms/assets/editor.js:617
 msgid "Message"
 msgstr "Nachricht"
 
-#: modules/forms/assets/editor.js:66
+#: modules/forms/assets/editor.js:68
 msgid "Notice to the site"
 msgstr "Benachrichtigung an das Website-Team"
 
 #. translators: {{name}} is a marker: do not translate it.
-#: modules/forms/assets/editor.js:69
+#: modules/forms/assets/editor.js:71
 msgid "New message from {{name}}"
 msgstr "Neue Nachricht von {{name}}"
 
 #. translators: what goes between {{ }} are markers: do not translate them.
-#: modules/forms/assets/editor.js:71
+#: modules/forms/assets/editor.js:73
 msgid ""
 "New message sent from {{page_url}} on {{submission_date}}:\n"
 "\n"
@@ -3580,16 +3600,16 @@ msgstr ""
 "\n"
 "{{all_fields}}"
 
-#: modules/forms/assets/editor.js:77
+#: modules/forms/assets/editor.js:79
 msgid "Acknowledgement to the sender"
 msgstr "Eingangsbestätigung an den Absender"
 
-#: modules/forms/assets/editor.js:79
+#: modules/forms/assets/editor.js:81
 msgid "We have received your message"
 msgstr "Wir haben Ihre Nachricht erhalten"
 
 #. translators: what goes between {{ }} are markers: do not translate them.
-#: modules/forms/assets/editor.js:81
+#: modules/forms/assets/editor.js:83
 msgid ""
 "Hello {{name}},\n"
 "\n"
@@ -3610,14 +3630,85 @@ msgstr ""
 "{{site_name}}"
 
 #: modules/forms/assets/editor.js:104
+msgid "— Choose a field —"
+msgstr "— Wählen Sie ein Feld —"
+
+#: modules/forms/assets/editor.js:111
+msgid "Payment"
+msgstr "Zahlung"
+
+#: modules/forms/assets/editor.js:113
+msgid "This form takes a payment"
+msgstr "Dieses Formular nimmt eine Zahlung entgegen"
+
+#: modules/forms/assets/editor.js:114
+msgid ""
+"After sending, the visitor goes to the payment page and comes back. The "
+"submission is stored first; the notifications set to «When the payment is "
+"confirmed» go out only once it is paid."
+msgstr "Nach dem Absenden geht der Besucher zur Zahlungsseite und kehrt zurück. Die Einsendung wird zuerst gespeichert; Benachrichtigungen mit «Wenn die Zahlung bestätigt ist» gehen erst nach der Zahlung raus."
+
+#: modules/forms/assets/editor.js:123
+msgid "Payment gateway"
+msgstr "Zahlungsanbieter"
+
+#: modules/forms/assets/editor.js:129
+msgid ""
+"A select whose options carry the amount («5 €»), or a text field with the "
+"number."
+msgstr "Eine Auswahl, deren Optionen den Betrag enthalten («5 €»), oder ein Textfeld mit der Zahl."
+
+#: modules/forms/assets/editor.js:129
+msgid "Amount field"
+msgstr "Betragsfeld"
+
+#: modules/forms/assets/editor.js:130
+msgid "Read when the chosen option has no number in it («Other amount»)."
+msgstr "Wird gelesen, wenn die gewählte Option keine Zahl enthält («Anderer Betrag»)."
+
+#: modules/forms/assets/editor.js:130
+msgid "«Other amount» field"
+msgstr "Feld «Anderer Betrag»"
+
+#: modules/forms/assets/editor.js:133
+msgid "Concept prefix"
+msgstr "Präfix des Verwendungszwecks"
+
+#: modules/forms/assets/editor.js:134
+msgid ""
+"The concept the bank shows is this prefix followed by the concept field: "
+"«Contribution» + «Ana Pérez»."
+msgstr "Der Verwendungszweck, den die Bank zeigt, ist dieses Präfix gefolgt vom Feld des Verwendungszwecks: «Beitrag» + «Ana Pérez»."
+
+#: modules/forms/assets/editor.js:139
+msgid "Concept field"
+msgstr "Feld des Verwendungszwecks"
+
+#: modules/forms/assets/editor.js:140
+msgid "Email field"
+msgstr "E-Mail-Feld"
+
+#: modules/forms/assets/editor.js:140
+msgid "Filled in on the payment page, where the receipt goes."
+msgstr "Wird auf der Zahlungsseite vorausgefüllt; dorthin geht die Quittung."
+
+#: modules/forms/assets/editor.js:145
+msgid "Minimum amount"
+msgstr "Mindestbetrag"
+
+#: modules/forms/assets/editor.js:154
+msgid "Maximum amount"
+msgstr "Höchstbetrag"
+
+#: modules/forms/assets/editor.js:174
 msgid "Name in the submissions log"
 msgstr "Name im Einsendungsprotokoll"
 
-#: modules/forms/assets/editor.js:110
+#: modules/forms/assets/editor.js:180
 msgid "Form identifier"
 msgstr "Formular-Kennung"
 
-#: modules/forms/assets/editor.js:111
+#: modules/forms/assets/editor.js:181
 msgid ""
 "Groups the submissions of this form in the log, in every language. Change it "
 "only if two copies of the form must be counted apart."
@@ -3626,11 +3717,11 @@ msgstr ""
 "Sprachen. Ändern Sie sie nur, wenn zwei Kopien des Formulars getrennt "
 "gezählt werden sollen."
 
-#: modules/forms/assets/editor.js:122
+#: modules/forms/assets/editor.js:192
 msgid "Dossier mode"
 msgstr "Vorgangsmodus"
 
-#: modules/forms/assets/editor.js:123
+#: modules/forms/assets/editor.js:193
 msgid ""
 "The sender gets a private link to come back, see what they sent and complete "
 "it. «Required» fields can be left for later; only the ones marked «Required "
@@ -3641,23 +3732,23 @@ msgstr ""
 "später bleiben; zum Speichern sind nur die als «Zum Speichern erforderlich» "
 "markierten nötig. Setzen Sie {{dossier_url}} in die Eingangsbestätigung."
 
-#: modules/forms/assets/editor.js:133
+#: modules/forms/assets/editor.js:203
 msgid "Link valid for (days)"
 msgstr "Link gültig für (Tage)"
 
-#: modules/forms/assets/editor.js:134
+#: modules/forms/assets/editor.js:204
 msgid "Counted from the last time the link is sent or used."
 msgstr "Gezählt ab dem letzten Senden oder Verwenden des Links."
 
-#: modules/forms/assets/editor.js:143
+#: modules/forms/assets/editor.js:214
 msgid "Messages"
 msgstr "Meldungen"
 
-#: modules/forms/assets/editor.js:146 modules/forms/assets/editor.js:153
+#: modules/forms/assets/editor.js:217 modules/forms/assets/editor.js:224
 msgid "Empty: the default message from Forms → Settings."
 msgstr "Leer: die Standardmeldung aus Formulare → Einstellungen."
 
-#: modules/forms/assets/editor.js:179
+#: modules/forms/assets/editor.js:250
 msgid ""
 "The text between braces becomes the link to the privacy policy. Empty: the "
 "default text."
@@ -3665,11 +3756,11 @@ msgstr ""
 "Der Text in geschweiften Klammern wird zum Link auf die "
 "Datenschutzerklärung. Leer: der Standardtext."
 
-#: modules/forms/assets/editor.js:187
+#: modules/forms/assets/editor.js:258
 msgid "Name (key)"
 msgstr "Name (Schlüssel)"
 
-#: modules/forms/assets/editor.js:188
+#: modules/forms/assets/editor.js:259
 msgid ""
 "Used in the email markers, e.g. {{name}}, and in the log. Lowercase letters, "
 "numbers, - and _."
@@ -3677,15 +3768,15 @@ msgstr ""
 "Wird in den Platzhaltern der E-Mails verwendet, z. B. {{name}}, und im "
 "Protokoll. Kleinbuchstaben, Ziffern, - und _."
 
-#: modules/forms/assets/editor.js:198
+#: modules/forms/assets/editor.js:269
 msgid "Required"
 msgstr "Erforderlich"
 
-#: modules/forms/assets/editor.js:209
+#: modules/forms/assets/editor.js:280
 msgid "Required to save"
 msgstr "Zum Speichern erforderlich"
 
-#: modules/forms/assets/editor.js:210
+#: modules/forms/assets/editor.js:281
 msgid ""
 "Without it the dossier cannot even be saved half-way. Keep it for the "
 "contact details; the first email field marked like this receives the link."
@@ -3694,11 +3785,11 @@ msgstr ""
 "Verwenden Sie es für die Kontaktdaten; das erste so markierte E-Mail-Feld "
 "erhält den Link."
 
-#: modules/forms/assets/editor.js:222
+#: modules/forms/assets/editor.js:293
 msgid "Accepted types"
 msgstr "Erlaubte Dateitypen"
 
-#: modules/forms/assets/editor.js:223
+#: modules/forms/assets/editor.js:294
 msgid ""
 "Any of pdf, jpg, png, separated by commas. Checked by the content of the "
 "file, not by its name."
@@ -3706,29 +3797,29 @@ msgstr ""
 "Beliebige aus pdf, jpg, png, durch Kommas getrennt. Geprüft wird der Inhalt "
 "der Datei, nicht ihr Name."
 
-#: modules/forms/assets/editor.js:232
+#: modules/forms/assets/editor.js:303
 msgid "Maximum size per file (MB)"
 msgstr "Maximale Größe pro Datei (MB)"
 
-#: modules/forms/assets/editor.js:233
+#: modules/forms/assets/editor.js:304
 msgid "It cannot be more than the server accepts: see Forms → Settings."
 msgstr ""
 "Darf nicht mehr sein, als der Server annimmt: siehe Formulare → "
 "Einstellungen."
 
-#: modules/forms/assets/editor.js:240
+#: modules/forms/assets/editor.js:311
 msgid "Several files"
 msgstr "Mehrere Dateien"
 
-#: modules/forms/assets/editor.js:251
+#: modules/forms/assets/editor.js:322
 msgid "Help text"
 msgstr "Hilfetext"
 
-#: modules/forms/assets/editor.js:254
+#: modules/forms/assets/editor.js:325
 msgid "Under the field. Empty: the accepted types and the maximum size."
 msgstr "Unter dem Feld. Leer: die erlaubten Dateitypen und die maximale Größe."
 
-#: modules/forms/assets/editor.js:255
+#: modules/forms/assets/editor.js:326
 msgid ""
 "Under the field, in small print: instructions, where to find the data. Leave "
 "the placeholder for an example."
@@ -3736,24 +3827,26 @@ msgstr ""
 "Unter dem Feld, in kleiner Schrift: Hinweise oder wo man die Angabe findet. "
 "Der Platzhalter ist für ein Beispiel."
 
-#: modules/forms/assets/editor.js:266 modules/forms/assets/editor.js:299
+#: modules/forms/assets/editor.js:337 modules/forms/assets/editor.js:370
 msgid "Options"
 msgstr "Optionen"
 
-#: modules/forms/assets/editor.js:267
+#: modules/forms/assets/editor.js:338
 msgid ""
 "One per line. The visitor can check several; «Required» means at least one."
-msgstr "Eine pro Zeile. Man kann mehrere ankreuzen; „Erforderlich“ heißt mindestens eine."
+msgstr ""
+"Eine pro Zeile. Man kann mehrere ankreuzen; „Erforderlich“ heißt mindestens "
+"eine."
 
-#: modules/forms/assets/editor.js:278
+#: modules/forms/assets/editor.js:349
 msgid "First option (empty value)"
 msgstr "Erste Option (leerer Wert)"
 
-#: modules/forms/assets/editor.js:278
+#: modules/forms/assets/editor.js:349
 msgid "Placeholder"
 msgstr "Platzhalter"
 
-#: modules/forms/assets/editor.js:279
+#: modules/forms/assets/editor.js:350
 msgid ""
 "An example of what goes here. It disappears when typing: instructions go in "
 "«Help text»."
@@ -3761,11 +3854,11 @@ msgstr ""
 "Ein Beispiel für den Inhalt. Es verschwindet beim Tippen: Hinweise gehören "
 "in «Hilfetext»."
 
-#: modules/forms/assets/editor.js:287
+#: modules/forms/assets/editor.js:358
 msgid "Autocomplete"
 msgstr "Autovervollständigung"
 
-#: modules/forms/assets/editor.js:288
+#: modules/forms/assets/editor.js:359
 msgid ""
 "What the browser may fill in: name, organization, email, tel, street-"
 "address… Empty: email and phone fields still get email and tel."
@@ -3773,15 +3866,15 @@ msgstr ""
 "Was der Browser ausfüllen darf: name, organization, email, tel, street-"
 "address … Leer: E-Mail- und Telefonfelder erhalten trotzdem email und tel."
 
-#: modules/forms/assets/editor.js:300
+#: modules/forms/assets/editor.js:371
 msgid "One per line."
 msgstr "Eine pro Zeile."
 
-#: modules/forms/assets/editor.js:307
+#: modules/forms/assets/editor.js:378
 msgid "Preselected option"
 msgstr "Vorausgewählte Option"
 
-#: modules/forms/assets/editor.js:308
+#: modules/forms/assets/editor.js:379
 msgid ""
 "In a synced pattern, set it per page in the pattern block instead. A link "
 "can also choose it with ?af_ followed by the field name."
@@ -3790,23 +3883,23 @@ msgstr ""
 "Vorlagen-Block fest. Ein Link kann sie auch mit ?af_ und dem Feldnamen "
 "auswählen."
 
-#: modules/forms/assets/editor.js:310
+#: modules/forms/assets/editor.js:381
 msgid "None"
 msgstr "Keine"
 
-#: modules/forms/assets/editor.js:322
+#: modules/forms/assets/editor.js:393
 msgid "Privacy consent"
 msgstr "Datenschutz-Einwilligung"
 
-#: modules/forms/assets/editor.js:323
+#: modules/forms/assets/editor.js:394
 msgid "Always required, and links to the privacy policy."
 msgstr "Immer erforderlich, mit Link zur Datenschutzerklärung."
 
-#: modules/forms/assets/editor.js:333
+#: modules/forms/assets/editor.js:404
 msgid "Privacy policy URL"
 msgstr "URL der Datenschutzerklärung"
 
-#: modules/forms/assets/editor.js:334
+#: modules/forms/assets/editor.js:405
 msgid ""
 "Empty: the privacy policy page set in Settings → Privacy (translated, with "
 "WPML)."
@@ -3814,39 +3907,39 @@ msgstr ""
 "Leer: die unter Einstellungen → Datenschutz festgelegte Seite der "
 "Datenschutzerklärung (übersetzt, mit WPML)."
 
-#: modules/forms/assets/editor.js:345
+#: modules/forms/assets/editor.js:416
 msgid "Width"
 msgstr "Breite"
 
-#: modules/forms/assets/editor.js:348
+#: modules/forms/assets/editor.js:419
 msgid "Full"
 msgstr "Voll"
 
-#: modules/forms/assets/editor.js:349
+#: modules/forms/assets/editor.js:420
 msgid "Half"
 msgstr "Halb"
 
-#: modules/forms/assets/editor.js:355
+#: modules/forms/assets/editor.js:426
 msgid "Field"
 msgstr "Feld"
 
-#: modules/forms/assets/editor.js:392
+#: modules/forms/assets/editor.js:463
 msgid "Write the options in the side panel, one per line."
 msgstr "Schreiben Sie die Optionen in die Seitenleiste, eine pro Zeile."
 
-#: modules/forms/assets/editor.js:466
+#: modules/forms/assets/editor.js:537
 msgid "Button text"
 msgstr "Button-Text"
 
-#: modules/forms/assets/editor.js:516 modules/forms/assets/editor.js:551
+#: modules/forms/assets/editor.js:592 modules/forms/assets/editor.js:629
 msgid "Email notification"
 msgstr "E-Mail-Benachrichtigung"
 
-#: modules/forms/assets/editor.js:517
+#: modules/forms/assets/editor.js:593
 msgid "Name of this notification"
 msgstr "Name dieser Benachrichtigung"
 
-#: modules/forms/assets/editor.js:518
+#: modules/forms/assets/editor.js:594
 msgid ""
 "Addresses separated by commas, or a marker such as {{email}}. Empty: the "
 "site administrator email."
@@ -3854,23 +3947,23 @@ msgstr ""
 "Adressen durch Kommas getrennt oder ein Platzhalter wie {{email}}. Leer: die "
 "E-Mail-Adresse des Website-Administrators."
 
-#: modules/forms/assets/editor.js:518 modules/forms/assets/editor.js:552
+#: modules/forms/assets/editor.js:594 modules/forms/assets/editor.js:630
 msgid "To"
 msgstr "An"
 
-#: modules/forms/assets/editor.js:519
+#: modules/forms/assets/editor.js:595
 msgid "An address or a marker such as {{email}}. Optional."
 msgstr "Eine Adresse oder ein Platzhalter wie {{email}}. Optional."
 
-#: modules/forms/assets/editor.js:519
+#: modules/forms/assets/editor.js:595
 msgid "Reply to"
 msgstr "Antwort an"
 
-#: modules/forms/assets/editor.js:520
+#: modules/forms/assets/editor.js:596
 msgid "Cc"
 msgstr "Cc"
 
-#: modules/forms/assets/editor.js:520
+#: modules/forms/assets/editor.js:596
 msgid ""
 "Copy: addresses separated by commas, or a marker such as {{post_field:"
 "<key>}} (a field of the entry the form is shown in). Optional."
@@ -3879,67 +3972,71 @@ msgstr ""
 "<key>}} (ein Feld des Eintrags, in dem das Formular angezeigt wird). "
 "Optional."
 
-#: modules/forms/assets/editor.js:521
+#: modules/forms/assets/editor.js:597
 msgid "Bcc"
 msgstr "Bcc"
 
-#: modules/forms/assets/editor.js:521
+#: modules/forms/assets/editor.js:597
 msgid "Blind copy: like Cc, but the other recipients do not see it. Optional."
 msgstr ""
 "Blindkopie: wie Cc, aber die anderen Empfänger sehen sie nicht. Optional."
 
-#: modules/forms/assets/editor.js:522 modules/forms/assets/editor.js:553
+#: modules/forms/assets/editor.js:598 modules/forms/assets/editor.js:631
 msgid "Subject"
 msgstr "Betreff"
 
-#: modules/forms/assets/editor.js:526
+#: modules/forms/assets/editor.js:602
 msgid "Send it"
 msgstr "Senden"
 
-#: modules/forms/assets/editor.js:527
+#: modules/forms/assets/editor.js:603
 msgid "In a dossier form, also when the sender comes back and saves changes."
 msgstr ""
 "In einem Vorgangsformular auch, wenn der Absender zurückkehrt und Änderungen "
 "speichert."
 
-#: modules/forms/assets/editor.js:530
+#: modules/forms/assets/editor.js:606
 msgid "When it is sent"
 msgstr "Bei der Einsendung"
 
-#: modules/forms/assets/editor.js:531
+#: modules/forms/assets/editor.js:607
 msgid "When a dossier is changed"
 msgstr "Wenn ein Vorgang geändert wird"
 
-#: modules/forms/assets/editor.js:532
+#: modules/forms/assets/editor.js:608
 msgid "Both"
 msgstr "Beides"
 
-#: modules/forms/assets/editor.js:540
+#: modules/forms/assets/editor.js:610
+msgid "When the payment is confirmed"
+msgstr "Wenn die Zahlung bestätigt ist"
+
+#: modules/forms/assets/editor.js:618
 msgid "Available markers:"
 msgstr "Verfügbare Platzhalter:"
 
-#: modules/forms/assets/editor.js:552
+#: modules/forms/assets/editor.js:630
 msgid "site administrator"
 msgstr "Website-Administrator"
 
-#: modules/forms/assets/editor.js:554
+#: modules/forms/assets/editor.js:632
 msgid "Not shown to visitors. Edit it in the side panel."
 msgstr ""
 "Wird Besuchern nicht angezeigt. Bearbeiten Sie sie in der Seitenleiste."
 
-#: modules/forms/assets/editor.js:589
+#: modules/forms/assets/editor.js:667
 msgid "Choose a form"
 msgstr "Wählen Sie ein Formular"
 
-#: modules/forms/assets/editor.js:592
+#: modules/forms/assets/editor.js:670
 msgid "not published"
 msgstr "nicht veröffentlicht"
 
-#: modules/forms/assets/editor.js:604
+#: modules/forms/assets/editor.js:682
 msgid "Edit this form"
 msgstr "Dieses Formular bearbeiten"
 
-#: modules/forms/assets/editor.js:617
+#: modules/forms/assets/editor.js:695
 msgid ""
 "Choose which of the site's forms to show here. Forms are created and edited "
 "in Forms → Forms."
@@ -4194,6 +4291,7 @@ msgstr "Ergebnis"
 
 #: modules/forms/includes/admin/class-admin.php:159
 #: modules/forms/includes/admin/class-submissions-table.php:73
+#: modules/payments/includes/class-admin.php:42
 msgid "Failed"
 msgstr "Fehlgeschlagen"
 
@@ -4214,6 +4312,7 @@ msgstr "Details"
 #: modules/forms/includes/admin/class-forms-list.php:299
 #: modules/forms/includes/admin/class-submissions-table.php:82
 #: modules/forms/includes/class-form-post-type.php:85
+#: modules/payments/includes/class-admin.php:76
 msgid "Form"
 msgstr "Formular"
 
@@ -4833,17 +4932,17 @@ msgstr "Formular veröffentlicht."
 msgid "Form updated."
 msgstr "Formular aktualisiert."
 
-#: modules/forms/includes/class-notifier.php:73
+#: modules/forms/includes/class-notifier.php:124
 msgid "New message"
 msgstr "Neue Nachricht"
 
-#: modules/forms/includes/class-notifier.php:120
-#: modules/forms/includes/class-notifier.php:240
+#: modules/forms/includes/class-notifier.php:171
+#: modules/forms/includes/class-notifier.php:287
 msgid "No valid recipient."
 msgstr "Kein gültiger Empfänger."
 
-#: modules/forms/includes/class-notifier.php:141
-#: modules/forms/includes/class-notifier.php:260
+#: modules/forms/includes/class-notifier.php:192
+#: modules/forms/includes/class-notifier.php:307
 msgid "wp_mail() returned false."
 msgstr "wp_mail() hat false zurückgegeben."
 
@@ -4853,13 +4952,13 @@ msgstr ""
 "Das Formular wurde zu schnell gesendet. Bitte warten Sie ein paar Sekunden "
 "und versuchen Sie es erneut."
 
-#: modules/forms/includes/class-rest.php:190
+#: modules/forms/includes/class-rest.php:202
 msgid "The files could not be saved. Please try again later."
 msgstr ""
 "Die Dateien konnten nicht gespeichert werden. Bitte versuchen Sie es später "
 "erneut."
 
-#: modules/forms/includes/class-rest.php:264
+#: modules/forms/includes/class-rest.php:276
 msgid ""
 "Saved. You can come back whenever you want with the link we have sent to "
 "your email."
@@ -5599,6 +5698,7 @@ msgstr ""
 "Bildschirm nur den Code."
 
 #: modules/newsletter/includes/class-settings.php:199
+#: modules/payments/includes/class-settings.php:174
 msgid "Saved. Leave it empty to keep it."
 msgstr "Gespeichert. Lassen Sie das Feld leer, um ihn zu behalten."
 
@@ -5647,6 +5747,182 @@ msgstr ""
 #: modules/newsletter/includes/class-settings.php:233
 msgid "Block"
 msgstr "Block"
+
+#: modules/payments/includes/class-admin.php:34
+#: modules/payments/includes/class-admin.php:61
+#: modules/payments/includes/class-settings.php:153
+msgid "Payments"
+msgstr "Zahlungen"
+
+#: modules/payments/includes/class-admin.php:41
+msgid "Paid"
+msgstr "Bezahlt"
+
+#: modules/payments/includes/class-admin.php:43
+msgid "Cancelled"
+msgstr "Abgebrochen"
+
+#: modules/payments/includes/class-admin.php:62
+msgid ""
+"Only «Paid» is money received. Refunds are made in the payment gateway and "
+"are not reflected here."
+msgstr "Nur «Bezahlt» ist eingegangenes Geld. Erstattungen werden beim Zahlungsanbieter gemacht und erscheinen hier nicht."
+
+#: modules/payments/includes/class-admin.php:64
+msgid "All"
+msgstr "Alle"
+
+#: modules/payments/includes/class-admin.php:73
+msgid "Concept"
+msgstr "Verwendungszweck"
+
+#: modules/payments/includes/class-admin.php:74
+msgid "Amount"
+msgstr "Betrag"
+
+#: modules/payments/includes/class-admin.php:77
+msgid "Reference"
+msgstr "Referenz"
+
+#: modules/payments/includes/class-admin.php:82
+msgid "No payments yet."
+msgstr "Noch keine Zahlungen."
+
+#: modules/payments/includes/class-admin.php:92
+#: modules/payments/includes/class-settings.php:186
+msgid "Test"
+msgstr "Test"
+
+#: modules/payments/includes/class-payments.php:77
+msgid "Fake (tests only)"
+msgstr "Simuliert (nur Tests)"
+
+#: modules/payments/includes/class-payments.php:123
+msgid "Payments are not available right now. Please try again later."
+msgstr "Zahlungen sind gerade nicht möglich. Bitte versuchen Sie es später noch einmal."
+
+#: modules/payments/includes/class-payments.php:130
+msgid "Choose an amount."
+msgstr "Wählen Sie einen Betrag."
+
+#: modules/payments/includes/class-payments.php:130
+msgid "Write the amount."
+msgstr "Geben Sie den Betrag ein."
+
+#: modules/payments/includes/class-payments.php:133
+msgid "Write the amount as a number, for example 20."
+msgstr "Geben Sie den Betrag als Zahl ein, zum Beispiel 20."
+
+#. translators: %s: the minimum amount, such as «1,00 €».
+#: modules/payments/includes/class-payments.php:137
+#, php-format
+msgid "The minimum is %s."
+msgstr "Das Minimum ist %s."
+
+#. translators: %s: the maximum amount, such as «10.000,00 €».
+#: modules/payments/includes/class-payments.php:141
+#, php-format
+msgid "The maximum is %s."
+msgstr "Das Maximum ist %s."
+
+#: modules/payments/includes/class-payments.php:314
+msgid "Thank you! Your payment has been received."
+msgstr "Vielen Dank! Ihre Zahlung ist eingegangen."
+
+#: modules/payments/includes/class-payments.php:317
+msgid ""
+"Thank you. We are confirming your payment with the bank; it only takes a "
+"moment."
+msgstr "Vielen Dank. Wir bestätigen Ihre Zahlung bei der Bank; das dauert nur einen Moment."
+
+#: modules/payments/includes/class-payments.php:320
+msgid ""
+"The payment page could not be opened and nothing has been charged. Please "
+"try again in a few minutes."
+msgstr "Die Zahlungsseite konnte nicht geöffnet werden, und es wurde nichts abgebucht. Bitte versuchen Sie es in ein paar Minuten noch einmal."
+
+#: modules/payments/includes/class-payments.php:321
+msgid ""
+"The payment was not completed and nothing has been charged. You can try "
+"again."
+msgstr "Die Zahlung wurde nicht abgeschlossen, und es wurde nichts abgebucht. Sie können es noch einmal versuchen."
+
+#. translators: 1: the beginning a key must have, such as sk_test_.
+#: modules/payments/includes/class-settings.php:130
+#, php-format
+msgid ""
+"A key that does not start with %s was not saved: check that it is the right "
+"key and the right mode."
+msgstr "Ein Schlüssel, der nicht mit %s beginnt, wurde nicht gespeichert: Prüfen Sie, ob es der richtige Schlüssel für den richtigen Modus ist."
+
+#: modules/payments/includes/class-settings.php:138
+msgid ""
+"Live mode needs the live secret key and the live webhook secret. The mode "
+"was not changed."
+msgstr "Der Live-Modus braucht den geheimen Live-Schlüssel und das Live-Webhook-Geheimnis. Der Modus wurde nicht geändert."
+
+#: modules/payments/includes/class-settings.php:176
+msgid "Forget it"
+msgstr "Vergessen"
+
+#: modules/payments/includes/class-settings.php:182
+msgid "Mode"
+msgstr "Modus"
+
+#: modules/payments/includes/class-settings.php:184
+msgid ""
+"In test mode no card is charged: Stripe accepts its test cards (4242 4242 "
+"4242 4242, any future date and CVC). A payment keeps the mode it was made in."
+msgstr "Im Testmodus wird keine Karte belastet: Stripe akzeptiert seine Testkarten (4242 4242 4242 4242, beliebiges künftiges Datum und CVC). Eine Zahlung behält den Modus, in dem sie gemacht wurde."
+
+#: modules/payments/includes/class-settings.php:187
+msgid "Live: real charges"
+msgstr "Live: echte Zahlungen"
+
+#: modules/payments/includes/class-settings.php:191
+msgid "Stripe"
+msgstr "Stripe"
+
+#: modules/payments/includes/class-settings.php:194
+msgid ""
+"Stripe → Developers → Webhooks → Add endpoint, with this address and the "
+"events checkout.session.completed, checkout.session.async_payment_succeeded, "
+"checkout.session.async_payment_failed and checkout.session.expired. Its "
+"signing secret (whsec_…) goes below. One endpoint in test mode and another "
+"in live mode."
+msgstr "Stripe → Entwickler → Webhooks → Ziel hinzufügen, mit dieser Adresse und den Ereignissen checkout.session.completed, checkout.session.async_payment_succeeded, checkout.session.async_payment_failed und checkout.session.expired. Sein Signaturgeheimnis (whsec_…) kommt unten hin. Ein Ziel im Testmodus und ein weiteres im Live-Modus."
+
+#: modules/payments/includes/class-settings.php:199
+msgid "Stripe → Developers → API keys, with «Test mode» on."
+msgstr "Stripe → Entwickler → API-Schlüssel, mit eingeschaltetem «Testmodus»."
+
+#: modules/payments/includes/class-settings.php:199
+msgid "Test secret key"
+msgstr "Geheimer Testschlüssel"
+
+#: modules/payments/includes/class-settings.php:200
+msgid "Test webhook secret"
+msgstr "Test-Webhook-Geheimnis"
+
+#: modules/payments/includes/class-settings.php:200
+msgid "The signing secret of the test endpoint."
+msgstr "Das Signaturgeheimnis des Testziels."
+
+#: modules/payments/includes/class-settings.php:201
+msgid "Live secret key"
+msgstr "Geheimer Live-Schlüssel"
+
+#: modules/payments/includes/class-settings.php:201
+msgid "Stripe → Developers → API keys, with «Test mode» off."
+msgstr "Stripe → Entwickler → API-Schlüssel, mit ausgeschaltetem «Testmodus»."
+
+#: modules/payments/includes/class-settings.php:202
+msgid "Live webhook secret"
+msgstr "Live-Webhook-Geheimnis"
+
+#: modules/payments/includes/class-settings.php:202
+msgid "The signing secret of the live endpoint."
+msgstr "Das Signaturgeheimnis des Live-Ziels."
 
 #: modules/redirects/includes/admin/class-page.php:44
 #: modules/redirects/includes/admin/class-page.php:177

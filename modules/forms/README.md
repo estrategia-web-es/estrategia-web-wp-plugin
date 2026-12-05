@@ -183,6 +183,17 @@ unchecked.
 | `{{post_title}}` | (2.14.0) the title of the **entry** the form is shown in (below) |
 | `{{post_url}}` | (2.14.0) its link |
 | `{{post_field:<key>}}` | (2.14.0) one of its fields: a content-types field (`correu_familia` or with its prefix, `lle_correu_familia`) or a public meta; never one starting with `_` |
+| `{{payment_amount}}` | (2.24.0, payments module) in a notification sent «When the payment is confirmed»: the amount paid, «5,00 €»; empty elsewhere |
+| `{{payment_concept}}` | (2.24.0) the concept the bank shows, «Aportación Ana Pérez» |
+| `{{payment_reference}}` | (2.24.0) the gateway's reference of the payment (Stripe: `pi_…`) |
+
+A form that **takes a payment** (payments module, 2.24.0; its rules in
+[../payments/module.php](../payments/module.php)) adds a fourth «Send it»
+choice to its notifications: **«When the payment is confirmed»** (`paid`).
+Those go out when the bank confirms, maybe minutes after the submission, and
+never with «Both», which means every save (created and updated), not a
+payment. The usual set: the team's notice and the payer's thanks on «paid»,
+nothing on «created».
 
 The old Spanish names (`{{todos_los_campos}}`, `{{fecha}}`, `{{url_pagina}}`,
 `{{nombre_sitio}}`) worked as aliases until 2.0.1, which removed them:

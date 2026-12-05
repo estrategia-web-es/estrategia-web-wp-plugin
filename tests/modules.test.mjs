@@ -77,7 +77,7 @@ test("1.7.0: only «site» is core, and every other module has a known Category"
   assert.deepEqual(core, ["site"]);
   const expected = {
     Content: ["banners", "carousel", "comments-off", "content-types", "featured-images", "map", "migraciones", "newsletter"],
-    Contact: ["forms", "social", "whatsapp"],
+    Contact: ["forms", "payments", "social", "whatsapp"],
     "Privacy & analytics": ["consent", "google-tags", "matomo"],
     SEO: ["external-links", "faq-schema", "llms", "local-business", "redirects"],
     Languages: ["language-switcher"],

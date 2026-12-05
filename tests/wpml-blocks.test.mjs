@@ -33,6 +33,13 @@ const ROOT = path.resolve(import.meta.dirname, "..");
 const EXCLUDED = {
   "estrategia-web/banner-zone.zone": "a key: the slug of the eweb_banner_zone term; the zone is the same in every language",
   "estrategia-web-forms/form.formId":"a key: it groups the submissions log; translating it would split it",
+  // Payments module (04-12-2026): keys the server reads, not texts. The concept PREFIX is read (by the bank, on the statement): declared.
+  "estrategia-web-forms/form.paymentProvider": "a key: the gateway's id (stripe), the same in every language",
+  "estrategia-web-forms/form.paymentAmountField": "a key: the name of a field, the same in every language",
+  "estrategia-web-forms/form.paymentOtherField": "a key: the name of a field",
+  "estrategia-web-forms/form.paymentConceptField": "a key: the name of a field",
+  "estrategia-web-forms/form.paymentEmailField": "a key: the name of a field",
+  "estrategia-web-forms/form.paymentCurrency": "a key: an ISO 4217 code; a translation would charge in nothing",
   "estrategia-web-forms/text.name": "a key: the field's name in the log and the {{markers}}",
   "estrategia-web-forms/text.autocomplete": "a browser token (name, organization…), the same in every language",
   "estrategia-web-forms/email.name": "a key: the field's name in the log and the {{markers}}",

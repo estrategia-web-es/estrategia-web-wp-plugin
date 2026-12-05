@@ -73,6 +73,7 @@
 			<key name="title" label="Form title (default email subject)" />
 			<key name="successMessage" label="Success message" />
 			<key name="errorMessage" label="Error message" />
+			<key name="paymentConceptPrefix" label="Payment concept prefix (shown by the bank)" />
 		</gutenberg-block>
 		<gutenberg-block type="estrategia-web-forms/text" translate="1" label="Form: text field">
 			<key name="label" label="Field label" />

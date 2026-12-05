@@ -38,6 +38,18 @@
  * script that is run by hand before a pull request, not in the battery
  * (modules/migraciones/tests/sembrar-playground.mjs).
  *
+ * NOT EVEN AS A QUESTION TO DAVID (05-12-2026: «el tope está para eso, para
+ * no superarlo»). Third case with a name, and the one this paragraph is for:
+ * the payments module (2.24.0) arrived with a level 2 flow test, the count
+ * went to 59, this test said all of the above in its message, and the agent
+ * still asked David for an OK to raise it. That is the mistake: «only David
+ * raises it» is a lock, not an option to offer. Over the budget, the agent
+ * moves the rules down and reports that it did; it does not propose a raise.
+ * What was done: amount_problem(), payment_row(), landing() and
+ * paid_markers() left Payments for the pure Rules (level 1,
+ * modules/payments/tests/pure.test.mjs) and the flow on a real WordPress
+ * became the workbench modules/payments/tests/flow-playground.mjs.
+ *
  * How to maintain it. Whoever adds or removes an expensive test, in that same
  * commit. Swapping one for another leaves the number as it is. Only David
  * raises it: the hook ~/.claude/hooks/check-cupo-pruebas.cjs denies an agent a

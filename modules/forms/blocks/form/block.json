@@ -15,7 +15,17 @@
 		"successMessage": { "type": "string", "default": "" },
 		"errorMessage": { "type": "string", "default": "" },
 		"dossier": { "type": "boolean", "default": false },
-		"dossierDays": { "type": "integer", "default": 90 }
+		"dossierDays": { "type": "integer", "default": 90 },
+		"payment": { "type": "boolean", "default": false },
+		"paymentProvider": { "type": "string", "default": "stripe" },
+		"paymentAmountField": { "type": "string", "default": "" },
+		"paymentOtherField": { "type": "string", "default": "" },
+		"paymentConceptPrefix": { "type": "string", "default": "" },
+		"paymentConceptField": { "type": "string", "default": "" },
+		"paymentEmailField": { "type": "string", "default": "" },
+		"paymentCurrency": { "type": "string", "default": "EUR" },
+		"paymentMin": { "type": "number", "default": 1 },
+		"paymentMax": { "type": "number", "default": 10000 }
 	},
 	"providesContext": {
 		"estrategia-web-forms/formId": "formId",

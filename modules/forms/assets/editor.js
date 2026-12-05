@@ -38,6 +38,8 @@
 	// The entry markers (2.14.0): the entry the form is shown in, signed into the form and read on the
 	// server; «<key>» is a field of the entry's type (class-markers.php, post_field_key()).
 	const FIXED_MARKERS = [ 'all_fields', 'submission_date', 'page_url', 'site_name', 'dossier_url', 'missing_fields', 'post_title', 'post_url', 'post_field:<key>' ];
+	// Payments module: filled only in a «When the payment is confirmed» notification (Markers::PAYMENT_*).
+	const PAYMENT_MARKERS = [ 'payment_amount', 'payment_concept', 'payment_reference' ];
 
 	const randomId = ( prefix ) => prefix + '-' + Math.random().toString( 36 ).slice( 2, 8 );
 
@@ -84,12 +86,80 @@
 	];
 
 	registerBlockType( 'estrategia-web-forms/form', {
-		edit( { attributes, setAttributes } ) {
+		edit( { attributes, setAttributes, clientId } ) {
 			useEffect( () => {
 				if ( ! attributes.formId ) {
 					setAttributes( { formId: randomId( 'form' ) } );
 				}
 			}, [] );
+			// Payments module: it publishes its providers here only while it is on (payments/includes/class-editor.php).
+			const payments = window.estrategiaWebPayments || null;
+			const fieldNames = useSelect( ( select ) => ( payments ? collectNames( select( 'core/block-editor' ).getBlocks( clientId ), [] ) : [] ), [ clientId, !! payments ] );
+			const fieldSelect = ( key, label, help, optional ) =>
+				h( SelectControl, {
+					key,
+					label,
+					help,
+					value: attributes[ key ] || '',
+					options: [ { value: '', label: optional ? __( '— None —', 'estrategiaweb-toolkit' ) : __( '— Choose a field —', 'estrategiaweb-toolkit' ) } ].concat( fieldNames.map( ( n ) => ( { value: n, label: n } ) ) ),
+					onChange: ( value ) => setAttributes( { [ key ]: value } ),
+					__nextHasNoMarginBottom: true,
+				} );
+			const paymentPanel = payments
+				? h(
+						PanelBody,
+						{ key: 'payment', title: __( 'Payment', 'estrategiaweb-toolkit' ), initialOpen: !! attributes.payment },
+						h( ToggleControl, {
+							label: __( 'This form takes a payment', 'estrategiaweb-toolkit' ),
+							help: __( 'After sending, the visitor goes to the payment page and comes back. The submission is stored first; the notifications set to «When the payment is confirmed» go out only once it is paid.', 'estrategiaweb-toolkit' ),
+							checked: !! attributes.payment,
+							onChange: ( payment ) => setAttributes( { payment } ),
+							__nextHasNoMarginBottom: true,
+						} ),
+						attributes.payment
+							? [
+									h( SelectControl, {
+										key: 'provider',
+										label: __( 'Payment gateway', 'estrategiaweb-toolkit' ),
+										value: attributes.paymentProvider || 'stripe',
+										options: payments.providers,
+										onChange: ( paymentProvider ) => setAttributes( { paymentProvider } ),
+										__nextHasNoMarginBottom: true,
+									} ),
+									fieldSelect( 'paymentAmountField', __( 'Amount field', 'estrategiaweb-toolkit' ), __( 'A select whose options carry the amount («5 €»), or a text field with the number.', 'estrategiaweb-toolkit' ) ),
+									fieldSelect( 'paymentOtherField', __( '«Other amount» field', 'estrategiaweb-toolkit' ), __( 'Read when the chosen option has no number in it («Other amount»).', 'estrategiaweb-toolkit' ), true ),
+									h( TextControl, {
+										key: 'prefix',
+										label: __( 'Concept prefix', 'estrategiaweb-toolkit' ),
+										help: __( 'The concept the bank shows is this prefix followed by the concept field: «Contribution» + «Ana Pérez».', 'estrategiaweb-toolkit' ),
+										value: attributes.paymentConceptPrefix,
+										onChange: ( paymentConceptPrefix ) => setAttributes( { paymentConceptPrefix } ),
+										__nextHasNoMarginBottom: true,
+									} ),
+									fieldSelect( 'paymentConceptField', __( 'Concept field', 'estrategiaweb-toolkit' ), '', true ),
+									fieldSelect( 'paymentEmailField', __( 'Email field', 'estrategiaweb-toolkit' ), __( 'Filled in on the payment page, where the receipt goes.', 'estrategiaweb-toolkit' ), true ),
+									h( TextControl, {
+										key: 'min',
+										type: 'number',
+										min: 0,
+										label: __( 'Minimum amount', 'estrategiaweb-toolkit' ),
+										value: String( attributes.paymentMin ?? 1 ),
+										onChange: ( v ) => setAttributes( { paymentMin: Math.max( 0, parseFloat( v ) || 0 ) } ),
+										__nextHasNoMarginBottom: true,
+									} ),
+									h( TextControl, {
+										key: 'max',
+										type: 'number',
+										min: 0,
+										label: __( 'Maximum amount', 'estrategiaweb-toolkit' ),
+										value: String( attributes.paymentMax ?? 10000 ),
+										onChange: ( v ) => setAttributes( { paymentMax: Math.max( 0, parseFloat( v ) || 0 ) } ),
+										__nextHasNoMarginBottom: true,
+									} ),
+							  ]
+							: null
+				  )
+				: null;
 			const blockProps = useBlockProps( { className: 'estrategia-web-forms estrategia-web-forms--editor' } );
 			const innerBlocksProps = useInnerBlocksProps( blockProps, { template: TEMPLATE } );
 
@@ -138,6 +208,7 @@
 							  } )
 							: null
 					),
+					paymentPanel,
 					h(
 						PanelBody,
 						{ title: __( 'Messages', 'estrategiaweb-toolkit' ), initialOpen: false },
@@ -487,15 +558,20 @@
 
 	registerBlockType( 'estrategia-web-forms/notification', {
 		edit( { attributes, setAttributes, clientId } ) {
-			const fieldNames = useSelect(
+			const { fieldNames, paying } = useSelect(
 				( select ) => {
 					const editor = select( 'core/block-editor' );
 					const forms = editor.getBlockParentsByBlockName( clientId, 'estrategia-web-forms/form' );
-					return forms.length ? collectNames( editor.getBlocks( forms[ forms.length - 1 ] ), [] ) : [];
+					if ( ! forms.length ) {
+						return { fieldNames: [], paying: false };
+					}
+					const form = forms[ forms.length - 1 ];
+					return { fieldNames: collectNames( editor.getBlocks( form ), [] ), paying: !! editor.getBlockAttributes( form )?.payment };
 				},
 				[ clientId ]
 			);
-			const markers = fieldNames.concat( FIXED_MARKERS ).map( ( m ) => '{{' + m + '}}' ).join( '  ' );
+			// The payment markers only mean something in a form that charges, and only «when paid».
+			const markers = fieldNames.concat( FIXED_MARKERS, paying ? PAYMENT_MARKERS : [] ).map( ( m ) => '{{' + m + '}}' ).join( '  ' );
 			const blockProps = useBlockProps( { className: 'estrategia-web-forms-notification' } );
 			const text = ( key, label, help ) =>
 				h( TextControl, {
@@ -530,6 +606,8 @@
 								{ value: 'created', label: __( 'When it is sent', 'estrategiaweb-toolkit' ) },
 								{ value: 'updated', label: __( 'When a dossier is changed', 'estrategiaweb-toolkit' ) },
 								{ value: 'always', label: __( 'Both', 'estrategiaweb-toolkit' ) },
+								// Payments module: shown in a form that charges, or kept visible if it was already chosen.
+								...( paying || 'paid' === attributes.when ? [ { value: 'paid', label: __( 'When the payment is confirmed', 'estrategiaweb-toolkit' ) } ] : [] ),
 							],
 							onChange: ( when ) => setAttributes( { when } ),
 							__nextHasNoMarginBottom: true,

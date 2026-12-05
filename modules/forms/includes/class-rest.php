@@ -182,6 +182,18 @@ final class Rest {
 		$uploads = Files::normalize( (array) ( $request->get_file_params()['files'] ?? array() ) );
 		$checked = Files::validate( $definition, $uploads, Files::merge( $before, $remove, array(), $multiple )['files'] );
 		$errors  = $result['errors'] + $checked['errors'];
+		if ( ! $errors ) {
+			/**
+			 * Checks another module adds BEFORE anything is stored (payments: the
+			 * amount, which the browser could send as 1 € or as nothing). Same shape
+			 * as the validator's: field name → message, shown under that field.
+			 *
+			 * @param array<string, string> $errors     Empty here.
+			 * @param array                 $definition The form definition.
+			 * @param array<string, string> $values     Values already validated.
+			 */
+			$errors = (array) apply_filters( 'estrategia_web_forms_errors', $errors, $definition, $result['values'] );
+		}
 		if ( $errors ) {
 			return self::respond( $is_js, $page_url, $form_id, 422, 'invalid', $failure, $errors, $result['values'] );
 		}
@@ -273,6 +285,21 @@ final class Rest {
 		Submissions::update_notifications( $id, $status, $notifications );
 
 		do_action( 'estrategia_web_forms_submitted', $id, $definition, $values );
+
+		/**
+		 * Where the visitor goes after a stored submission, instead of back to
+		 * the page (payments: its own «go to pay» address). It must be on THIS
+		 * site: respond() runs it through wp_validate_redirect() and appends
+		 * ?af_result, so an outside address (the bank's) is reached through a
+		 * local one that redirects.
+		 *
+		 * @param string                $target     '' (back to the page) or the dossier's link.
+		 * @param int                   $id         The submission.
+		 * @param array                 $definition The form definition.
+		 * @param array<string, string> $values     Values already validated.
+		 * @param string                $page_url   The page the form was sent from.
+		 */
+		$target = (string) apply_filters( 'estrategia_web_forms_redirect', $target, $id, $definition, $values, $page_url );
 
 		return self::respond( $is_js, $page_url, $form_id, 200, 'ok', $message, array(), array(), $target );
 	}
