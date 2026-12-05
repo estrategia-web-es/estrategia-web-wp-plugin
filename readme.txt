@@ -4,7 +4,7 @@ Tags: cookie consent, contact form, redirects, schema, gdpr
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 2.25.0
+Stable tag: 2.26.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -85,6 +85,9 @@ Its settings, yes. Your data (form submissions, redirects, company details) is k
 The cookie list includes an extract of the Open Cookie Database (https://github.com/jkwakman/Open-Cookie-Database), © Jan Kwakman and contributors, Apache License 2.0. Details in modules/consent/data/NOTICE.
 
 == Changelog ==
+
+= 2.26.0 =
+* Forms: a thank-you page can show one thing to someone who has just sent the form and another (neutral) to anyone who opens it directly, with the classes af-if-sent and af-if-not-sent on any block.
 
 = 2.25.0 =
 * Forms: any form can now end on a thank-you page of the site instead of showing its message (Form › Messages › «After sending»). With a payment, only a confirmed payment goes there; a dossier form keeps showing its private link.

@@ -52,6 +52,10 @@ const PLAIN_THANKS = `<!-- wp:estrategia-web-forms/form {"formId":"contacto-grac
 <!-- wp:estrategia-web-forms/submit {"text":"Enviar"} /-->
 <!-- /wp:estrategia-web-forms/form -->`;
 
+// 2.26.0: what only someone who has just sent may read, and the neutral version.
+const GRACIAS = `<!-- wp:group {"className":"af-if-sent"} --><div class="wp-block-group af-if-sent"><!-- wp:paragraph --><p>Hemos recibido tu pago</p><!-- /wp:paragraph --></div><!-- /wp:group -->
+<!-- wp:group {"className":"af-if-not-sent"} --><div class="wp-block-group af-if-not-sent"><!-- wp:paragraph --><p>Gracias por tu interés</p><!-- /wp:paragraph --></div><!-- /wp:group -->`;
+
 let pageUrl;
 let hidden;
 let thanksUrl;
@@ -93,7 +97,7 @@ async function payWith(button, fields, { h = hidden, lands = pageUrl } = {}) {
 before(async () => {
   const { pages } = await seed({
     pages: [
-      { key: "gracias", slug: "gracias", title: "Gracias", content: "<!-- wp:paragraph --><p>Página de gracias de la prueba</p><!-- /wp:paragraph -->" },
+      { key: "gracias", slug: "gracias", title: "Gracias", content: GRACIAS },
       { key: "pay", slug: "aportar", content: FORM },
       { key: "payThanks", slug: "aportar-gracias", content: FORM_THANKS },
       { key: "plainThanks", slug: "contacto-gracias", content: PLAIN_THANKS },
@@ -150,8 +154,14 @@ test("cancelled: nothing charged, no «paid» notice, and the form comes back fi
 test("thank-you page: a confirmed payment lands there plain; a cancelled one comes back to the form", async () => {
   const fields = { importe: "1 €", otra_cantidad: "", nombre: "Bea " + NAME, email: "ana@ejemplo.test" };
   const paid = await payWith("pay", fields, { h: forms.payThanks.hidden, lands: thanksUrl });
-  assert.equal(paid.location, thanksUrl, "no ?af_result nor anchor: the page has no form to show it");
-  assert.match(paid.html, /Página de gracias de la prueba/);
+  assert.match(paid.location, new RegExp("^" + thanksUrl.replace(/[.?]/g, "\\$&") + "\\?af_thanks=[a-z0-9]{20}$"), "no ?af_result nor anchor: its own key instead");
+  assert.match(paid.html, /Hemos recibido tu pago/);
+  assert.doesNotMatch(paid.html, /Gracias por tu interés/);
+  const direct = await (await fetch(thanksUrl)).text();
+  assert.match(direct, /Gracias por tu interés/, "opened without sending: the neutral version");
+  assert.doesNotMatch(direct, /Hemos recibido tu pago/);
+  const forged = await (await fetch(thanksUrl + "?af_thanks=aaaaaaaaaaaaaaaaaaaa")).text();
+  assert.doesNotMatch(forged, /Hemos recibido tu pago/, "a made-up key is no key");
   const cancelled = await payWith("cancel", fields, { h: forms.payThanks.hidden, lands: forms.payThanks.url });
   assert.match(cancelled.html, /The payment was not completed/);
 });
@@ -159,7 +169,8 @@ test("thank-you page: a confirmed payment lands there plain; a cancelled one com
 test("thank-you page: a form without payment goes straight there", async () => {
   const sent = await send({ nombre: NAME }, forms.plainThanks.hidden);
   assert.equal(sent.status, 200, JSON.stringify(sent.json));
-  assert.equal(sent.json.redirect, thanksUrl);
+  assert.match(sent.json.redirect, new RegExp("^" + thanksUrl.replace(/[.?]/g, "\\$&") + "\\?af_thanks=[a-z0-9]{20}$"));
+  assert.match(await (await fetch(sent.json.redirect)).text(), /Hemos recibido tu pago/);
 });
 
 test("Forms › Payments lists both, with the paid one as paid and the test tag", async () => {

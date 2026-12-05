@@ -394,8 +394,9 @@ final class Rest {
 	 *                                      dossier's own link). With JS too: the answer carries «redirect»
 	 *                                      and view.js goes there, so both ways land on the same page.
 	 * @param bool                  $to_form 2.25.0: false when $target is a thank-you page (thanks_url()):
-	 *                                      it has no form to show the result, so it goes there plain,
-	 *                                      without ?af_result nor the #af-…-status anchor.
+	 *                                      it has no form to show the result, so it goes there without
+	 *                                      ?af_result nor the #af-…-status anchor; since 2.26.0 with
+	 *                                      ?af_thanks=<key> instead (Blocks::sent(), 30 minutes).
 	 */
 	public static function respond( bool $is_js, string $page_url, string $form_id, int $http, string $code, string $message, array $errors = array(), array $values = array(), string $target = '', bool $to_form = true ): \WP_REST_Response {
 		if ( $is_js && '' === $target ) {
@@ -425,8 +426,15 @@ final class Rest {
 				10 * MINUTE_IN_SECONDS
 			);
 		}
-		$target   = wp_validate_redirect( '' !== $target ? $target : $page_url, home_url( '/' ) );
-		$location = '' === $key ? $target : add_query_arg( Blocks::RESULT_PARAM, $key, $target ) . ( '' !== $form_id ? '#af-' . $form_id . '-status' : '' );
+		$target = wp_validate_redirect( '' !== $target ? $target : $page_url, home_url( '/' ) );
+		if ( '' === $key ) {
+			// 2.26.0: the thank-you page gets its own key, which af-if-sent blocks ask for (Blocks::sent()).
+			$thanks = strtolower( wp_generate_password( 20, false ) );
+			set_transient( 'estrategia_web_forms_thanks_' . $thanks, $form_id, Blocks::THANKS_MINUTES * MINUTE_IN_SECONDS );
+			$location = add_query_arg( Blocks::THANKS_PARAM, $thanks, $target );
+		} else {
+			$location = add_query_arg( Blocks::RESULT_PARAM, $key, $target ) . ( '' !== $form_id ? '#af-' . $form_id . '-status' : '' );
+		}
 
 		if ( $is_js ) {
 			return new \WP_REST_Response(

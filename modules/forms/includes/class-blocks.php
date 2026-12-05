@@ -45,6 +45,17 @@ final class Blocks {
 
 	public const RESULT_PARAM = 'af_result';
 
+	/**
+	 * 2.26.0: the key a thank-you page is reached with (Rest::thanks_url()),
+	 * and the two classes that show a block only with it or only without it.
+	 * David, 05-12-2026: someone who opens /gracias/ without having sent
+	 * anything must not read «we have received your payment».
+	 */
+	public const THANKS_PARAM   = 'af_thanks';
+	public const THANKS_MINUTES = 30;
+
+	private static ?bool $sent = null;
+
 	/** @var array<string, ?array> */
 	private static array $results = array();
 
@@ -606,6 +617,30 @@ final class Blocks {
 		}
 		$result = self::$results[ $key ];
 		return ( $result && ( $result['form_id'] ?? '' ) === $form_id ) ? $result : null;
+	}
+
+	/**
+	 * render_block: hides the blocks that af-if-sent / af-if-not-sent say must
+	 * not be seen in this request (Definitions::thanks_visibility(), pure). The
+	 * key is checked once per request.
+	 *
+	 * @param array $block The parsed block.
+	 */
+	public static function thanks_blocks( string $html, array $block ): string {
+		$class_name = (string) ( $block['attrs']['className'] ?? '' );
+		if ( '' === $class_name || ! str_contains( $class_name, 'af-if-' ) ) {
+			return $html;
+		}
+		return false === Definitions::thanks_visibility( $class_name, self::sent() ) ? '' : $html;
+	}
+
+	/** Whether this request came from sending a form: a thanks key in the URL that is still stored. */
+	public static function sent(): bool {
+		if ( null === self::$sent ) {
+			$key         = sanitize_key( wp_unslash( $_GET[ self::THANKS_PARAM ] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			self::$sent  = '' !== $key && false !== get_transient( 'estrategia_web_forms_thanks_' . $key );
+		}
+		return self::$sent;
 	}
 
 	/**

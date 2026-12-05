@@ -168,6 +168,17 @@ test("thank-you page: the form's page when it has one; the message without it; n
   assert.equal(t.has_target, 0, "a submission that already goes somewhere (the dossier's link) keeps going there");
 });
 
+// 2.26.0 (David, 05-12-2026): /gracias/ opened without sending anything shows something neutral.
+test("thank-you page: af-if-sent only right after sending, af-if-not-sent otherwise; other blocks are not ours", () => {
+  const v = out.dossier.visibility;
+  assert.deepEqual([v.sent_with, v.sent_without], [true, false]);
+  assert.deepEqual([v.not_with, v.not_without], [false, true], "among other classes too");
+  assert.equal(v.neither, null, "a block without either class is left alone");
+  assert.equal(v.both, false, "both at once is a mistake: hidden, so whoever checks the page sees it");
+  assert.equal(v.prefix_only, null, "a whole class, not a prefix");
+  assert.equal(v.spaces, false, "classes separated by any whitespace");
+});
+
 test("dossier: a link opens only while it has a hash, has not expired, and on its own form", () => {
   assert.deepEqual(out.dossier.open, { valid: true, any_form: true, other_form: false, expired: false, revoked: false, no_expiry: false });
 });

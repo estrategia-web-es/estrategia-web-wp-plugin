@@ -91,6 +91,20 @@ no WPML) is in
    The thank-you page gets no `?af_result`: it has no form to show it on. It
    is an ordinary page; keep it out of menus and the sitemap if it should
    only be reached by sending.
+
+   **What it says to someone who opens it without sending** (2.26.0): the
+   visitor arrives with `?af_thanks=<key>`, a key stored for 30 minutes
+   (`Blocks::sent()`). Give any block of the page, usually a Group, one of
+   two classes in Advanced › Additional CSS classes:
+   - `af-if-sent`: shown only with a valid key («we have received your
+     payment»);
+   - `af-if-not-sent`: shown only without one (the neutral version).
+
+   Blocks with neither are always shown; one with both, never (a mistake,
+   so it shows up when the page is checked). The rule is
+   `Definitions::thanks_visibility()`, pure. A made-up or expired key is no
+   key. The URL with a key is unique, so a page cache never serves it; the
+   page without a key can be cached, and it is the neutral one.
 3. Each field: its **name (key)** is the one used in markers (`{{email}}`)
    and in the log. It is generated automatically; change it before
    publishing, not after (the log groups by it).

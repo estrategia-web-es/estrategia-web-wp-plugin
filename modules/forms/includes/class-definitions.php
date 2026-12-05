@@ -108,6 +108,33 @@ final class Definitions {
 		return max( 0, (int) ( $definition['success_page'] ?? 0 ) );
 	}
 
+	/** 2.26.0: the classes that show a block only right after sending, or only without having sent. */
+	public const CLASS_IF_SENT = 'af-if-sent';
+	public const CLASS_IF_NOT  = 'af-if-not-sent';
+
+	/**
+	 * Whether a block with these classes is shown: true / false when it has
+	 * one of the two classes, null when it has neither (not ours to decide).
+	 * PURE (level 1). David, 05-12-2026: someone who opens /gracias/ without
+	 * having sent anything must not read «we have received your payment».
+	 *
+	 * How to use it: in the editor, Advanced › Additional CSS classes of any
+	 * block (usually a Group): af-if-sent for what only someone who has just
+	 * sent the form may read (Blocks::sent(): the key of the thank-you
+	 * redirect, 30 minutes), af-if-not-sent for the neutral version.
+	 * Edge case, by name: a block with BOTH classes is never shown; it is a
+	 * mistake, and hiding it makes it visible to whoever checks the page.
+	 */
+	public static function thanks_visibility( string $class_name, bool $sent ): ?bool {
+		$classes = preg_split( '/\s+/', trim( $class_name ) ) ?: array();
+		$if_sent = in_array( self::CLASS_IF_SENT, $classes, true );
+		$if_not  = in_array( self::CLASS_IF_NOT, $classes, true );
+		if ( ! $if_sent && ! $if_not ) {
+			return null;
+		}
+		return $if_sent && $if_not ? false : ( $if_sent ? $sent : ! $sent );
+	}
+
 	/** @var array<string, bool> Hashes already stored in this request. */
 	private static array $stored = array();
 

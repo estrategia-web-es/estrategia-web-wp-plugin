@@ -9,6 +9,21 @@ The history of the forms up to their 1.0.0 is in
 [modules/forms/CHANGELOG.md](modules/forms/CHANGELOG.md), and that of the
 four blocks, in the theme README (armazon-wp-padre, «Versions»).
 
+## 2.26.0 — 05-12-2026 (forms: the thank-you page knows whether you sent the form)
+
+Nothing to change on the sites: a page without the new classes shows
+everything, as before.
+
+- **A thank-you page opened without sending shows something neutral**
+  (David, 05-12-2026). The redirect to it carries `?af_thanks=<key>`, stored
+  for 30 minutes; a block with the class `af-if-sent` is shown only with a
+  valid key, one with `af-if-not-sent` only without it (forms README,
+  «Configuring a form»). Any block, any form, no new block.
+- Tests: `Definitions::thanks_visibility()` is pure, eight cases at level 1,
+  three mutations seen red; the payments workbench checks the three ways in
+  (after paying, directly, with a made-up key) and goes red without the
+  render_block filter. No new expensive test.
+
 ## 2.25.0 — 05-12-2026 (forms: a thank-you page after sending)
 
 Nothing to change on the sites: a form without the new setting shows its
