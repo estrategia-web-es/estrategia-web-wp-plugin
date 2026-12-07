@@ -26,7 +26,7 @@ The three pieces and what each one carries:
 | Piece | Repo | What it carries | What it does NOT carry |
 |---|---|---|---|
 | Parent theme `estrategia-web` | `armazon-wp-padre` | templates, parts, generic patterns, base `theme.json` | no blocks (since its 1.1.0), no data |
-| Plugin `estrategia-web` | `armazon-wp-sitio` (this one) | everything that is stored or does something: company data, types, blocks, forms, cookies, analytics, redirects, uploads… in **modules** | design |
+| Plugin EstrategiaWeb Toolkit (folder `estrategiaweb-toolkit`, section 1) | `armazon-wp-sitio` (this one) | everything that is stored or does something: company data, types, blocks, forms, cookies, analytics, redirects, uploads… in **modules** | design |
 | Child theme `<client>` | the site's repo | the brand: tokens, section styles, patterns with their look, parts | content (not a single phone number or client name: checked by `theme-has-no-content.test.mjs` in Lavandería) |
 
 ---
@@ -36,10 +36,31 @@ The three pieces and what each one carries:
 1. **WordPress 7.1+**, PHP 8.1+, in the site's MAIN language (Settings ›
    General): Spanish in Lavandería; **Catalan** in Gastronòmicament (see
    8.4: today the plugin only ships `es_ES`).
-2. **The `estrategia-web` plugin** (folder `wp-content/plugins/estrategia-web/`,
-   without `tests/`, `modules/*/tests/` or `tools/`), and activate it. It
-   goes before the theme: the parent renders blocks that the plugin
-   registers (`estrategia-web/map`, `/carousel`…).
+2. **Our plugin, EstrategiaWeb Toolkit**, in the folder
+   **`wp-content/plugins/estrategiaweb-toolkit/`** —its WordPress.org slug—
+   even though its main file is still `estrategia-web.php` (without
+   `tests/`, `modules/*/tests/` or `tools/`), and activate it. It goes before
+   the theme: the parent renders blocks that the plugin registers
+   (`estrategia-web/map`, `/carousel`…).
+   - **Never in `plugins/estrategia-web/`**, the folder of before the
+     WordPress.org approval (20-11-2026): there WordPress.org and MainWP do
+     not see it, and next to `estrategiaweb-toolkit/` it is the same plugin
+     twice, which can bring the site down. The fleet moved on 23-11-2026 by
+     hand on the servers, and this guide and the deployers were not changed:
+     España Coopera (30-11-2026) was copied from them and carried the old
+     folder until 07-12-2026. An old folder is moved aside with `mv`, never
+     deleted from WordPress (its `uninstall.php` wipes the plugin's data).
+   - **The deployer ships `main` of this repo, after Plugin Check** (David,
+     07-12-2026: «sí, que es más rápido, pero haciendo el plugin check»): its
+     battery runs `node tools/wporg.mjs check` (red = stop), «subida» stops
+     if `plugins/estrategia-web/` exists, and a `--volver` never brings it
+     back. Copy that from `espana-coopera/tools/desplegar.mjs` (header of
+     `PLUGIN`, tested in its `tests/deploy-plan.test.mjs`) or
+     `estrategiaweb-es/tools/desplegar.mjs`. Afterwards MainWP updates it
+     from WordPress.org like any other plugin.
+   - The parent theme has the same story pending: WordPress.org may approve
+     it as `estrategiaweb-base` (ticket 301412). Until then its folder is
+     `estrategia-web`; when it is approved, the same move, by the same rules.
 3. **The `estrategia-web` parent theme** (folder `wp-content/themes/estrategia-web/`,
    without `blocks/` if it still has it, without `tests/`). It is not
    activated on its own.
@@ -58,7 +79,7 @@ site's README says why.
 |---|---|---|---|
 | Parent theme | `estrategia-web` (armazon-wp-padre) | the deployer | the shared design system |
 | Child theme | `<client>` (the site's repo, `theme/`) | the deployer | the brand |
-| Our plugin | `estrategia-web` (this repo) | the deployer | everything stored or done: company data, forms, cookies, schema, security headers… in modules |
+| Our plugin | EstrategiaWeb Toolkit, folder `estrategiaweb-toolkit` (this repo) | the deployer (main, after Plugin Check), then MainWP from WordPress.org | everything stored or done: company data, forms, cookies, schema, security headers… in modules (step 2 above: never the old folder `estrategia-web`) |
 | Optimiser | **Speed Optimizer** (`sg-cachepress`) | SiteGround, or the deployer | page and browser cache, works outside SiteGround too; our plugin does not cache |
 | Security | **Security Optimizer** (`sg-security`) | SiteGround, or the deployer | login attempts, XML-RPC, hardening. The browser headers it does not send are our `security-headers` module (on in every site of ours: issue #40) |
 | SEO | **Rank Math** (`seo-by-rank-math`), free | the deployer | descriptions, titles, sitemap, from the site's `content/semilla/seo.json` (estrategiaweb-es and espana-coopera: `tools/seo-rankmath.php`). Our `local-business` module joins its graph. **Yoast** (`wordpress-seo`) only on a site that already had it (Llar d'Estels, Gastronòmicament): never both |
@@ -306,7 +327,11 @@ not a starting text.
 ## 7. Checklist before going live
 
 - [ ] Plugin, parent and child at the `main` versions, packaged from HEAD
-      (not from the working tree).
+      (not from the working tree); the plugin in `estrategiaweb-toolkit/`,
+      with `node tools/wporg.mjs check` green, and no `plugins/estrategia-web/`
+      on the server (section 1, step 2).
+- [ ] The site in MainWP, and MainWP sees our plugin (it lists it with its
+      version). If it does not, the folder is wrong.
 - [ ] Backup of the database and of `wp-content` (the deployer does it; by
       hand, before anything else).
 - [ ] **Dry-run migrators read**: the Armazón one (old sites only) and the
