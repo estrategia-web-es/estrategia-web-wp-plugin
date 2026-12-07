@@ -26,7 +26,7 @@ final class Cli {
 			$d      = $done[ $name ] ?? null;
 			$rows[] = array(
 				'migracion' => $name,
-				'estado'    => $d ? ( 'ok' === $d['resultado'] ? 'aplicada' : 'FALLIDA' ) : 'pendiente',
+				'estado'    => $d ? ( 'ok' === $d['resultado'] ? 'aplicada' : ( 'aviso' === $d['resultado'] ? 'AVISO' : 'FALLIDA' ) ) : 'pendiente',
 				'fecha'     => $d['fecha'] ?? '',
 				'detalle'   => $d['detalle'] ?? '',
 			);
