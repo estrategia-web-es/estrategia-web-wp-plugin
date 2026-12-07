@@ -31,8 +31,7 @@ Translations: Spanish, Catalan and German (informal and formal) included. WPML i
 
 = Source code =
 
-Everything is in the plugin as it runs, unminified sources included. The minified `view.min.js` files are built from the `view.js` next to them with esbuild. Development, tests and build tools: https://github.com/estrategia-web-es/estrategia-web-wp-plugin
-
+Everything is in the plugin as it runs, unminified sources included. The minified `view.min.js` files are built from the `view.js` next to them with esbuild.
 == External services ==
 
 The plugin does not contact any service on its own. The following ones are only used when you switch the module on AND fill in its settings, and only from the visitor's browser, except Mailchimp, which the server calls when an editor asks for it.
