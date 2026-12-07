@@ -58,6 +58,61 @@
 		);
 	}
 
+	/*
+	 * gallery (class-gallery.php): several images in an order the editor
+	 * chooses. The value is the list of attachment IDs REST gives (integers);
+	 * the server stores it as ACF did (an array of ID strings). The media modal
+	 * picks (and, reopened, keeps) the selection; each image has Move up / Move
+	 * down / Remove buttons NAMED with its position: the order is not drag-only.
+	 */
+	function GalleryField( { field, value, onChange } ) {
+		const ids = ( Array.isArray( value ) ? value : [] ).map( ( n ) => parseInt( n, 10 ) ).filter( ( n ) => n > 0 );
+		const media = useSelect( ( select ) => ids.map( ( id ) => select( 'core' ).getMedia( id ) ), [ ids.join( ',' ) ] );
+		const move = ( from, to ) => {
+			const next = ids.slice();
+			next.splice( to, 0, next.splice( from, 1 )[ 0 ] );
+			onChange( next );
+		};
+		const at = ( i ) => ( __( 'image %d', 'estrategiaweb-toolkit' ) ).replace( '%d', i + 1 );
+		return h(
+			BaseControl,
+			{ id: idOf( field ), label: labelOf( field ), help: field.help, __nextHasNoMarginBottom: true },
+			h(
+				'ul',
+				{ style: { listStyle: 'none', margin: '0 0 8px', padding: 0 } },
+				ids.map( ( id, i ) =>
+					h(
+						'li',
+						{ key: id, style: { display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '4px' } },
+						media[ i ] && media[ i ].source_url ? h( 'img', { src: media[ i ].source_url, alt: '', style: { width: '48px', height: '48px', objectFit: 'cover' } } ) : h( 'span', null, '#' + id ),
+						field.disabled
+							? null
+							: [
+									h( Button, { key: 'up', size: 'small', variant: 'tertiary', disabled: i === 0, 'aria-label': __( 'Move up', 'estrategiaweb-toolkit' ) + ' (' + at( i ) + ')', onClick: () => move( i, i - 1 ) }, '↑' ),
+									h( Button, { key: 'down', size: 'small', variant: 'tertiary', disabled: i === ids.length - 1, 'aria-label': __( 'Move down', 'estrategiaweb-toolkit' ) + ' (' + at( i ) + ')', onClick: () => move( i, i + 1 ) }, '↓' ),
+									h( Button, { key: 'rm', size: 'small', variant: 'link', isDestructive: true, 'aria-label': __( 'Remove', 'estrategiaweb-toolkit' ) + ' (' + at( i ) + ')', onClick: () => onChange( ids.filter( ( _, j ) => j !== i ) ) }, __( 'Remove', 'estrategiaweb-toolkit' ) ),
+							  ]
+					)
+				)
+			),
+			field.disabled
+				? null
+				: h(
+						MediaUploadCheck,
+						null,
+						h( MediaUpload, {
+							allowedTypes: [ 'image' ],
+							multiple: 'add',
+							gallery: true,
+							value: ids,
+							// The modal returns the whole selection, in the order picked: that is the gallery.
+							onSelect: ( items ) => onChange( ( items || [] ).map( ( m ) => m.id ).filter( Boolean ) ),
+							render: ( { open } ) => h( Button, { variant: 'secondary', onClick: open, id: idOf( field ) }, ids.length ? __( 'Edit gallery', 'estrategiaweb-toolkit' ) : __( 'Choose images', 'estrategiaweb-toolkit' ) ),
+						} )
+				  )
+		);
+	}
+
 	function RelationField( { field, value, onChange } ) {
 		const posts = useSelect(
 			( select ) =>
@@ -334,6 +389,8 @@
 				return h( RelationField, { field, value, onChange } );
 			case 'image':
 				return h( ImageField, { field, value, onChange } );
+			case 'gallery':
+				return h( GalleryField, { field, value, onChange } );
 			case 'hours':
 				return h( HoursField, { field, value, onChange } );
 			default: {

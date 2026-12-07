@@ -240,6 +240,22 @@
 				}
 				// Noon UTC: whatever the browser's timezone, it is still that day.
 				return escape( wp.date.dateI18n( args.format || config.dateFormat, str + 'T12:00:00Z', 'UTC' ) );
+			case 'gallery': {
+				// Field_Format::format(): the IDs joined by «,» (id), the first image's URL (url / href). REST gives the list of integers.
+				const ids = ( Array.isArray( raw ) ? raw : [] ).map( ( n ) => parseInt( n, 10 ) ).filter( ( n ) => n > 0 );
+				if ( kind === 'id' ) {
+					return ids.join( ',' );
+				}
+				if ( kind !== 'url' || ! ids.length ) {
+					return '';
+				}
+				const first = core.getMedia( ids[ 0 ], { context: 'view' } );
+				if ( ! first ) {
+					return undefined;
+				}
+				const size = args.size && first.media_details && first.media_details.sizes && first.media_details.sizes[ args.size ];
+				return size ? size.source_url : first.source_url;
+			}
 			case 'select':
 				if ( kind !== 'text' || str === '' ) {
 					return '';
