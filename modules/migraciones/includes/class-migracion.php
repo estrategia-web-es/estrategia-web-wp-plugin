@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * exigir() throws if the goal was not reached, so the run fails, the deploy
  * goes red and the migration is repeated once fixed. Returning a text with bad
- * news («0 of 25 converted») does NOT fail: it is stored as «ok» and never runs
+ * news («0 of 3 converted») does NOT fail: it is stored as «ok» and never runs
  * again. Safety net: if the returned text contains «AVISO», the runner stores
  * result «aviso», fails the run and does not mark it as applied.
  */

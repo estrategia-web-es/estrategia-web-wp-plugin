@@ -98,14 +98,14 @@ $out['lock_liberado'] = ! isset( $GLOBALS['opts'][ Runner::OPT_LOCK ] );
 $GLOBALS['opts']    = array();
 $GLOBALS['actions'] = array();
 $mk( '2026-11-26-primera', 'return "uno";' );
-$mk( '2026-11-27-segunda', 'return "AVISO: se esperaba 25, hay 0";' );
+$mk( '2026-11-27-segunda', 'return "AVISO: se esperaba 3, hay 0";' );
 $mk( '2026-11-28-tercera', 'return "tres";' );
 $files = Runner::files( $dir );
 $out['aviso']            = Runner::run( false, $files );
 $out['aviso_hecho']      = array_map( static fn( $d ) => $d['resultado'], Runner::done() );
 $out['aviso_pendientes'] = array_keys( Runner::pending( $files, Runner::done() ) );
 $out['aviso_accion']     = $GLOBALS['actions'];
-$mk( '2026-11-27-segunda', '$this->exigir( 1 === 1, "x" ); $this->exigir( 0 === 25, "25 convertidas" ); return "ok";' );
+$mk( '2026-11-27-segunda', '$this->exigir( 1 === 1, "x" ); $this->exigir( 0 === 3, "3 convertidas" ); return "ok";' );
 $GLOBALS['opts'] = array();
 $out['exigir']   = Runner::run( false, $files );
 

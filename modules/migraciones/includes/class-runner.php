@@ -124,7 +124,7 @@ final class Runner {
 				throw new \RuntimeException( 'aplicar() returned false.' );
 			}
 			// Safety net: a detail that says AVISO is bad news, not a success.
-				$result = array( false !== strpos( (string) $detail, 'AVISO' ) ? 'aviso' : 'ok', (string) $detail );
+			$result = array( false !== strpos( (string) $detail, 'AVISO' ) ? 'aviso' : 'ok', (string) $detail );
 		} catch ( \Throwable $e ) {
 			$result = array( 'error', $e->getMessage() );
 		}

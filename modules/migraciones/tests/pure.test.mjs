@@ -71,5 +71,5 @@ test("a detail with AVISO is stored as «aviso», fails the run and is not marke
 test("exigir() throws when the goal is not met, with the expectation in the detail", () => {
   assert.equal(o.exigir.status, "error");
   assert.equal(o.exigir.failed, "2026-11-27-segunda");
-  assert.equal(o.exigir.detail, "Objetivo no conseguido: 25 convertidas");
+  assert.equal(o.exigir.detail, "Objetivo no conseguido: 3 convertidas");
 });
