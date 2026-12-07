@@ -57,3 +57,19 @@ test("a held lock runs nothing; a stale one is replaced; the lock is always rele
   assert.equal(o.caducada, "ok");
   assert.equal(o.lock_liberado, true);
 });
+
+test("a detail with AVISO is stored as «aviso», fails the run and is not marked as applied", () => {
+  assert.equal(o.aviso.status, "error");
+  assert.equal(o.aviso.failed, "2026-11-27-segunda");
+  assert.match(o.aviso.detail, /^AVISO/);
+  assert.deepEqual(o.aviso.applied, ["2026-11-26-primera"]);
+  assert.deepEqual(o.aviso_hecho, { "2026-11-26-primera": "ok", "2026-11-27-segunda": "aviso" });
+  assert.deepEqual(o.aviso_pendientes, ["2026-11-27-segunda", "2026-11-28-tercera"]);
+  assert.ok(o.aviso_accion.includes("estrategia_web_migracion:2026-11-27-segunda:aviso"));
+});
+
+test("exigir() throws when the goal is not met, with the expectation in the detail", () => {
+  assert.equal(o.exigir.status, "error");
+  assert.equal(o.exigir.failed, "2026-11-27-segunda");
+  assert.equal(o.exigir.detail, "Objetivo no conseguido: 25 convertidas");
+});

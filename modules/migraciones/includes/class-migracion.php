@@ -6,6 +6,18 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Base of every migration. aplicar() returns a sentence saying what it did
  * (it is stored); deshacer() is optional. The helpers are the usual things.
+ *
+ * THE RULE: a migration ENDS BY CHECKING ITS EFFECT, it does not REPORT it.
+ * The normal way to finish is
+ *
+ *     $this->exigir( 0 === $pendientes, 'quedan entradas sin convertir' );
+ *     return 'what it did';
+ *
+ * exigir() throws if the goal was not reached, so the run fails, the deploy
+ * goes red and the migration is repeated once fixed. Returning a text with bad
+ * news («0 of 25 converted») does NOT fail: it is stored as «ok» and never runs
+ * again. Safety net: if the returned text contains «AVISO», the runner stores
+ * result «aviso», fails the run and does not mark it as applied.
  */
 abstract class Migracion {
 
@@ -23,6 +35,19 @@ abstract class Migracion {
 	 */
 	public function deshacer() {
 		return false;
+	}
+
+	/**
+	 * Fails the migration if the goal was not met: throws, so the result is
+	 * «error», the deploy goes red and it is not marked as applied.
+	 *
+	 * @param mixed  $condicion What must be true after the change.
+	 * @param string $esperado  What was expected (goes in the stored detail).
+	 */
+	protected function exigir( $condicion, string $esperado ): void {
+		if ( ! $condicion ) {
+			throw new \RuntimeException( 'Objetivo no conseguido: ' . $esperado ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
+		}
 	}
 
 	/**
