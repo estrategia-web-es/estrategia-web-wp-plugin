@@ -9,6 +9,715 @@ The history of the forms up to their 1.0.0 is in
 [modules/forms/CHANGELOG.md](modules/forms/CHANGELOG.md), and that of the
 four blocks, in the theme README (armazon-wp-padre, «Versions»).
 
+## 2.28.1 — 07-12-2026 (Plugin Check: escaped exception messages)
+
+Nothing to change on the sites, and nothing changes in what the plugin does.
+
+- **The v2.28.0 release did not reach WordPress.org**: Plugin Check stopped
+  it with ~30 errors «All output should be run through an escaping
+  function», all in code from 2.23.0-2.24.0 that had never gone through a
+  release (the last one was 2.19.0). Every `throw new \RuntimeException`
+  in `modules/migraciones/includes/` whose message carries a variable now
+  wraps it in `esc_html()`, and the `phpcs:ignore` that silenced some of
+  them are gone (`node tools/wporg.mjs check`, rule 2, rejects them too).
+  Plain '...' literals are not flagged and stay as they are.
+- The fake payment page (`modules/payments/includes/class-fake.php`)
+  passes its HTML through `wp_kses_post()` at the `wp_die()` instead of a
+  `phpcs:ignore`.
+- Pitfall for whoever writes the next exception: in WP-CLI the message is
+  shown escaped, so a quote reads `&quot;`. That is the price of the rule;
+  keep quotes out of the messages (use «»).
+- The level 1 stub of `modules/migraciones/tests/php/sembrar.php` gains an
+  `esc_html()`.
+- Lesson: merging accumulates in `main` and nothing checks it against
+  WordPress.org until a release. Before creating one, `node tools/wporg.mjs
+  check` on `main`.
+
+## 2.28.0 — 07-12-2026 (Matomo: form submissions as events)
+
+Nothing to change on the sites. To count the submissions as CONVERSIONS,
+each site needs a goal in its Matomo: «Event category is Formularios»
+(Goals › Add). A form that redirects (a success page or a payment) sends no
+event: that one is a goal on the URL it lands on.
+
+- **Every successful form submission is a Matomo event** (David,
+  07-12-2026, España Coopera: «no sé si tenemos las conversiones en Matomo
+  cuando envían un formulario»; they were not counted): category
+  «Formularios», action «Enviado», name = the form's DOM id. It listens to
+  the same «estrategia-web:form-sent» event as Google tags, with and without
+  JavaScript. Only the id travels, never what was typed
+  (`modules/matomo/assets/matomo.js`; header of
+  `includes/class-matomo.php`, «Form events»).
+- The auditoria tool checks it on every site with a form (it looks for
+  «estrategia-web:form-sent» in the Matomo script).
+- Test: `modules/matomo/tests/form-events.test.mjs` (level 1, the template
+  run in node:vm).
+
+## 2.27.0 — 05-12-2026 (forms: emails that look like the site)
+
+Nothing to change on the sites. A site whose theme carries its own copy of
+the email template keeps it; it can use the three new variables.
+
+- **Every notification email looks like the site, with nothing to
+  configure** (David, 05-12-2026: «basta algo por defecto como un recuadro,
+  el logo centradito, un pie»): the site's logo centred on top, a band and
+  the links in the theme's «primary» colour, and a footer with the site's
+  name, the Settings footer text and the site's address
+  (`includes/class-email-look.php`; the template gets `$logo_url`, `$accent`
+  and `$home_url`).
+- The logo goes as a PNG copy made once in `uploads/estrategia-web-forms/`:
+  Outlook for Windows does not show WebP. The copy turns off
+  `image_editor_output_format` for itself, or the webp module writes a .webp
+  (seen on espanacoopera.com: the PNG address gave 404).
+- Tests: `Email_Look::accent()` is pure, seven cases at level 1, three
+  mutations seen red; forms `server` (14) and `wpml` (3) and the payments
+  workbench (6) pass with the new template. The look itself was rendered on
+  espanacoopera.com with its real logo before releasing. No new expensive
+  test.
+
+## 2.26.0 — 05-12-2026 (forms: the thank-you page knows whether you sent the form)
+
+Nothing to change on the sites: a page without the new classes shows
+everything, as before.
+
+- **A thank-you page opened without sending shows something neutral**
+  (David, 05-12-2026). The redirect to it carries `?af_thanks=<key>`, stored
+  for 30 minutes; a block with the class `af-if-sent` is shown only with a
+  valid key, one with `af-if-not-sent` only without it (forms README,
+  «Configuring a form»). Any block, any form, no new block.
+- Tests: `Definitions::thanks_visibility()` is pure, eight cases at level 1,
+  three mutations seen red; the payments workbench checks the three ways in
+  (after paying, directly, with a made-up key) and goes red without the
+  render_block filter. No new expensive test.
+
+## 2.25.0 — 05-12-2026 (forms: a thank-you page after sending)
+
+Nothing to change on the sites: a form without the new setting shows its
+message as before.
+
+- **Any form can end on a thank-you page** instead of the message (David,
+  05-12-2026: «cualquier formulario puede acabar en una página nueva de
+  gracias o en un mensajito como hasta ahora»). Form › Messages › «After
+  sending»: a published page of the site, in the submission's language with
+  WPML. Definition format 5 (`success_page`); a format-4 snapshot of a cached
+  page shows the message, as it did.
+- **With a payment**, only a confirmed payment goes there; cancelled, failed
+  or still confirming, the visitor comes back to the form as in 2.24.0.
+- **A dossier form never goes there**: its answer is the private link.
+- The page goes plain, without `?af_result` (`Rest::respond()`'s new
+  `$to_form`); an unpublished page falls back to the message, not a 404.
+- Tests: `Definitions::thanks_page()` is pure, six cases at level 1
+  (`modules/forms/tests/pure.test.mjs`), three mutations seen red. No new
+  expensive test.
+- First site: espanacoopera.com, the contribution form.
+
+## 2.24.0 — 04-12-2026 (payments module: a form that charges, with Stripe)
+
+**What each site must do:** nothing. The module is off by default; a site
+that charges turns it on, pastes Stripe's keys in Estrategia Web › Settings ›
+Payments and creates the webhook endpoint the tab shows.
+
+Born with España Coopera's contribution form. The design, agreed with David
+on 04-12-2026, and its rules in the header of `modules/payments/module.php`:
+
+- **Stripe Checkout**, Stripe's own page, reached by redirection: the card
+  never touches the site. Two calls with `wp_remote_*`, no SDK.
+- **The server decides the amount and the state.** The amount is recomputed
+  from the definition and the values (an option «5 €», or «Otra cantidad» and
+  the other field), within the form's limits. A payment becomes paid only from
+  Stripe: its signed webhook, or the session read with the secret key when the
+  visitor comes back. **Paid is final** (`Rules::can_move`), and only the call
+  that made it paid sends the notifications (`Store::move`, one guarded UPDATE).
+- **Forms** gets a «Payment» panel on the form block (gateway, amount field,
+  «other amount» field, concept prefix + concept field, email field, limits),
+  a fourth «Send it» choice, **«When the payment is confirmed»** (`paid`, which
+  «Both» does NOT include), the markers `{{payment_amount}}`,
+  `{{payment_concept}}` and `{{payment_reference}}`, two filters
+  (`estrategia_web_forms_errors`, `estrategia_web_forms_redirect`) and
+  `Notifier::send_event()`. Definition format 4; a format-3 snapshot is a form
+  that does not charge.
+- For themes: `do_action( 'estrategia_web_payment_paid', $payment )` once per
+  payment, and `Payments\Store::totals( $form_id )`.
+- A **fake provider** (`define( 'ESTRATEGIA_WEB_PAYMENTS_FAKE', true )` in
+  wp-config.php, never on a real site) tests the whole flow without a bank.
+- Out of scope: refunds, recurring payments, invoices, Stripe Connect;
+  Redsys (BBVA) will be the second provider.
+- **Tests: no new expensive test** (the budget stays at 58; David,
+  05-12-2026: «el tope está para eso, para no superarlo»). Every decision of
+  the flow is a pure function in `Rules` checked at level 1
+  (`modules/payments/tests/pure.test.mjs`, 12 cases, each seen red with a
+  mutation); the whole flow on a real WordPress is the workbench
+  `modules/payments/tests/flow-playground.mjs`, run by hand before a pull
+  request (4 of 4).
+
+## 2.23.1 — 03-12-2026 (wp estrategia sembrar: what the first pilot found)
+
+**What each site must do:** nothing. A site that moves to `sembrar` now asks
+`--pisar` only for what was really edited in the admin (and, for a site whose
+old translations' fingerprints were already broken under `cargar.mjs`, for
+those; see modules/migraciones/README.md, «Moving a site»).
+
+The first pilot (a site with WPML, 03-12-2026) did not leave the same content,
+for four reasons, all fixed here, each with its level 1 case and its check in
+the workbench (`tests/sembrar-playground.mjs`, 28 of 28):
+
+- **The photo of a slug is the original of the main language, never WPML's
+  copy** (`Plan::medio()`). Giving a photo to a Catalan entry makes WPML
+  create a Catalan copy of the attachment with the same slug; the next
+  seeding took the newest one and pointed the Spanish pages and entries at
+  the copies. Now a copy (an attachment that is a translation) is never taken
+  for the main language; the translated entries use WPML's copy in their
+  language if there is one (else the original), so they are not rewritten on
+  every seeding either. Edge case: only copies left → the newest, with a
+  warning.
+- **Fingerprints of the sites' old `idiomas.php`.** It fingerprints settings
+  without normalising values, so `ajustes` and `portada` showed as edited
+  with nobody touching them. `Huellas::casar()` accepts the stored fingerprint
+  computed either way, and the group is saved back in the new form after it
+  is seeded (so the old form is matched once). And an entry **without** a
+  fingerprint (forms the old load left without one) is **adopted** when the
+  seed would not change it, instead of a conflict; without one and
+  different, it still is a conflict.
+- **Term names compared decoded** (`Plan::mismo_nombre()`): WordPress stores
+  «&» as «&amp;», and that was a conflict (or an «actualizar» in the
+  translation) on every seeding.
+- **One seeding is enough on an empty WordPress**: a content type the «tipos»
+  phase creates is registered in the same run (content-types:
+  `Registrar::register()` can run again and only takes what it has not
+  registered yet, `Registrar::pending()`); before, «colecciones» stopped with
+  «no existe el tipo».
+
+## 2.23.0 — 03-12-2026 (wp estrategia sembrar: the seed, inside the plugin)
+
+**Order:** after 2.22.0 (forms «Casillas», #48); this branch is rebased on it.
+
+**What each site must do:** nothing until it moves to it; the module stays
+**off**. A site that moves (the pilot first) switches `migraciones` on, has
+its deploy upload `content/semilla/` outside `public_html` and run
+`wp estrategia sembrar <folder>` instead of `cargar.mjs --ssh`, and turns
+its own phases into `colecciones/*.json`. What changes in each of the four
+seeded sites: modules/migraciones/README.md, «Moving a site».
+
+- **`wp estrategia sembrar <folder> [--seco] [--pisar=…] [--fases=…]
+  [--activar-idioma]`** in the `migraciones` module: reads a seed with the
+  format of the sites' `content/semilla/` and applies it inside WordPress
+  (`includes/class-sembrador.php`): content types, settings, media, the new
+  generic **collections** (entries of any type with terms, photo, meta and
+  order, replacing each site's own phases), forms, synced patterns, pages,
+  menus, front page, cookies and the **languages** with WPML (pages, forms,
+  patterns, collections, terms and menus linked by trid; tagline;
+  `--activar-idioma` sets `existing_content_language_verified`). A phase
+  that cannot be data can be a `fases/<name>.php` of the seed extending
+  `Fase`.
+- **Fingerprints** (`includes/class-huellas.php`): what was edited in the
+  admin is not overwritten unless `--pisar` names it. Same keys and
+  computation as the sites' `idiomas.php` (the union of its four copies,
+  `semilla_huella_normalizar()` included), so a site keeps its fingerprints.
+  Two changes, both found on a real WordPress with WPML: options are read
+  from the table (get_option() with WPML String Translation kept the old
+  blogname for the rest of the request), and settings are written on a site
+  never seeded (WordPress always has a blogname).
+- **WPML lookups by SQL** (posts by slug, a term's pair, a fingerprint's meta
+  and terms): with WPML switched to the other language, get_posts(),
+  get_term(), get_post_meta() and wp_get_object_terms() answered in it.
+  Translated links are built on the stored home. Found running the real
+  command, one request per command.
+- **What would not change is not written** (`Plan::cambia()`): with WPML,
+  saving an original re-syncs its translations (a Catalan post's featured
+  image went to null and became a false CONFLICTO).
+- **Patterns and menus: WPML mode 1**, not 2 as the sites' cargar.mjs asked:
+  WPML's own wpml-config.xml locks them to 1, so asking for 2 was an update
+  on every seeding that never held.
+- **The decisions are pure** (`includes/class-plan.php`) and tested at level
+  1; Sembrador only asks WordPress, calls Plan and writes. The budget of
+  expensive tests is not raised (David: «el cupo está para algo»); the rule,
+  with this as its case, in the header of tests/test-budget.test.mjs.
+- **Photos:** design photos in the child theme (`{{tema}}`), content photos
+  (the logo included) in the seed's `media/`. docs/web-nueva.md §6
+  rewritten for the mechanism.
+- **Tests:** `modules/migraciones/tests/sembrar.test.mjs` (level 1, 15 cases,
+  each seen red) and `tests/sembrar-playground.mjs`, a workbench outside the
+  battery that runs the REAL `wp estrategia sembrar` through WP-CLI in
+  Playground with WPML (21 of 21; 17 of 17 without WPML). It needs
+  `tests/.cache/wp-cli.phar`: how to get and check it, in the module's
+  README, «WP-CLI for the workbench».
+
+## 2.22.0 — 03-12-2026 (forms: the Checkboxes field)
+
+**What each site must do:** nothing; a form keeps working as it is. A site
+that built a multiple-choice question with loose checkboxes (La Casa de los
+Smith's booking form, «Fotografía / Vídeo / Álbum artesanal / Pre /
+Postwedding»; estrategiaweb.es' digital-aid form, six «quiero_…» boxes under
+a paragraph) can replace them with one Checkboxes block when its form is
+next touched. That changes the field names in the log and the markers
+(`{{interes_fotografia}}` … become one `{{interes}}`): check the
+notifications that name them.
+
+- **New block «Checkboxes»** (`estrategia-web-forms/checkboxes`): a label
+  (the question), name, required, required to save (dossier), help text,
+  width and options, one per line like the dropdown's. In the page it is a
+  `<fieldset>` whose `<legend>` is the question, one checkbox with its own
+  `<label>` per option, help and error tied to the fieldset with
+  `aria-describedby`; «required» is said to screen readers in the legend,
+  and a wrong submission marks every box `aria-invalid` and focuses the
+  first one (also with JavaScript: `blocks/form/view.js`).
+- **Value:** the checked options in the order of the LIST, joined by «, »:
+  «Fotografía, Sesión preboda». That text is what the log, the CSV,
+  `{{interes}}` and `{{all_fields}}` show. An option with a comma inside
+  comes back checked as one option (a no-JS return, a dossier).
+- **Server validation:** only values among the options (another one is an
+  error, «Please choose one of the options.»); required = at least one
+  («Please choose at least one option.»).
+- **Looks:** the fieldset's own border goes; the legend has the label's
+  class; the options go in columns of at least
+  `--estrategia-web-forms-option-width` (14em), one on a phone. New stable
+  classes: `__field--checkboxes`, `__legend`, `__options`, `__option`,
+  `__option-label`, `__sr-only`.
+- WPML translates its label, help and options (`wpml-config.xml`), the
+  options without changing their order, like the dropdown's.
+- Translations: es_ES, ca, de_DE and de_DE_formal; also the three
+  `content-types` «adopt» strings of #38, which were left untranslated.
+- External links (#44, merged after 2.21.0): a link that already has
+  `target="_blank"` also gets `noopener` and the new-tab notice.
+
+## 2.21.0 — 29-11-2026 (Site Health: the Estrategia Web checks)
+
+**What each site must do:** nothing. The new module is on by default and
+only reports; after updating, open **Tools › Site Health** and read the
+results with the «Estrategia Web» badge. Born with the Llar d'Estels audit
+(25-26/11/2026): twelve findings any of our sites can have.
+
+- **New module `site-health`** (Default: on, category Media & performance):
+  adds tests to WordPress' own Site Health screen through
+  `site_status_tests`. ONE FILE PER CHECK in `modules/site-health/checks/`
+  (gather() reads the site, judge() decides from that data alone); the
+  registry (`includes/class-registry.php`) loads them, so a future audit
+  adds a check by adding a file. Results are good / recommended / critical,
+  with a description and a link to the screen where it is fixed.
+- **Critical:** search engines discouraged on a site that is not a staging
+  (environment type, or a host name like staging*/dev/*.local or a subdomain
+  of estrategiaweb.es); a legal page (legal notice, privacy policy, cookie
+  policy) missing or not linked from any menu or footer.
+- **Recommended:** a legal page unchanged for 12 months; pending cookies in
+  the consent registry or no page with the cookie table (consent on);
+  incomplete company details (legal name, tax ID, address, phone);
+  locations without coordinates, Google Business profile or page; no
+  social profiles (empty sameAs); no login limiting (SiteGround Security or
+  another known limiter) with XML-RPC open; no page cache outside
+  SiteGround; Yoast templates, timezone or date format still at their
+  English factory values on a non-English site; llms.txt off or empty, and
+  FAQ blocks faq-schema cannot read.
+- **Async** (run by the screen through `GET estrategia-web/v1/site-health/<id>`,
+  capability `view_site_health_checks`): the security headers (a loopback
+  GET of the home page) and DMARC (a DNS lookup). A failed loopback or
+  lookup says «could not check», never «missing».
+- Tests: `modules/site-health/tests/judge.test.mjs` and
+  `registry.test.mjs` (level 1). No level 2 test: the expensive-test budget
+  stays at 58 (David, 29-11-2026); the screen was checked by hand on a staging.
+
+## 2.20.0 — 29-11-2026 (locations: the page of each one in a Query, and the Google profile)
+
+**What each site must do:** nothing to keep working. A site whose locations
+definition is a COPY of the template (Content types) is offered the new
+field in the Content types editor and adds it with its button; until
+then it has no Google profile field. Born with the Llar d'Estels audit.
+
+- **New binding key `estrategia_web_location_page_url`** (source
+  `estrategia-web-site/location`): the URL of the page tied to the location
+  — its permalink if the type has public pages; otherwise the published page
+  whose blocks bind to its slug; otherwise home. The same rule as the front
+  page's departments (2.16.1), moved from local-business to the site module
+  (`Location_Pages`, modules/site/includes/class-location-pages.php) so it
+  works with local-business switched off. For the button of each card:
+  `{"url":{"source":"estrategia-web-site/location","args":{"key":"estrategia_web_location_page_url"}}}`,
+  no slug. Test: site `location.test.mjs`.
+- **A Query Loop of a NON-public type of content-types now lists it.**
+  WordPress' Query Loop drops a post type that is not viewable
+  (`"public": false`; core's `build_query_vars_from_query_block()` checks
+  `is_post_type_viewable()`, WP 7.1.4) and silently lists posts instead.
+  content-types puts the type back (`query_loop_block_query_vars`,
+  modules/content-types/includes/class-query-loop.php) ONLY for a type it
+  declared that has show_in_rest; everything else core builds (order,
+  orderBy — menu_order —, perPage…) is kept. Core's or another plugin's
+  private types (`wp_block`) are left alone. Llar d'Estels' three locations
+  in a loop, ordered by menu_order. Test: site `location.test.mjs`.
+- **New location field «Google Business profile»**
+  (`estrategia_web_location_google_profile`, a URL, group «For Google»).
+  When filled in with an http(s) URL, the location's LocalBusiness node gets
+  `sameAs: [it]` and `hasMap: it`; nothing when empty. The company's sameAs
+  (social links) does not change. Tests: `graph.test.mjs` (level 1),
+  `output.test.mjs`.
+- docs/web-nueva.md, section 2: FAQs are `core/accordion` with the parent's
+  «FAQ (list)» style; content-type content is listed with a Query Loop and
+  bindings, never by hand.
+
+## 2.19.0 — 27-11-2026 (llms.txt without a written text)
+
+**What each site must do:** nothing; the module ships off. A site switches
+«llms.txt» on in Estrategia Web → Modules (or runs `tools/activar-llms.sh`, it
+has `--seco`) once its text is reviewed, then checks `/llms.txt`.
+
+- `llms`: a language without a saved text is served a generated draft (site
+  name, description, company facts and main pages) instead of a 404; a text
+  written in Settings › llms.txt still replaces it. `Default: off` (decision
+  of 27-11-2026: switched on site by site, once its text is reviewed). Audit
+  issue #16 (gastronomicament).
+
+## 2.18.0 — 27-11-2026 (security headers: WPML's version out of the HTML)
+
+**What each site must do:** nothing. The headers (HSTS, X-Frame-Options,
+Referrer-Policy, Permissions-Policy) were already in the «Security headers»
+module (2.17.0), which ships off: a site with WPML that shows no headers has
+the module switched off; switch it on in Estrategia Web → Modules.
+
+- **Security headers: WPML's generator tag is removed.** WPML prints
+  `<meta name="generator" content="WPML ver:…">` on every page; with the
+  module on, it is unhooked from wp_head on «wp». Test: `pure.test.mjs`.
+
+## 2.17.0 — 26-11-2026 (new module: security headers)
+
+**What each site must do:** nothing; the module ships off. A site that wants
+it switches it on in Estrategia Web → Modules, and checks once with
+`curl -I` on a page that the headers go out and X-Powered-By is gone.
+
+- **New «Security headers» module (security-headers), off by default.**
+  Adds HSTS (one year, no preload, only over https), X-Frame-Options
+  SAMEORIGIN, nosniff, Referrer-Policy strict-origin-when-cross-origin and a
+  Permissions-Policy without camera, microphone or location, each ONLY if no
+  one else sends it (wp_headers at 100, case-insensitive, and what PHP has
+  already queued), and removes X-Powered-By. Writes nothing. The rest of the
+  hardening (login attempts, XML-RPC, folders) is left to SiteGround
+  Security and caching to Speed Optimizer, which both work outside
+  SiteGround. Born with the Llar d'Estels audit: its future hosting (OVH)
+  sends none of these headers. A site changes the list with the
+  `estrategia_web_security_headers` filter. Test: `pure.test.mjs` (level 1).
+
+## 2.16.2 — 26-11-2026 (WordPress 7.2: attribute strings no longer go through kses alone)
+
+**What each site must do:** update before WordPress 7.2 (8-12-2026). On 7.2
+without this version, the language switcher does not open.
+
+- **WordPress 7.2 turns on a `wp_kses()` built on the HTML API**
+  (`default-filters.php`: `wp_kses_force_legacy_parser` → false). Given a bare
+  string of attributes (`get_block_wrapper_attributes()`), it reads it as text
+  and decodes `&quot;`: `data-wp-context="{&quot;open&quot;:false}"` came out
+  as `data-wp-context="{"open":false}"`, the browser cut it and the language
+  switcher lost its context. The opening tags of the language switcher,
+  carousel, map, social links, WhatsApp, banner zone and forms (the `<form>`
+  and every control) now go through `wp_kses()` WHOLE. Measured on 7.1.4 and
+  7.2-RC3: same values, quotes, `&` and `<` included. The rule, its edge
+  cases and the `<textarea>` trap (7.2 drops an unclosed one entirely) are in
+  the header of [includes/class-kses.php](includes/class-kses.php).
+- `Kses::DIRECTIVES` holds every directive the plugin prints, and `allowed()`
+  gained `aria-describedby`, `aria-label`, `aria-labelledby`, `aria-hidden`,
+  `aria-controls`, `aria-current`, `aria-expanded`, `aria-roledescription`
+  for the tags it adds, and `autocomplete` for `<select>` and `<textarea>`:
+  form fields lost them once they went through the list.
+- Guards: `tests/kses.test.mjs` (level 1) scans every module for a directive
+  missing from the list and for the old pattern; rule 4 of `reviewRules()`
+  in `tools/wporg.mjs` refuses it in the zip.
+- Tests: readme «Tested up to: 7.2». Checks that read attributes in a fixed
+  order now read each one (7.2 sorts them), `&#8217;` and `’` count as the
+  same, an unregistered admin page may answer 404 (7.2) or 403 (7.1), the
+  test site pins Twenty Twenty-Five (7.2's default is «Ipsum»), the editor
+  scenario waits for the editor to be ready before inserting, and
+  modules-page expects cache-purge (on since 2.13.0; it was red on `main`).
+  The battery passes on 7.1.4 and on 7.2-RC3.
+
+## 2.16.1 — 25-11-2026 (local-business: a department's url when locations have no pages)
+
+**What each site must do:** nothing.
+
+- **local-business: the front page's departments point at a page that exists.**
+  With a location type WITHOUT public pages («public»: false, Llar d'Estels),
+  each department's `url` was the location's permalink (`/seus/campos/`), a
+  URL that does not exist and redirected to the front page (audit,
+  25-11-2026). Now it is the published page tied to the location (the one
+  whose blocks bind to its slug, the link `tied_to()` already reads), and the
+  home URL if there is none. With public pages, nothing changes.
+  `Data::location_url()`; test «a location type without public pages» in
+  `output.test.mjs` (`?ew_lb_private=1` in the test mu-plugin). Checked on
+  the Llar d'Estels staging: /contacte/, /funeraria-campos/,
+  /funeraria-llucmajor/.
+
+## 2.16.0 — 25-11-2026 (consent: compact notice on phones, and a variable to lift it)
+
+**What each site must do:** nothing. A site with a FIXED BAR at the bottom
+of the screen (a «Call now» or WhatsApp bar on mobile) can set
+`--estrategia-web-consent-bottom` to that bar's height in its theme, and the
+notice sits above the bar instead of covering it. Goes after 2.15.0 (PR #9).
+
+- **consent: compact on phones** (below 600 px). On a 390 px phone the
+  notice took ~380 px, almost half the screen, and in Llar d'Estels it hid
+  the «Call now» bar (audit, 25-11-2026). Now: closer to the edges, smaller
+  title and text (the text is not cut), and the three buttons in ONE row, the
+  same width (accept and reject still weigh the same), each at least 44 px
+  tall. The 16 px between the text and the buttons stays. Measured in
+  scenario 12 at 390×844: test «1 bis» of browser-consent-notice.test.mjs
+  (max 260 px, one row, same width, 44 px).
+- **consent: `--estrategia-web-consent-bottom`**, how much the notice rises
+  from the bottom edge (0 if the theme does not set it). The same test checks
+  that 64px lifts it 64 px.
+- The block's `version` goes to 0.6.0, so the stylesheet URL changes and no
+  cache keeps serving the old one.
+
+## 2.15.0 — 25-11-2026 (content-types: «private» fields)
+
+**What each site must do:** mark as `"private": true` (or tick «Private» in
+the field's row of the constructor) every field that must not be public.
+Until then, ANY field of a content type can be read by anybody at
+`/wp-json/wp/v2/<type>` — that is how WordPress treats a public post's meta
+with `show_in_rest`. The case that found it (Llar d'Estels, 25-11-2026): the
+family's email of an obituary, the Cc of the condolences form
+(`{{post_field:correu_familia}}`), was readable by anyone.
+
+- **content-types: the `private` key of a field.** Who cannot edit the entry
+  does not get it in REST (`Registrar::hide_private()`, a `rest_prepare_<type>`
+  filter: the block editor's panel still reads and saves it, so
+  `show_in_rest => false` was not an option), and the content-field binding
+  never prints it, not even for an editor (a page can be cached and served to
+  anyone). The server still reads it: `{{post_field:…}}` in a form's
+  notification works as before. In the JSON Schema, the validator, the
+  constructor (a checkbox per field) and `examples/llest_esquela.json`
+  (`llest_correu_familia`). Level 2: `tests/register.test.mjs`, seen red.
+
+- **external-links: documents in a new tab too.** A link to a document
+  (`.pdf`, `.doc(x)`, `.odt`, `.rtf`, `.xls(x)`, `.ods`, `.ppt(x)`, `.odp`,
+  `.zip`), even one of the site itself, gets the same `target="_blank"`,
+  `noopener` and notice as an external link; one with `download` does not
+  (it saves the file). The case: Llar d'Estels' «Carta de Serveis ↓», a PDF
+  in its own uploads that took the visitor away from the page.
+  `External_Links::is_document()` (pure, level 1) and its level 2 case.
+
+- **content-types: suggestions on text fields (`"suggest": "used"`).** A
+  text field, or a repeater's text subfield, offers as you type what it
+  already says in the other entries of the type, most used first; anything
+  else can still be typed. A `<datalist>` on the input (the browser's own
+  list), in the meta box and in the block editor's panel, one per field so a
+  cloned repeater row keeps it. The case: Llar d'Estels' funeral notices, 31
+  places for 87 acts and 50 relationships for 159 uses, typed by hand each
+  time. `Suggestions::rank()` (pure, level 1 in `tests/repeater.test.mjs`),
+  the key in Schema, the JSON Schema and the validator (text only).
+
+- **Fix, local-business: names without HTML entities.** A location's name
+  went to the JSON-LD texturized and encoded («Funerària Porreres &#8211;
+  Llar d&#8217;Estels») and the company's with «&#039;»: Google reads JSON-LD
+  as text. Now decoded (`html_entity_decode`). Seen on Llar d'Estels' three
+  funeral homes; level 2 in `tests/output.test.mjs`, seen red.
+
+## 2.14.0 — 24-11-2026 (content-types: repeater and time fields; forms: entry markers and Cc/Bcc)
+
+**What each site must do:** nothing. The forms migration 0003 adds a column
+to the submissions table by itself on the first load (Migrations::maybe_run,
+its line in `estrategia_web_forms_migrations_log`). A theme that styled a
+repeater bound to a paragraph through `p` now gets a `div` (below).
+
+- **content-types: «repeater» and «time» field types** (PR #6). A repeating
+  list of rows whose subfields the field declares (text, textarea, number,
+  date, time, select, url, email, tel), with `min` / `max`, `item_format`
+  and `item_label`; one meta holding JSON, sanitized subfield by subfield;
+  REST gives it as a list with its schema; edited in the sidebar panel and
+  in the meta box; shown by the content-field binding as
+  `<ul class="estrategia-web-ct-list">`. WPML: text subfields translated,
+  the rest copied row by row. `time` is HH:MM, shown in the site's time
+  format. Example: `examples/llest_esquela.json`. Header of
+  [modules/content-types/includes/class-repeater.php](modules/content-types/includes/class-repeater.php).
+- **forms: entry markers and Cc/Bcc** (PR #7). A form shown in a post
+  carries that post's id signed; on submission `{{post_title}}`,
+  `{{post_url}}` and `{{post_field:<key>}}` are resolved on the server
+  (never a meta starting with `_` or protected), and are empty when the
+  signature does not verify. Notifications get Cc and Bcc; To, Cc, Bcc and
+  Reply-To are validated address by address after the markers. Migration
+  0003: column `context_post_id`; a submission's detail links to its entry.
+  [modules/forms/README.md](modules/forms/README.md), «Markers of the entry».
+- **Fix, content-types: the meta box kept no backslash.** Saving from the
+  classic meta box (classic screen and main-area box) unslashed twice, so a
+  text «C:\x» was stored «C:x». Every field now goes through `wp_slash()`,
+  as the repeater already did. Level 1: `tests/meta-box.test.mjs`.
+- **Fix, content-types: a repeater bound to a paragraph printed
+  `<p><ul>…</ul></p>`**, which the browser splits into the list and two
+  empty paragraphs. The server now prints that block as a `<div>` with the
+  paragraph's attributes (`Bindings::render_block()`,
+  `Field_Format::list_block()`). Level 1: a case in `tests/format.test.mjs`.
+- The submission detail's recipients (To, Cc, Bcc) are also escaped at the
+  echo (`wp_kses`, only `<br>`): `tools/wporg.mjs check` refused PR #7's
+  line (review rule 2).
+- **Where it was checked:** level 1 tests only, at the time of this
+  commit. Llar d'Estels (the funeral notices, the site that asked for both
+  PRs) is where to try it before publishing (CONTRIBUTING, step 3).
+
+## 2.13.0 — 23-11-2026 (cache-purge: a field changed outside the editor empties its cached page)
+
+**What each site must do:** nothing. The module is `Default: on`, so it
+comes in switched on wherever the saved module list does not know it yet; it
+writes nothing and does nothing visible.
+
+- **New `cache-purge` module** (Media & performance). When a published
+  post's metadata changes and whoever changes it can edit the post (or it is
+  WP-CLI or cron), at the end of the request THAT post's page is purged once
+  with every installed cache plugin: SiteGround (by URL, without the trailing
+  slash, which SiteGround ignores while answering «Successfully Purged»), WP
+  Rocket, W3 Total Cache, WP Super Cache, LiteSpeed (by id). Then it fires
+  `estrategia_web_purge_post` for any other cache. A visitor never purges
+  (view counters stored as meta). Header of
+  [modules/cache-purge/module.php](modules/cache-purge/module.php).
+- **Checked first on the site that asked for it** (the rule in the README,
+  «How a change reaches every site», written with this version):
+  Gastronòmicament, 23-11-2026, the Sobrassada news (119974), whose ACF
+  gallery written with WP-CLI did not show. Copied from bc2c2f7: without the
+  module a field written by WP-CLI left the page `X-Proxy-Cache: HIT`; with
+  it the next visit was `MISS` and then `HIT` again, and another cached
+  news page (119963) stayed `HIT`. Only SiteGround has been tried for real;
+  the other four adapters follow each plugin's documented function.
+
+## 2.12.1 — 22-11-2026 (the WordPress.org review rules, on everything)
+
+**What each site must do:** nothing.
+
+- Merges the WordPress.org review branch (2.10.1 to 2.10.4, approved on
+  20-11-2026 and published by SVN on 22-11-2026) into 2.12.0. The File field
+  and dossier mode (2.11, 2.12) are brought to the same rules: every
+  `$_POST`/`$_GET`/`$_FILES` inside a WordPress sanitizing function in the
+  same expression, everything printed escaped at the echo.
+- `node tools/wporg.mjs check` now fails before Plugin Check if any PHP
+  outside `tests/` carries a `phpcs:ignore` for input sanitizing or output
+  escaping (the five reviews were about exactly that).
+- `Kses::allowed()` lets `<input>` keep `accept` and `multiple` (File field).
+
+## 2.12.0 — 20-11-2026 (forms: help text on every field)
+
+**What each site must do:** nothing. A field without help renders as before.
+
+- **«Help text»** on every field (it was only on the File field): a line
+  in small print under the field, linked with `aria-describedby`, and
+  translated with WPML (`help` in wpml-config.xml). The placeholder's own
+  help in the editor now says it is for an example: instructions put there
+  disappear on typing and many screen readers do not read them (David,
+  20-11-2026, on the grant form's IAE field). `Blocks::field_help()`.
+- **«Send me the link»** (dossier forms) carries the form's classes and
+  field structure: on a phone it showed a bare input, because the plugin's
+  and the theme's styles hang from `.estrategia-web-forms` and
+  `.estrategia-web-forms__field`, and that box had neither.
+
+## 2.11.0 — 20-11-2026 (forms: File field and dossier mode)
+
+**What each site must do:** nothing. Both are switched on form by form;
+a form that does not use them behaves exactly as in 2.10.0. The database
+migration (forms 0002: seven columns in the submissions table, all with
+the default «not a dossier») runs by itself on load. A site that will use
+the File field checks **Forms → Settings → Files**: it must say the folder
+is outside the web; if it is in red, it defines
+`ESTRATEGIA_WEB_FORMS_PRIVATE_DIR` in wp-config.php.
+
+Born for estrategiaweb.es's grant application form (BDNS 897994, line 3.1,
+open from 01-12-2026): a client has to hand over a dozen data and three
+documents, and nobody has them all at once.
+
+- **File field** (`estrategia-web-forms/file`): types (pdf, jpg, png)
+  checked by the first bytes, size per file, one or several. Stored with a
+  random name OUTSIDE the web root (`dirname(ABSPATH)/estrategia-web-forms-private`
+  by default): on SiteGround and any nginx host a «deny» .htaccess protects
+  nothing. Downloads only through the plugin (the team: capability + nonce;
+  the owner of a dossier: its link). The emails say the file names, never
+  attach them. [modules/forms/includes/class-files.php](modules/forms/includes/class-files.php).
+- **Dossier mode** (form block → «Dossier»): «Required» means «needed to be
+  complete» and only «Required to save» fields (plus the consent and the
+  owner's email) are needed to save. Each save says what is missing. The
+  sender gets a private link (`{{dossier_url}}`, 32 random bytes, only its
+  sha256 stored) valid for 90 days from its last use, opens the form filled
+  in with their files, and can ask for a new link by email («Send me the
+  link», which only ever writes to the stored address). The page with the
+  link is not cached, not indexed and sends no referrer.
+  [modules/forms/includes/class-dossier.php](modules/forms/includes/class-dossier.php).
+- **The team**, in the submission: the dossier's state and what is missing,
+  its history, «Ask the client» (a note and a new link by email) and
+  «Revoke link»; a «Dossier» column in the list.
+- **Notifications** get «Send it: when it is sent / when a dossier is
+  changed / both», and the markers `{{dossier_url}}` and `{{missing_fields}}`.
+- **Retention**: a dossier counts from its last change; deleting or purging
+  a submission deletes its files.
+- Tests: the decisions in level 1 (pure.test.mjs: file types by bytes,
+  what replaces what, which notifications, when a link opens, what is
+  missing) and only what needs WordPress in level 2, inside
+  server.test.mjs: the server budget stays at 58 (David, 20-11-2026: it is
+  there so tests go down a level, not to be raised). The admin's «Ask the
+  client» and «Revoke link» have no level 2 test. `tests/run.mjs` mounts
+  `/estrategia-web-forms-private` per shard: without it each Playground
+  worker had its own copy of that folder.
+
+## 2.10.4 — 15-11-2026 (WordPress.org: the fifth review, no phpcs:ignore on input)
+
+**What each site must do:** nothing.
+
+- The review of 15-11-2026 did not accept handling a request value before a
+  sanitizing function, not even with a `phpcs:ignore` and a reason. The four
+  that were left are gone: none remains for `ValidatedSanitizedInput`.
+- A code banner's save no longer lists what the filter removed (that needed
+  the raw value). The screen carries a fixed note instead: the code is
+  filtered when saved and when shown, and inline JavaScript with `&` or `<`
+  breaks. The list stays for code stored unfiltered before 2.10.3.
+- The content-type fields of the classic screen are read by
+  `Registrar::posted()`, with the WordPress sanitizer of each type (an embed
+  through `wp_kses()` keeping the iframe's `src`), for the save and for the
+  required-fields check.
+- The redirects CSV import sanitizes the upload's temporary path.
+
+## 2.10.3 — 13-11-2026 (WordPress.org: the fourth review, input sanitized on save)
+
+**What each site must do:** nothing. Code banners already stored keep their
+code as it was until they are saved again; then it is stored filtered, the
+same way it was already shown since 2.10.2.
+
+- The review asked to sanitize on input, not only on output. The code of a
+  code banner is stored through `wp_kses()` with `Kses::banner()` (meta box,
+  REST and the AdRotate migration, through the meta's `sanitize_callback`).
+  What the filter removed is listed once on the next screen, from a transient;
+  through REST the response carries the filtered code.
+- The banner meta box, the content-type fields of the classic screen and the
+  redirect of the old menu pages read `$_POST`/`$_GET` one key at a time and
+  sanitize each one there, instead of taking the whole array.
+
+## 2.10.2 — 09-11-2026 (WordPress.org: the third review, code banners filtered)
+
+**What each site must do:** nothing. The six code banners of Gastronòmicament
+(09-11-2026) come out the same: none has inline JavaScript with `&` or `<`.
+
+The review of 08-11-2026 did not accept the code of a code banner printed raw,
+and asked for the banner list's `<style>` to go through the enqueue functions.
+
+- The code of a code banner goes through `wp_kses()` with `Kses::banner()`
+  (scripts, `<ins>`, iframes, linked images), and so does the whole zone at
+  the `printf`: `render.php` no longer has an escaping `phpcs:ignore`. Saving
+  it still needs `unfiltered_html`.
+- **The trap, and what was done about it:** `wp_kses()` normalizes entities
+  inside `<script>` too, so inline JavaScript with `&&` comes out as
+  `&amp;&amp;` and stops running. `Kses::losses()` compares what goes in with
+  what comes out, and the banner's edit screen lists what would be lost.
+- The state pills of the banner list: `wp_add_inline_style( 'wp-admin', … )`
+  on `admin_enqueue_scripts`, instead of an echoed `<style>`.
+- New `modules/banners/tests/code.test.mjs` (level 2).
+
+## 2.10.1 — 06-11-2026 (WordPress.org: the second review, escaping)
+
+**What each site must do:** nothing.
+
+The review of 05-11-2026 asked to escape what is printed at the point of
+output. Of the 55 `phpcs:ignore` on escaping, 5 stay, each with its reason:
+the inner blocks of the form and the carousel, `/llms.txt` (text/plain), the
+redirects CSV, and the code of a code banner, which is raw on purpose and
+controlled when it is saved (`unfiltered_html`; header of
+`modules/banners/blocks/banner-zone/render.php`).
+
+- New `includes/class-kses.php`: what `wp_kses()` may keep. Its header says how
+  it is maintained, and `tests/kses.test.mjs` fails if a directive of the
+  cookie notice is missing from it.
+- In the output of icons `viewBox` comes out as `viewbox` and `/>` as ` />`,
+  which is what `wp_kses()` writes. Browsers read both the same in HTML.
+- `Author URI` is now the GitHub organisation: the review's checker could not
+  open estrategiaweb.es.
+- `tests/run.mjs`: a golden WordPress emptied by the temp cleanup is rebuilt
+  instead of failing every boot.
+
 ## 2.10.0 — 03-11-2026 (WordPress.org: the name, the first review, llms.txt and German)
 
 **What each site must do:** the plugin is now **EstrategiaWeb Toolkit**,

@@ -10,6 +10,10 @@
  *
  * How to maintain:
  * - A new field type: its case in clean() and its limit in MAX_LENGTH.
+ *   Checkboxes (2.22.0) is the exception: it arrives as an ARRAY
+ *   (fields[name][]) and is handled apart, before the scalar path, by
+ *   Choices::pick(). It has no MAX_LENGTH because its value can only be
+ *   made of the options.
  * - Edge case: a NON-required field with a malformed value (an optional
  *   email typed wrong) still gives an error. Empty is fine; wrong is not.
  * - The trap: the limits count characters (mb_strlen), not bytes. With
@@ -32,6 +36,12 @@ final class Validator {
 	);
 
 	/**
+	 * File fields are not looked at here: their uploads are Files::validate()'s.
+	 *
+	 * 2.11.0, a DOSSIER form: «Required» does not stop a save (the dossier is
+	 * stored as incomplete, Dossier::missing()); only the fields
+	 * Dossier::needed_to_save() lists do. A malformed value is still an error.
+	 *
 	 * @param array                $definition Definition loaded from the server.
 	 * @param array<string, mixed> $input      What arrived in fields[...], unslashed (wp_unslash).
 	 * @return array{values: array<string, string>, errors: array<string, string>}
@@ -39,9 +49,24 @@ final class Validator {
 	public static function validate( array $definition, array $input ): array {
 		$values = array();
 		$errors = array();
+		$needed = ! empty( $definition['dossier'] ) ? Dossier::needed_to_save( $definition ) : null;
 
 		foreach ( (array) ( $definition['fields'] ?? array() ) as $field ) {
-			$name  = (string) $field['name'];
+			if ( 'file' === $field['type'] ) {
+				continue;
+			}
+			$field['required'] = null === $needed ? ! empty( $field['required'] ) : in_array( $field['name'], $needed, true );
+			$name = (string) $field['name'];
+			if ( 'checkboxes' === $field['type'] ) {
+				$picked          = Choices::pick( (array) ( $field['options'] ?? array() ), $input[ $name ] ?? array() );
+				$values[ $name ] = $picked['value'];
+				if ( $picked['foreign'] ) {
+					$errors[ $name ] = __( 'Please choose one of the options.', 'estrategiaweb-toolkit' );
+				} elseif ( '' === $picked['value'] && ! empty( $field['required'] ) ) {
+					$errors[ $name ] = __( 'Please choose at least one option.', 'estrategiaweb-toolkit' );
+				}
+				continue;
+			}
 			$raw   = $input[ $name ] ?? '';
 			$raw   = is_scalar( $raw ) ? (string) $raw : '';
 			$value = self::clean( (string) $field['type'], $raw );

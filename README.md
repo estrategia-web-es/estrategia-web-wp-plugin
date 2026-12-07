@@ -43,6 +43,9 @@ stored and what it does, to this plugin.
 | `local-business` | (unreleased) schema.org structured data: the Organization on the front page and a LocalBusiness on each location's page and on the pages tied to one (address, hours, coordinates), inside Rank Math's or Yoast's graph when they are there; requires `site` and `content-types`: section «local-business module» | on |
 | `banners` | (unreleased) image or code banners by zone (`eweb_banner`, `eweb_banner_zone`), with dates, weight and daily views and clicks counted from the browser; `estrategia-web/banner-zone` block; `wp estrategia-web banners migrate-adrotate`. All of it in the header of [modules/banners/module.php](modules/banners/module.php) | **off** |
 | `redirects` | 301/302/410 redirects editable in **Estrategia Web → Redirects**, CSV import/export, optional 404 log, `wp estrategia-web redirects import\|list\|export`: [modules/redirects/module.php](modules/redirects/module.php) | **off** |
+| `cache-purge` | (2.13.0) when a published post's fields change outside the editor (WP-CLI, a script, cron), empties THAT post's cached page in SiteGround, WP Rocket, LiteSpeed, W3 Total Cache or WP Super Cache, and fires `estrategia_web_purge_post` for any other cache. All of it in the header of [modules/cache-purge/module.php](modules/cache-purge/module.php) | on |
+| `site-health` | (2.19.0) twelve Estrategia Web checks in **Tools › Site Health** (badge «Estrategia Web»): search engines discouraged, legal pages, pending cookies, company details, locations, social profiles, security headers, login limiting, page cache, DMARC, English factory texts, llms.txt and FAQ blocks. Reports only, changes nothing; one file per check in `modules/site-health/checks/`. All of it in the header of [modules/site-health/module.php](modules/site-health/module.php) | on |
+| `migraciones` | content from WP-CLI only, never on a visit: `wp estrategia sembrar <folder>` (2.23.0) applies a site's SEED (its starting content in files, the format of the sites' `content/semilla/`) idempotently and without overwriting what was edited in the admin; `wp estrategia migrar` applies the child theme's dated migrations once each. Seed format and how each site moves to it: [modules/migraciones/README.md](modules/migraciones/README.md) | **off** |
 | `newsletter` | (2.7.0) **Posts → Newsletter**: choose and order the week's posts, preview the email, copy its HTML or create the campaign as a DRAFT in Mailchimp (never sends); settings in **Settings › Newsletter**. All of it in the header of [modules/newsletter/module.php](modules/newsletter/module.php) | **off** |
 
 **On by default: the ones Lavandería already used** (also `matomo`, which
@@ -143,19 +146,19 @@ code, with the prefix of its row.
 | Post types | `eweb_` (≤ 20 characters in total) | `eweb_client`, `eweb_testimonial`, `eweb_location`, `eweb_project`, `eweb_portfolio` (unreleased, 1.2.0; unprefixed up to 1.1.0); `eweb_content_type` (private: the content-types module's definitions, one per type); `eweb_form` (2.0.0, not public: the forms module's form posts, REST base `eweb-forms`); `eweb_banner` (unreleased, banners module, not public, REST base `eweb-banners`) |
 | Taxonomies | `eweb_` | `eweb_client_sector`, `eweb_project_category`, `eweb_portfolio_category` (same); `eweb_banner_zone` (unreleased, banners) |
 | Blocks | `estrategia-web/`, `estrategia-web-site/`, `estrategia-web-forms/` | `estrategia-web/carousel`, `/map`, `/whatsapp`, `/language-switcher`, `/social-links`, `/cookie-table`; `estrategia-web-site/consent`; `estrategia-web-forms/form`, `/text`, `/email`, `/tel`, `/textarea`, `/select`, `/checkbox`, `/submit`, `/notification`, `/form-ref` (2.0.0); `estrategia-web/banner-zone` (unreleased) |
-| Options | `estrategia_web_` | `estrategia_web_site`, `estrategia_web_modules`, `estrategia_web_modules_known`, `estrategia_web_forms_settings`, `estrategia_web_forms_db_version`, `estrategia_web_forms_last_purge`, `estrategia_web_forms_migrations_log`, `estrategia_web_cookies`, `estrategia_web_cookies_settings`, `estrategia_web_google_tags`, `estrategia_web_map_google_seen`, `estrategia_web_redirects_settings`, `estrategia_web_redirects_db_version`, `estrategia_web_social_links`, `estrategia_web_uploads`, `estrategia_web_whatsapp_phone`, `estrategia_web_whatsapp_message`, `estrategia_web_content_types_hash`, `estrategia_web_content_types_wpml_pending`, `estrategia_web_content_types_wpml_slugs`, `estrategia_web_banners_db_version`, `estrategia_web_newsletter` (2.7.0, not in REST: it holds the Mailchimp key) |
+| Options | `estrategia_web_` | `estrategia_web_site`, `estrategia_web_modules`, `estrategia_web_modules_known`, `estrategia_web_forms_settings`, `estrategia_web_forms_db_version`, `estrategia_web_forms_last_purge`, `estrategia_web_forms_migrations_log`, `estrategia_web_cookies`, `estrategia_web_cookies_settings`, `estrategia_web_google_tags`, `estrategia_web_map_google_seen`, `estrategia_web_redirects_settings`, `estrategia_web_redirects_db_version`, `estrategia_web_social_links`, `estrategia_web_uploads`, `estrategia_web_whatsapp_phone`, `estrategia_web_whatsapp_message`, `estrategia_web_content_types_hash`, `estrategia_web_content_types_wpml_pending`, `estrategia_web_content_types_wpml_slugs`, `estrategia_web_banners_db_version`, `estrategia_web_newsletter` (2.7.0, not in REST: it holds the Mailchimp key), `estrategia_web_payments` (2.24.0, not in REST: it holds the gateway keys), `estrategia_web_payments_db_version` |
 | Post meta | `estrategia_web_` | `estrategia_web_banner_link`, `_code`, `_start`, `_end`, `_weight`, `_adrotate` (banners, unreleased); those of section 3, all of them (`client_url`, `testimonial_role` and `testimonial_client`, from before 1.0.0, became `estrategia_web_…`; their read aliases went in 2.0.1, see «Names») |
-| Tables | `{prefix}estrategia_web_` | `estrategia_web_forms_submissions`, `estrategia_web_forms_definitions`, `estrategia_web_redirects`, `estrategia_web_banners_stats` (unreleased) |
+| Tables | `{prefix}estrategia_web_` | `estrategia_web_forms_submissions`, `estrategia_web_forms_definitions`, `estrategia_web_redirects`, `estrategia_web_banners_stats` (unreleased), `estrategia_web_payments` (2.24.0) |
 | Transients and cron | `estrategia_web_` | `estrategia_web_redirects_report_*`, `estrategia_web_cs_*` (detector limit); events `estrategia_web_forms_purge`, `estrategia_web_redirects_purge` |
 | Cookies | `estrategia_web_` | `estrategia_web_consent` (the old `armazon_consent` is read and carried over) |
 | Hooks (filters and actions) | `estrategia_web_` | those of each section; the live list: `grep -rhoE "(apply_filters\|do_action)\( *'estrategia_web[a-z_]*'" modules includes` |
-| REST routes | `estrategia-web/v1`, `estrategia-web-forms/v1` | `estrategia-web/v1/cookies`, `/cookies/seen`, `/content-types`, `/content-types/<name>`, `/content-types/templates/<key>`, `/banners/hits` (unreleased), `/newsletter/posts`, `/newsletter/preview`, `/newsletter/draft` (2.7.0); `estrategia-web-forms/v1/submit`, `/token`; the post types' routes are core's, `/wp/v2/eweb_client`… |
+| REST routes | `estrategia-web/v1`, `estrategia-web-forms/v1` | `estrategia-web/v1/cookies`, `/cookies/seen`, `/content-types`, `/content-types/<name>`, `/content-types/templates/<key>`, `/banners/hits` (unreleased), `/newsletter/posts`, `/newsletter/preview`, `/newsletter/draft` (2.7.0), `/payments/go`, `/payments/return`, `/payments/stripe` (2.24.0; the last one is Stripe's webhook); `estrategia-web-forms/v1/submit`, `/token`; the post types' routes are core's, `/wp/v2/eweb_client`… |
 | Block Bindings sources | `estrategia-web-site/`, `estrategia-web/` | `estrategia-web-site/company`, `estrategia-web-site/location`, `estrategia-web/content-field` (content-types module) |
 | Shortcodes | `estrategia_web_` | `[estrategia_web_company]`, `[estrategia_web_consent_settings]`, `[estrategia_web_cookie_table]` |
 | Global functions (for themes) | `estrategia_web_` | `estrategia_web_type_name()` (1.2.0) |
 | PHP | namespace `EstrategiaWeb\` | `EstrategiaWeb\Site\…`, `EstrategiaWeb\Forms\…`… |
 | JS and events | `estrategiaWeb…`, `estrategia-web:` | `window.estrategiaWebConsent`, `estrategia-web:consent`, `estrategia-web:consent-ready`, `estrategia-web:form-sent` |
-| WP-CLI | `estrategia-web` | `wp estrategia-web redirects …`, `migrate-location-data`, `migrate-forms` (2.0.0), `migrate-form-markers` (2.0.1), `banners migrate-adrotate` (unreleased) |
+| WP-CLI | `estrategia-web` | `wp estrategia-web redirects …`, `migrate-location-data`, `migrate-forms` (2.0.0), `migrate-form-markers` (2.0.1), `banners migrate-adrotate` (unreleased); and the content commands of the `migraciones` module under `wp estrategia`: `migrar`, `estado`, `sembrar` (2.23.0) |
 | Text domain, folder | `estrategia-web` | — |
 
 **Two prefixes, on purpose**: `estrategia_web_` / `estrategia-web` for
@@ -352,6 +355,7 @@ Keys: `address` (placeholders `{street}` `{postal_code}` `{locality}`
 (Company details) use the same format.
 | `estrategia_web_location_phone_href` | `tel:+34971112233`, from `estrategia_web_location_phone` (same country code as the company) |
 | `estrategia_web_location_email_href` | `mailto:…`, from `estrategia_web_location_email` |
+| `estrategia_web_location_page_url` | **derived (2.18.0)**: the page tied to the location — its permalink if the type has public pages; otherwise the published page whose blocks bind to its slug (the oldest); otherwise home. The button of each card in a Query Loop of locations, no slug. A type with `"public": false` is listed by the Query Loop too since 2.18.0 (content-types' `Query_Loop`: core alone drops a non-viewable type and lists posts) |
 
 Same treatment as the company source: escaped text with `<br>`, and in `url`
 only `http`, `https`, `tel` and `mailto`. **A location that does not exist,
@@ -410,7 +414,7 @@ over by the prefix migrator, removed in 2.0.1 (section «Names»).
 |---|---|---|---|---|---|
 | `client` | Clients | `/clientes/` | title = name, featured image = logo/photo, excerpt, manual order | `estrategia_web_client_url` (URL; `client_url` up to 1.4.3), `estrategia_web_client_image_fit` (`cover` by default or `contain`; any other value → `cover`; 0.2.0), `estrategia_web_client_business_type` (text: «agencia de alquiler vacacional», what used to go in brackets in the title; translated with WPML; unreleased) | `client_sector` (hierarchical, slug `/sector/`) |
 | `testimonial` | Testimonials | `/opiniones/` | title (internal), content = the testimonial, image = author's photo, order | `estrategia_web_testimonial_author`, `estrategia_web_testimonial_role` (text), `estrategia_web_testimonial_rating` (integer 0-5; **0 = no rating**), `estrategia_web_testimonial_client` (id of a `client`, or 0) (the role and the client were `testimonial_role` / `testimonial_client` up to 1.4.3) | — |
-| `location` | Locations | `/sedes/` | title = location, content, image = static map, excerpt, order | **2.0.0, each datum once** («A location's data stored once», at the end): `estrategia_web_location_phone`, `_email`, `_street` (1-2 lines), `_postal_code`, `_locality`, `_region`, `_country`, `_hours`, `_map_query`, `_static_map_id` (an **image** attachment; otherwise 0), `_latitude`, `_longitude`, `_business_type`. The address and hours texts, the Maps link, the embed and the static map URL are derived (section 2 ter). Up to 1.7.0 also `_address`, `_schedule`, `_map_url`, `_map_embed`, `_static_map`: removed by the migration | — |
+| `location` | Locations | `/sedes/` | title = location, content, image = static map, excerpt, order | **2.0.0, each datum once** («A location's data stored once», at the end): `estrategia_web_location_phone`, `_email`, `_street` (1-2 lines), `_postal_code`, `_locality`, `_region`, `_country`, `_hours`, `_map_query`, `_static_map_id` (an **image** attachment; otherwise 0), `_google_profile` (2.18.0: the Google Business profile URL, `sameAs` and `hasMap` of the location in local-business), `_latitude`, `_longitude`, `_business_type`. The address and hours texts, the Maps link, the embed and the static map URL are derived (section 2 ter). Up to 1.7.0 also `_address`, `_schedule`, `_map_url`, `_map_embed`, `_static_map`: removed by the migration | — |
 | `project` | Projects | `/proyectos/` | title, content, image, excerpt, order, revisions | — | `project_category` (`/categoria-proyecto/`) |
 | `portfolio` | Portfolio | `/portfolio/` | same | — | `portfolio_category` (`/categoria-portfolio/`) |
 
@@ -780,6 +784,46 @@ notice / consent · `powered by` the signature at the foot of the notice ·
 
 ---
 
+## Working on this repo
+
+### On a new machine (Windows)
+
+    winget install OpenJS.NodeJS.22
+    winget install PHP.PHP.NTS.8.3
+
+Node 22, not `OpenJS.NodeJS.LTS`: that one is Node 26, where Playwright hangs
+installing Chromium ([tests/deps.mjs](tests/deps.mjs)). Then a NEW terminal,
+so that it sees the PATH, and:
+
+    git clone https://github.com/estrategia-web-es/estrategia-web-wp-plugin.git armazon-wp-sitio
+    cd armazon-wp-sitio
+    node tests/run.mjs --nivel 1
+
+Nothing else is installed by hand: the runner brings Playwright, jsdom,
+Chromium, the Playground CLI and WordPress on the first run of levels 2 and 3
+(a few hundred MB, once, in tests/.cache and the shared caches) and turns on
+the PHP extensions a fresh PHP has off ([tests/deps.mjs](tests/deps.mjs)).
+
+The WPML tests («// WPML: REAL» in their header) need a paid copy of WPML that
+is not in git, so without it they are red. That says nothing about your
+change: run your module (`node tests/run.mjs banners/`), not the whole suite.
+
+### How a change gets in
+
+`main` is protected on GitHub: it takes a pull request with one approval, no
+force push and no deleting it. David, as admin, can skip that.
+
+1. A branch from an up-to-date `main` and the change, with its test.
+2. `node tests/run.mjs <module>/` in green. If the module's tests cannot run on your machine, the pull request says so.
+3. The pull request says what changes and how it was tested.
+4. David reviews, runs the whole suite on his machine and merges.
+5. **Production is touched after the merge, never before**, with a copy first.
+   A file changed by hand on a site makes it a version no repo has.
+
+Maintaining this: whoever changes the rule of `main` on GitHub changes this
+section in the same commit. Edge case: a typo in a README goes through a pull
+request too; David's direct pushes are the only way around it.
+
 ## Tests (row 7)
 
     node tests/run.mjs             1 → 2 → 3, stops at the first red
@@ -817,6 +861,24 @@ routes (reset, modules, seed); it never waits a fixed time, only for facts
 record one in Chrome and maintain them: the header of tests/browser.mjs.
 `node tests/browser.mjs --list` lists them; `node tests/browser.mjs 9 --check`
 runs one and its check against the WordPress of `node tests/run.mjs --serve`.
+
+**Expensive tests have a budget that only goes down** (David, 06-11-2026):
+[tests/test-budget.json](tests/test-budget.json) holds how many level 2 files
+and how many browser tests there are, and a level 1 test turns red if the count
+differs. A new one enters as level 1, or another one leaves; a browser is used
+only if it is strictly necessary. The budget is not raised: an expensive test is
+moved down a level, refactoring the code if that is what it takes (case: the
+`migraciones` module's `sembrar`, 2.23.0, whose decisions left Sembrador for
+the pure `Plan` and are tested at level 1).
+
+**WP-CLI commands are tried with WP-CLI itself, in Playground, as a workbench
+outside the battery.** It needs `tests/.cache/wp-cli.phar` (or
+`EW_WP_CLI_PHAR`), which nobody downloads for you: the official build, checked
+against its `.sha512`. How to get it, and why Playground's own «wp-cli» step
+is not used (it dies with WPML): [modules/migraciones/README.md](modules/migraciones/README.md),
+«WP-CLI for the workbench». Without the phar such a command cannot be tried
+locally. Only David raises the number: the header of
+[tests/test-budget.test.mjs](tests/test-budget.test.mjs) says how.
 
 **The whole battery takes 5 minutes or less, measured** (David, 28-10-2026; it
 was 55). Each level 2 file must say on its first line why it is «NOT LEVEL 1
@@ -885,6 +947,7 @@ tests expect English; their `reset()` marks it and goes back to `en_US` (see
 | [redirects/pure](modules/redirects/tests/pure.test.mjs) | 1 | normalizing and matching (%3F, `?p=`/`?page_id=`, trailing slash, uppercase, extra query); Lavandería's real CSV (83 rules) whole and error-free; loops, duplicates, targets and types; CSV with `;`, BOM and «revisar» |
 | [redirects/server](modules/redirects/tests/server.test.mjs) | 2 | off by default; importing the real CSV (dry-run, idempotent); its sources redirect with variants; 410; counter; 0 queries on a page that exists and 1 on a 404; 404 log without query string and its purge; cost of a lookup with 84 and 5000 rules |
 | [content-types/constructor-model](modules/content-types/tests/constructor-model.test.mjs) | 1 | (2.0.0) the constructor's pure part: texts per language, slug string→object, move, group keys and choices, edit URL |
+| [content-types/repeater](modules/content-types/tests/repeater.test.mjs) | 1 | (unreleased) the `repeater` and `time` field types: what is stored subfield by subfield, empty rows out, `max`, strict `HH:MM`; when a list stops a publish; what a WPML translation keeps; a row's `item_format`; the REST schema. Seen red with an empty row kept, `9:30` accepted and the joining text of an empty value kept |
 | [content-types/constructor-screens](modules/content-types/tests/constructor-screens.test.mjs) | 2 | (2.0.0) the list table (rows, field count, row actions, template menu); list → edit → save with the page's own REST nonce (not without it); deactivate; a stale `?type=` redirects to the list with a notice |
 | browser scenario [15-ct-constructor](modules/content-types/tests/browser/15-ct-constructor.json) (was content-types/constructor-editor) | browser | (rewritten 2.0.0) tabs, collapsed rows, Alt+arrow and drag reordering, field groups, confirm on save, the template menu |
 | [content-types/location-data](modules/content-types/tests/location-data.test.mjs) | 1 | (2.0.0) a location's derived texts with Lavandería's real strings (address, hours in es/en/ca, the Maps link and embed byte for byte), several sets of hours, lists of days, and the migration's parsers (what they read and what they refuse). Seen red with «cada día» and with `rawurlencode()` |
@@ -1068,6 +1131,105 @@ test WordPress's reset uses.
   the published URLs).
 - Adding (a key, a type, a field) is minor.
 
+## Where it is installed and how it gets there
+
+Remote: `estrategia-web-es/estrategia-web-wp-plugin` on GitHub (public). The
+plugin reaches each site as a package built with `git archive` from `main`,
+never from the working folder (another session may be editing it), and with
+`tests`, `tools`, `modules/*/tests/*`, `.gitignore`, `.gitattributes`,
+`PENDIENTES.md` and `TODO.md` left out. Each site deploys it with its own
+tool, and **that tool is the one to use**:
+
+| Site | How it is deployed | Installed (05-11-2026) |
+|---|---|---|
+| estrategiaweb.es (`web2026.` still on 2.3.0) | `estrategiaweb-es/tools/desplegar.mjs`, log in `docs/despliegues.md` | 2.10.0 |
+| lavanderiamallorca.com (and `lavanderiamallorca.es`, `lavanderiasmallorca.com`) | `lavanderia-mallorca/despliegue/desplegar.mjs`, log in `despliegue/registro.md` | 2.3.0 |
+| gastronomicament.cat | WordPress.org (folder `estrategiaweb-toolkit/`) | 2.13.0 |
+
+- **`main` runs ahead of every site** (2.10.0 today). Before taking a site
+  from its version to a newer one, read the [CHANGELOG](CHANGELOG.md) for
+  every version in between: some ask for a one-off step right after
+  deploying (2.0.1: `wp estrategia-web migrate-form-markers`). Each site
+  switches on its own modules (`wp option get estrategia_web_modules`), so
+  a jump can enable nothing new on one site and change a lot on another.
+- Both `desplegar.mjs` refuse to publish without `--ok "<David's literal
+  OK>"` (a hook enforces it); `--seco` is a dry run.
+- To check what a site really has (over SSH, in its `public_html`):
+  `wp plugin get estrategia-web --fields=version`.
+- **Where this is going: WordPress.org, for native deployment** (David,
+  05-11-2026). The plugin is being published there as «EstrategiaWeb
+  Toolkit» (slug `estrategiaweb-toolkit`) so that sites update it from their
+  own dashboard, like any other plugin, instead of each site's deployer
+  pushing a package. On 05-11-2026 it is **not published yet** (the
+  WordPress.org API answers «Plugin not found»; 2.10.0 is the version
+  adapted to its review). Until it is, the table above is how it gets
+  there. `node tools/wporg.mjs zip` builds
+  `dist/estrategiaweb-toolkit-<version>.zip`, the package uploaded there.
+- **Moving a site to the WordPress.org version is one manual step per
+  site**: its folder there is `estrategiaweb-toolkit/`, not `estrategia-web/`,
+  so a site only gets the updates once it is reinstalled from WordPress.org
+  (deactivate, delete the old folder, install «EstrategiaWeb Toolkit»,
+  activate; options, content and modules are kept: [CHANGELOG](CHANGELOG.md),
+  2.10.0). After that, the site's row in the table says «WordPress.org»
+  and its deployer stops packing the plugin.
+- **How a change reaches every site: first the site that asked for it,
+  then WordPress.org, then MainWP the next day** (David's rule, 23-11-2026:
+  the usual process). Three steps:
+  1. The plugin is changed and tried on the site of the incident or of the
+     request for the feature (below).
+  2. The version is published on WordPress.org and left to follow its own
+     course: nothing is forced on any site.
+  3. The NEXT DAY, every site of the fleet is updated from MainWP. Waiting a
+     day is what lets WordPress.org's update service offer the version
+     (next point); before that MainWP does not see it.
+
+  A fix or a new module is
+  born from one site's bug or need, and it is tried THERE first: the
+  committed files are copied by hand into that site's plugin folder, the
+  real case that showed the problem is run again and checked (not just the
+  tests: the first run on the real site is the test), and only then is the
+  version published on WordPress.org, from where the other sites take it
+  through MainWP (the fleet's update manager, https://reports.estrategiaweb.es;
+  automatic WordPress updates are off on them). Nothing goes to WordPress.org
+  that has not run on a real site.
+  - MainWP only sees a new version once WordPress.org's update service
+    (`api.wordpress.org/plugins/update-check/1.1/`) offers it, and that lags
+    behind the plugin page: on 23-11-2026 the page said 2.13.0 while the
+    update service still answered 2.12.1. Sync the site in MainWP after it
+    changes, not before. That lag is why step 3 is the next day.
+  - In MainWP, `update/plugins` (panel or API) updates EVERY pending plugin
+    of a site, not only this one: look at what is pending first.
+  - Who and when: whoever makes the change, before tagging the version.
+    The CHANGELOG entry says on which site and with which case it was
+    checked.
+  - Edge case with a name: `cache-purge` (23-11-2026) was born on
+    Gastronòmicament (the Sobrassada news, post 119974, whose gallery did
+    not show because SiteGround's cache was not emptied after writing the
+    field with WP-CLI). It is copied into
+    `gastronomicament.cat/wp-content/plugins/estrategiaweb-toolkit/modules/`,
+    checked by writing a field of 119974 with WP-CLI and fetching the page
+    with curl, and published after that.
+  - A change with nothing site-specific to try (a text, a translation, a
+    fix asked by the WordPress.org review) has no «site that asked for it»:
+    it goes to whichever site uses the touched module, or straight to the
+    release if no site uses it, and the CHANGELOG says so.
+  - The trap: the hand copy is overwritten by the next WordPress.org update
+    of that site. If another version is published from `main` without the
+    change, the site loses it silently. Copy from a commit, not from a
+    working tree with loose changes, and publish soon after the check.
+- **GitHub push protection** blocks pushes that look like secrets. The fake
+  Mailchimp key in `modules/newsletter/tests/newsletter.test.mjs`
+  (`0123456789abcdef…-us21`) tripped it on 05-11-2026 and was marked as
+  «used in tests». A new fake key in a test should not look like a real one,
+  or it will block the push again.
+
+How it is maintained: whoever deploys the plugin to a site updates the
+«Installed» column, in a commit of this repo. A new site using the plugin
+gets a row the day it is first deployed. The trap: each deployer keeps its
+own list of exclusions (Lavandería's does not leave out `TODO.md`); if one
+changes, the others (and gastronomicament-cat's `CLAUDE.md`) change with
+it.
+
 ## How to maintain
 
 - **Who and when:** whoever touches the plugin, on every version: the number
@@ -1096,12 +1258,15 @@ Pending: [TODO.md](TODO.md).
 
 ## content-types module: the constructor
 
-Content types are **data of each site**: one definition per type, stored in the database (private post type `eweb_content_type`, the JSON as its content, with revisions), made and edited in **Estrategia Web → Content types**: names and address per language, supports, taxonomies and fields (text, textarea, number, url, email, tel, image, date, select, relation, boolean, rating, embed, local_image, hours, with required, default, help, options and the WPML mode). Export and import a definition as JSON from the same screen.
+Content types are **data of each site**: one definition per type, stored in the database (private post type `eweb_content_type`, the JSON as its content, with revisions), made and edited in **Estrategia Web → Content types**: names and address per language, supports, taxonomies and fields (text, textarea, number, url, email, tel, image, date, select, relation, boolean, rating, embed, local_image, hours, time, repeater, with required, default, help, options and the WPML mode). Export and import a definition as JSON from the same screen.
 
 - **The screens (2.0.0, after ACF's field groups)**: a list of types (`admin.php?page=estrategia-web-content-types`: a WordPress list table with fields, status and entries; Edit, Deactivate/Activate, Export JSON, Delete; «Add new», «Add from template», «Import JSON») and one edit screen per type (`…&type=<name>`; `&new=1` for a new one, `&new=1&import=1` to import): settings in tabs (General, URLs & languages, Taxonomies, Advanced) and the fields as collapsed rows, reordered with the mouse (the handle) or the keyboard (Alt + arrows, or the Move buttons). Where the fields are edited (`fields_box`), field groups (`groups`) and each field's group are set there too.
 - **Templates**: clients, testimonials, locations, projects and portfolio, with the same type, taxonomy and meta names as the `site` module's (`modules/content-types/templates/`). «Add …» copies one into the database; from then on it is the site's.
 - **New fields of a template** (unreleased): when a template gets fields a site's copy does not have (the location template's address by parts, structured hours, coordinates and type of business, 22-10-2026), the constructor **offers** them on that type («The template this type comes from has new fields… Add the new fields of the template»), each after its template neighbour; nothing is added by itself. A deploy script does the same with `Templates::add_missing()`.
 - **The `hours` field type** (unreleased): opening hours per day of the week, several ranges a day, stored as JSON text `{"mo":["08:00-14:00","16:00-20:00"],"sa":["09:00-13:00"]}` (closed days left out; `""` = empty). Bad ranges are dropped, overlapping ones merged. In the editor: a group per day with time inputs, «Add hours» and «Same as the day before»; on the classic screen, one line per day.
+- **The `time` and `repeater` field types** (unreleased, 24-11-2026, for Llar d'Estels' funeral notices): `time` is a time of day, `HH:MM` (24 h, strict). `repeater` («Repeating list») is a list of rows whose subfields the field declares in `fields` (text, textarea, number, date, time, select, url, email, tel), with optional `min` / `max` rows, `item_format` (`"{tipus}: {dia} {hora}–{fins}, {lloc}"`, how the content-field binding shows a row) and `item_label` (a row's name in the editor). Stored as ONE meta, JSON text `[{"tipus":"Funeral","dia":"2026-11-25"}]` (only the subfields with a value, empty rows dropped, at most `max`); REST shows it as that list. Edited with a box per row and Add / Remove / Move up / Move down (no dragging), in the sidebar panel and in the meta box. With WPML its text subfields are translated and the rest copied from the original, row by row. Example: `modules/content-types/examples/llest_esquela.json`; how it is kept and maintained: the header of `modules/content-types/includes/class-repeater.php`.
+- **Private fields** (2.15.0, 25-11-2026): `"private": true` on a field («Private» in its row of the constructor). WordPress gives every field of a public entry to anybody at `/wp-json/wp/v2/<type>`; a private one is left out of that answer for whoever cannot edit the entry (the block editor's panel still reads and saves it), and the content-field binding never prints it. The server still reads it, so `{{post_field:…}}` in a form's notification works. For a family's email (the Cc of an obituary's condolences), a private phone, an internal note. `Registrar::hide_private()`.
+- **Suggestions** (2.15.0, 25-11-2026): `"suggest": "used"` on a text field or a repeater's text subfield. The box offers what that field already says in the other entries of the type, most used first (a church, a relationship), and anything else can still be typed: a `<datalist>`, in the meta box and the sidebar panel. Different capitals or spaces count as one value. `includes/class-suggestions.php`.
 - **What is protected**: the internal name cannot change once there are entries; removing a field keeps its data (adding it back with the same name shows it again); changing an address warns and creates the 301s in the `redirects` module (or warns that the old addresses will give 404 if it is off); a type with entries cannot be deleted — switch it off instead (its menu and addresses go, its entries stay).
 - **REST**, administrators only: `GET|POST /wp-json/estrategia-web/v1/content-types`, `GET|POST|DELETE …/content-types/<name>`, `POST …/content-types/templates/<key>`. A write is `{"definition": {…}, "active": true, "confirm": true}`; without `confirm`, a change that moves published things answers 409 with the list of warnings.
 - **In the site's repo**: the definitions go in its content as JSON, loaded into a new or local site through that route and brought back from the server (Lavandería: `content/semilla/tipos-contenido/`, phase `tipos` of `cargar.mjs`, and `despliegue/bajar-contenido.mjs`). In production the database rules: a load never overwrites a definition edited in the panel.
@@ -1132,6 +1297,8 @@ The schema: `modules/content-types/content-types.schema.json`. How to maintain i
 | rating | the number, 1 to 5 (nothing for 0) | — | — |
 | local_image | the stored path | the image URL (a theme path resolved in the child theme, then the parent) | — |
 | hours | one line per run of days with the same hours («lun–sáb: 8:00–16:00»), in the request's language and the site's time format | — | — |
+| time | the site's time format | — | — |
+| repeater | `<ul class="estrategia-web-ct-list">` with one `<li>` per row: its `item_format` with each `{subfield}` (date and time in the site's format, a select's label), or the values joined by « · »; escaped. Bound into a paragraph, the server prints that block as a `<div>` with the paragraph's attributes (a `<p>` cannot hold a list) | — | — |
 | text, textarea | escaped (textarea: line breaks as `<br>`) | — | — |
 
 The related post and the image are those of the request's language (WPML). Empty, invalid or unpublished gives nothing. A button binds `url` and `text` to the same field, without `link`. How to maintain it, in the header of `modules/content-types/module.php`.
@@ -1143,7 +1310,7 @@ JSON-LD so search engines can show the business (address, phone, hours, map) fro
 | Page | What it gets |
 |---|---|
 | front page | `Organization`: name (Company details, or the site title), url, logo (the site logo), telephone, email, `sameAs` (the social module's web links), and each location as a `department` |
-| a location's own page, and a page **tied** to one (its content binds a block to it by slug with `estrategia-web-site/location`, also inside a group or a synced pattern) | that location as a `LocalBusiness` (its type, see below): name, `address` (`PostalAddress` by parts), telephone (the company's if it has none), email, `openingHoursSpecification`, `geo`, `url` = the page being read, `image` (featured image, static map, logo), `@id` = `<its permalink>#localbusiness`, `parentOrganization` → the Organization |
+| a location's own page, and a page **tied** to one (its content binds a block to it by slug with `estrategia-web-site/location`, also inside a group or a synced pattern) | that location as a `LocalBusiness` (its type, see below): name, `address` (`PostalAddress` by parts), telephone (the company's if it has none), email, `openingHoursSpecification`, `geo`, `url` = the page being read, `image` (featured image, static map, logo), `@id` = `<its permalink>#localbusiness`, `parentOrganization` → the Organization; with its «Google Business profile» (`_google_profile`, http/https, 2.18.0) also `sameAs: [it]` and `hasMap` |
 
 - **The data**: fields of the location template — `estrategia_web_location_street` (1-2 lines, joined with «, » for `streetAddress`; «translate» in WPML since 2.0.0), `_postal_code`, `_locality`, `_region`, `_country` (ISO 3166, default `ES`), `_hours` (type `hours`), `_latitude`, `_longitude` (0 = not given), `_business_type` (`company` = the company's) — all but the street «copy» in WPML. Since 2.0.0 the SAME fields make what the page shows (the address and hours texts are derived: section 2 ter); there are no free texts any more.
 - **A site without locations** (2.0.0, a restaurant: the company is the business): the Company details hours (`hours` of `estrategia_web_site`, day by day) go into the front page's Organization as `openingHoursSpecification`, and the node's `@type` becomes `["Organization", <type of business>]` (only a LocalBusiness may have hours; in Rank Math's or Yoast's Organization the type is added to theirs). With locations, the company's hours field is hidden: each location has its own.

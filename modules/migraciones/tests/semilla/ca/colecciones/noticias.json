@@ -1,0 +1,6 @@
+{
+	"terminos": { "category": { "avisos": "Avisos" } },
+	"elementos": {
+		"bienvenida": { "titulo": "Benvinguda", "extracto": "La primera notícia.", "textos": [ [ "Hola desde la categoría {{categoria-noticias:avisos}}.", "Hola des de la categoria {{categoria-noticias:avisos}}." ] ] }
+	}
+}

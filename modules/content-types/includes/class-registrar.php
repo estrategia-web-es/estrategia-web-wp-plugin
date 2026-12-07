@@ -72,9 +72,17 @@ final class Registrar {
 		if ( ! $def || '' === $nonce || ! wp_verify_nonce( $nonce, 'estrategia_web_ct_' . $id ) ) {
 			return $data;
 		}
-		$input = isset( $_POST['estrategia_web_ct'] ) && is_array( $_POST['estrategia_web_ct'] ) ? wp_unslash( $_POST['estrategia_web_ct'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- only read to decide; sanitized on save.
+		$input = array();
+		foreach ( $def['fields'] as $field ) {
+			$value = self::posted( $field, $id );
+			if ( null !== $value ) {
+				$input[ $field['name'] ] = $value;
+			}
+		}
 		// A field locked by WPML in a translation is not sent: its stored value is the one that counts.
-		$missing = self::missing( $def['fields'], array_map( static fn( $v ) => is_scalar( $v ) ? $v : '', (array) $input ), $id );
+		// Hours come as day → line (save_meta_box() reads them); a repeater's rows go as they are (Repeater::incomplete() reads them).
+		$repeaters = array_column( array_filter( $def['fields'], static fn( $f ) => 'repeater' === $f['type'] ), 'name', 'name' );
+		$missing   = self::missing( $def['fields'], array_map( static fn( $v ) => is_scalar( $v ) ? $v : '', array_diff_key( $input, $repeaters ) ) + array_intersect_key( $input, $repeaters ), $id );
 		if ( ! $missing ) {
 			return $data;
 		}
@@ -143,6 +151,23 @@ final class Registrar {
 		printf( '<div class="notice notice-error" id="estrategia-web-ct-required"><p>%s</p></div>', esc_html( sprintf( $text, implode( ', ', $labels ) ) ) );
 	}
 
+	/**
+	 * The types of $types this module has not registered yet in this request.
+	 *
+	 * Why (2.23.1): register() runs at init, so a type CREATED later in the
+	 * same request (the «tipos» phase of «wp estrategia sembrar», through the
+	 * REST route) did not exist until the next request, and on an empty
+	 * WordPress the «colecciones» phase stopped (lacasadelossmith-web,
+	 * 03-12-2026). Sembrador calls register() again after creating them; this
+	 * keeps it from taking its own earlier types for «registered by other
+	 * code». The trap: a definition CHANGED in the same request is not
+	 * re-registered (its type is already in $registered) — it is the next
+	 * request's, as it always was.
+	 */
+	public static function pending( array $types, array $registered ): array {
+		return array_diff_key( $types, array_flip( $registered ) );
+	}
+
 	public static function register(): void {
 		$types  = Loader::types();
 		$files  = Loader::load()['files'];
@@ -156,7 +181,7 @@ final class Registrar {
 			}
 		}
 
-		foreach ( $types as $name => $def ) {
+		foreach ( self::pending( $types, self::$registered ) as $name => $def ) {
 			if ( post_type_exists( $name ) ) {
 				/* translators: %s: post type name */
 				Loader::add_error( $files[ $name ], sprintf( __( 'The type “%s” is already registered by other code: this file is ignored.', 'estrategiaweb-toolkit' ), $name ) );
@@ -235,7 +260,11 @@ final class Registrar {
 						'description'       => Schema::text( $field['help'], $locale ),
 						'single'            => true,
 						'default'           => $field['default'],
-						'show_in_rest'      => true,
+						// A repeater is stored as JSON text and shown in REST as its list of rows (class-repeater.php).
+						'show_in_rest'      => 'repeater' === $field['type'] ? array(
+							'schema'           => Repeater::rest_schema( $field ),
+							'prepare_callback' => static fn( $value ) => Repeater::rows( $value, $field ),
+						) : true,
 						'sanitize_callback' => self::sanitizer( $field ),
 						'auth_callback'     => static fn( $allowed, $meta_key, $post_id ) => current_user_can( 'edit_post', $post_id ),
 					)
@@ -246,10 +275,39 @@ final class Registrar {
 			// the classic one (check_required_classic(), on the meta box's save). Boundary case: the FIRST
 			// publish in the block editor is already done when the meta box posts, so an empty required
 			// field is «kept» (the notice asks for it), not turned into a draft.
-			if ( 'main' !== $def['fields_box'] && array_filter( $def['fields'], static fn( $f ) => $f['required'] ) ) {
+			if ( 'main' !== $def['fields_box'] && array_filter( $def['fields'], static fn( $f ) => $f['required'] || 'repeater' === $f['type'] ) ) {
 				add_filter( 'rest_pre_insert_' . $name, array( self::class, 'check_required' ), 10, 2 );
 			}
+			if ( array_filter( $def['fields'], static fn( $f ) => $f['private'] ) && ! has_filter( 'rest_prepare_' . $name, array( self::class, 'hide_private' ) ) ) {
+				add_filter( 'rest_prepare_' . $name, array( self::class, 'hide_private' ), 10, 2 );
+			}
 		}
+	}
+
+	/**
+	 * «private» fields (2.15.0) out of the REST answer of whoever cannot edit
+	 * the entry. Why: every field goes to REST with show_in_rest (the block
+	 * editor's panel reads and saves them there), and core lets ANYONE read a
+	 * public post's meta: the family's email of an obituary
+	 * ({{post_field:correu_familia}}, the Cc of the condolences) was readable
+	 * at /wp-json/wp/v2/<type>. show_in_rest => false is not the way: the
+	 * editor could not save the field. The editor keeps seeing it (it can
+	 * edit), the server keeps reading it (get_post_meta), and the binding
+	 * never prints it (Bindings::get_value()).
+	 */
+	public static function hide_private( \WP_REST_Response $response, \WP_Post $post ): \WP_REST_Response {
+		$data = $response->get_data();
+		if ( empty( $data['meta'] ) || ! is_array( $data['meta'] ) || current_user_can( 'edit_post', $post->ID ) ) {
+			return $response;
+		}
+		$def = Loader::types()[ $post->post_type ] ?? null;
+		foreach ( $def ? $def['fields'] : array() as $field ) {
+			if ( $field['private'] ) {
+				unset( $data['meta'][ $field['name'] ] );
+			}
+		}
+		$response->set_data( $data );
+		return $response;
 	}
 
 	/**
@@ -318,6 +376,43 @@ final class Registrar {
 	}
 
 	/**
+	 * A field's value as the classic screen posted it (render_meta_box), read
+	 * through the WordPress sanitizer that fits its type; null if not sent or
+	 * the nonce fails. Hours come as day → line; anything else as a string.
+	 * It is NOT the stored value: sanitizer() still validates it.
+	 *
+	 * Why here and per field (WordPress.org reviews of 12 and 15-11-2026): no
+	 * request array taken whole, and no request value handled before a
+	 * sanitizing function, not even with a phpcs:ignore. The nonce is checked
+	 * again here so the read stands on its own. The trap: an embed is the
+	 * <iframe> Google Maps gives, and sanitize_text_field() would strip it
+	 * whole, src included; escaping it instead hides the src from sanitizer().
+	 *
+	 * @return string|array<string, string>|null
+	 */
+	public static function posted( array $field, int $post_id ) {
+		$name = $field['name'];
+		if ( ! isset( $_POST['estrategia_web_ct_nonce'], $_POST['estrategia_web_ct'][ $name ] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['estrategia_web_ct_nonce'] ) ), 'estrategia_web_ct_' . $post_id ) ) {
+			return null;
+		}
+		if ( is_array( $_POST['estrategia_web_ct'][ $name ] ) ) {
+			if ( 'repeater' === $field['type'] ) {
+				// Row index → subfield → value. sanitize_textarea_field keeps a textarea's line breaks; each cell is then
+				// checked by its subfield's type in sanitizer() (Repeater::sub_value()).
+				return map_deep( wp_unslash( $_POST['estrategia_web_ct'][ $name ] ), 'sanitize_textarea_field' );
+			}
+			return 'hours' === $field['type'] ? map_deep( wp_unslash( $_POST['estrategia_web_ct'][ $name ] ), 'sanitize_text_field' ) : null;
+		}
+		return match ( $field['type'] ) {
+			'textarea' => sanitize_textarea_field( wp_unslash( $_POST['estrategia_web_ct'][ $name ] ) ),
+			'url'      => esc_url_raw( wp_unslash( $_POST['estrategia_web_ct'][ $name ] ) ),
+			'email'    => sanitize_email( wp_unslash( $_POST['estrategia_web_ct'][ $name ] ) ),
+			'embed'    => wp_kses( wp_unslash( $_POST['estrategia_web_ct'][ $name ] ), array( 'iframe' => array( 'src' => true ) ) ),
+			default    => sanitize_text_field( wp_unslash( $_POST['estrategia_web_ct'][ $name ] ) ),
+		};
+	}
+
+	/**
 	 * The sanitizer of a field. What cannot be stored becomes the empty value
 	 * (or the default, for a select): never an error, like modules/site.
 	 */
@@ -340,6 +435,8 @@ final class Registrar {
 			'embed'       => static fn( $v ) => Sanitize::embed( $v ),
 			'local_image' => static fn( $v ) => Sanitize::local_image( (string) $v ),
 			'hours'       => static fn( $v ) => Hours::sanitize( $v ),
+			'time'        => static fn( $v ) => Repeater::time( $v ),
+			'repeater'    => static fn( $v ) => Repeater::sanitize( $v, $field ),
 			'number'   => static function ( $v ) use ( $field, $default ) {
 				if ( ! is_numeric( $v ) ) {
 					return $default;
@@ -394,10 +491,18 @@ final class Registrar {
 		$out    = array();
 		$locale = determine_locale();
 		foreach ( $fields as $field ) {
+			$sent = array_key_exists( $field['name'], $incoming );
+			if ( 'repeater' === $field['type'] ) {
+				// Not only when required: a row without a required subfield, or fewer rows than «min», stops a publish too (class-repeater.php).
+				$value = $sent ? $incoming[ $field['name'] ] : ( $post_id ? get_post_meta( $post_id, $field['name'], true ) : '' );
+				if ( Repeater::incomplete( $value, $field ) ) {
+					$out[ $field['name'] ] = Schema::text( $field['label'], $locale );
+				}
+				continue;
+			}
 			if ( ! $field['required'] ) {
 				continue;
 			}
-			$sent = array_key_exists( $field['name'], $incoming );
 			if ( 'number' === $field['type'] ) {
 				// 0 is a number (a free entry costs 0 €): empty is NOT GIVEN, never stored or sent blank.
 				$empty = $sent ? ! is_numeric( $incoming[ $field['name'] ] ) : ! ( $post_id && metadata_exists( 'post', $post_id, $field['name'] ) );

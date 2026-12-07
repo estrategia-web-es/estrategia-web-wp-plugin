@@ -186,10 +186,13 @@
 // If you launch it by hand from Git Bash: put MSYS_NO_PATHCONV=1 in front.
 import { spawn, spawnSync } from "node:child_process";
 import { listScenarios, checksOf, checkFiles, OUT_DIR as BROWSER_OUT } from "./browser.mjs";
+import { ensurePhp, ensureTestDeps } from "./deps.mjs";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+
+ensurePhp();
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 // EW_PORT=9412 node tests/run.mjs … (or AS_PORT, the same) to move the family
@@ -349,12 +352,14 @@ const BOOT_LIMIT = 300;
 // Per shard, outside the repo: Playground's temp folder (the whole WordPress lives there) and the PHP error log.
 const tempOf = (wp) => path.join(os.tmpdir(), "estrategia-web-tests", String(wp.port));
 const phpLogOf = (wp) => path.join(tempOf(wp), "logs", "php-errors.log");
+/** The forms' private files folder of a shard (mounted at /estrategia-web-forms-private: see launch). */
+const privateDirOf = (wp) => path.join(tempOf(wp), "forms-private");
 
 function ensureCli() {
   if (fs.existsSync(CLI_BIN)) return;
   console.log(`· installing @wp-playground/cli@${CLI_VERSION} into ${path.relative(ROOT, CLI_DIR)} (once)`);
   fs.mkdirSync(CLI_DIR, { recursive: true });
-  const r = spawnSync("npm", ["install", "--prefix", CLI_DIR, "--no-save", "--no-audit", "--no-fund", `@wp-playground/cli@${CLI_VERSION}`], { shell: true, stdio: "inherit" });
+  const r = spawnSync("npm", ["install", "--prefix", ".", "--no-save", "--no-audit", "--no-fund", `@wp-playground/cli@${CLI_VERSION}`], { cwd: CLI_DIR, shell: true, stdio: "inherit" });
   if (r.status !== 0 || !fs.existsSync(CLI_BIN)) throw new Error(`could not install @wp-playground/cli@${CLI_VERSION}`);
 }
 
@@ -430,6 +435,11 @@ async function ensureGolden() {
     kill(child);
   }
   fs.rmSync(path.join(building, "tmp"), { recursive: true, force: true });
+  // The trap (06-11-2026): Windows's temp cleanup emptied a 9-day-old golden, every file gone and
+  // every folder left. The rename below then fails on that shell, the catch took it for another
+  // run's golden and threw the new one away, and each boot died on «Error connecting to the SQLite
+  // database». A golden without wp-config.php is not one: out with it first.
+  if (!fs.existsSync(path.join(GOLDEN, "wp-config.php"))) fs.rmSync(path.dirname(GOLDEN), { recursive: true, force: true });
   try {
     fs.renameSync(building, path.dirname(GOLDEN));
   } catch {
@@ -487,6 +497,7 @@ async function startPlayground(wp) {
   await fs.promises.rm(tempOf(wp), { recursive: true, force: true });
   await fs.promises.cp(snapshot ?? GOLDEN, path.join(tempOf(wp), "wordpress"), { recursive: true });
   fs.mkdirSync(path.dirname(phpLogOf(wp)), { recursive: true });
+  fs.mkdirSync(privateDirOf(wp), { recursive: true });
   // EW_TRACE=1: every request's ms and URL to logs/trace.log (tests/wp/estrategia-web-test-env.php).
   if (process.env.EW_TRACE === "1") fs.writeFileSync(path.join(path.dirname(phpLogOf(wp)), "trace.on"), "");
   const launched = launch(
@@ -501,6 +512,10 @@ async function startPlayground(wp) {
       "--mount-dir-before-install", ROOT, "/wordpress/wp-content/plugins/estrategia-web",
       // PHP's error log (tests/wp/estrategia-web-test-env.php points error_log here): read after a red file.
       "--mount-dir-before-install", path.dirname(phpLogOf(wp)), "/wordpress/wp-content/estrategia-web-test-logs",
+      // 2.11.0, the forms' File field: its default folder is the one ABOVE WordPress (/ here), and
+      // outside the mounts each of the two workers has its OWN memory disk — a file written by one
+      // request did not exist for the next (seen red, 20-11-2026). Mounted, both share it.
+      "--mount-dir-before-install", privateDirOf(wp), "/estrategia-web-forms-private",
       ...wp.mounts(),
       "--blueprint=" + (snapshot ? BLUEPRINT_SNAPSHOT : BLUEPRINT), "--login"],
     path.join(tempOf(wp), "tmp"),
@@ -528,6 +543,7 @@ async function startPlayground(wp) {
   try {
     await fs.promises.rm(building, { recursive: true, force: true });
     await fs.promises.cp(path.join(tempOf(wp), "wordpress"), path.join(building, "wordpress"), { recursive: true });
+    await fs.promises.rm(target, { recursive: true, force: true }); // An emptied one: see the trap in ensureGolden().
     fs.renameSync(building, target);
     for (const old of fs.readdirSync(GOLDEN_ROOT)) {
       if (/^wpml-[0-9a-f]+$/.test(old) && old !== path.basename(target)) await fs.promises.rm(path.join(GOLDEN_ROOT, old), { recursive: true, force: true });
@@ -567,6 +583,7 @@ process.on("SIGINT", () => {
 });
 
 if (process.argv.includes("--serve")) {
+  ensureTestDeps();
   ensureCli();
   await ensureWordPressZip();
   await ensureGolden();
@@ -708,6 +725,7 @@ try {
     await new Promise((r) => setTimeout(r, 1000));
     console.log(`· machine: ${os.cpus().length} logical CPUs, ${busySince(s)} % busy before starting, ${(os.freemem() / 2 ** 30).toFixed(1)} of ${(os.totalmem() / 2 ** 30).toFixed(1)} GB free; ${SHARDS_WHY}`);
     topProcesses().then((top) => top && console.log(`· top CPU users at the start: ${top}`));
+    ensureTestDeps();
     ensureCli();
     await ensureWordPressZip();
     await ensureGolden();

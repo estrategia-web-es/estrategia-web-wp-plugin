@@ -59,6 +59,29 @@ final class Bindings {
 	public static function boot(): void {
 		add_action( 'init', array( self::class, 'register' ), 20 ); // After the types (init 5).
 		add_action( 'enqueue_block_editor_assets', array( self::class, 'enqueue_editor' ) );
+		add_filter( 'render_block', array( self::class, 'render_block' ), 10, 2 );
+	}
+
+	/**
+	 * render_block (after core has put the bound values in): a block bound to
+	 * this source whose wrapper is a <p> holding a repeater's list gets a
+	 * <div> instead (Field_Format::list_block(): the trap told there). Only
+	 * blocks with one of OUR bindings are looked at; the rest pass as they are.
+	 *
+	 * @param string|mixed $content The block's rendered HTML.
+	 * @param array        $block   The parsed block.
+	 */
+	public static function render_block( $content, $block ) {
+		$bindings = $block['attrs']['metadata']['bindings'] ?? null;
+		if ( ! is_string( $content ) || ! is_array( $bindings ) ) {
+			return $content;
+		}
+		foreach ( $bindings as $binding ) {
+			if ( is_array( $binding ) && self::SOURCE === ( $binding['source'] ?? '' ) ) {
+				return Field_Format::list_block( $content );
+			}
+		}
+		return $content;
 	}
 
 	public static function register(): void {
@@ -88,7 +111,9 @@ final class Bindings {
 			return '';
 		}
 		$field = self::field( $post->post_type, $key );
-		if ( ! $field ) {
+		// A «private» field (2.15.0) is never printed on a page, not even for an editor: a page can be cached
+		// and served to anyone, so «who is looking» cannot decide it here.
+		if ( ! $field || ! empty( $field['private'] ) ) {
 			return '';
 		}
 		return Field_Format::format( $field, get_post_meta( $post->ID, $key, true ), $attribute_name, $args, self::env(), self::is_html( $block_instance, $attribute_name ) );
@@ -233,6 +258,16 @@ final class Bindings {
 			'no'        => null === $field['false_label'] ? $env['no'] : Schema::text( $field['false_label'], $locale ),
 			'integer'   => 'integer' === $field['meta_type'],
 			'postTypes' => $field['post_type'],
+			// repeater: its subfields (a select's labels already in the editor's language) and a row's format.
+			'fields'     => array_map(
+				static fn( $sub ) => array(
+					'key'     => $sub['name'],
+					'kind'    => $sub['type'],
+					'options' => (object) array_column( array_map( static fn( $o ) => array( $o['value'], Schema::text( $o['label'], $locale ) ), $sub['options'] ), 1, 0 ),
+				),
+				$field['fields']
+			),
+			'itemFormat' => null !== $field['item_format'] ? Schema::text( $field['item_format'], $locale ) : '',
 		);
 	}
 }

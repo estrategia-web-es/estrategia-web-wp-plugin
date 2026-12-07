@@ -47,8 +47,36 @@ The three pieces and what each one carries:
    the one activated. If there was already a theme with the same folder,
    see the `switch_theme` trap in the header of
    `lavanderia-mallorca/despliegue/desplegar.mjs`.
-5. **WPML** (if the site is bilingual; section 5) and **Rank Math** (SEO;
-   its per-type settings use the registered names, `pt_eweb_client_…`).
+5. **The third-party plugins**, from wordpress.org (table below).
+
+### The plugin stack of every site (David, 01-12-2026)
+
+«Tiene que quedar claro y documentado»: these and nothing else, unless the
+site's README says why.
+
+| Piece | What | Installed by | Why this one |
+|---|---|---|---|
+| Parent theme | `estrategia-web` (armazon-wp-padre) | the deployer | the shared design system |
+| Child theme | `<client>` (the site's repo, `theme/`) | the deployer | the brand |
+| Our plugin | `estrategia-web` (this repo) | the deployer | everything stored or done: company data, forms, cookies, schema, security headers… in modules |
+| Optimiser | **Speed Optimizer** (`sg-cachepress`) | SiteGround, or the deployer | page and browser cache, works outside SiteGround too; our plugin does not cache |
+| Security | **Security Optimizer** (`sg-security`) | SiteGround, or the deployer | login attempts, XML-RPC, hardening. The browser headers it does not send are our `security-headers` module (on in every site of ours: issue #40) |
+| SEO | **Rank Math** (`seo-by-rank-math`), free | the deployer | descriptions, titles, sitemap, from the site's `content/semilla/seo.json` (estrategiaweb-es and espana-coopera: `tools/seo-rankmath.php`). Our `local-business` module joins its graph. **Yoast** (`wordpress-seo`) only on a site that already had it (Llar d'Estels, Gastronòmicament): never both |
+| Maintenance | **MainWP Child** (`mainwp-child`) | BY HAND, from our MainWP dashboard | updates and backups from one panel. Never left active and unconnected: until it is connected, any MainWP dashboard can claim it. Installed and connected in one sitting |
+| Multilingual | **WPML** (+ String Translation) | by hand, only if the site is bilingual | paid licence per site; section 5 |
+
+**Removed:** `sg-ai-studio` (SiteGround installs it; we do not use it:
+David, 01-12-2026, «ai studio fuera»). The same deployer step deactivates
+and deletes it (espana-coopera: `QUITAR`).
+A site's deployer keeps this list in code (espana-coopera:
+`TERCEROS` in `tools/desplegar.mjs`, step «terceros», which installs and
+activates the automatic ones and prints the status of all).
+
+**How it is maintained:** a plugin enters this table only if EVERY new site
+needs it, with its why; one only one site needs goes in that site's README.
+The edge case is Yoast: it stays where it was, it is not migrated for the
+sake of it. The trap: MainWP Child automated by a deployer — it would be
+active and claimable from the first deploy.
 
 On a live site the deployer does this (section 6); by hand only on the first
 install or on a server without SSH.
@@ -88,6 +116,21 @@ not; stylesheet names; patterns). The ones that matter for the plugin:
 - **The cookie notice categories** the site needs (`maps` if there are
   maps) are declared by the child with the `estrategia_web_consent_categories`
   filter (see `lavanderia-mallorca/theme/functions.php`).
+- **FAQs are `core/accordion` with the parent theme's «FAQ (list)» style**
+  (`is-style-faq-list`). A child theme never makes its own FAQ format
+  (26-11-2026, Llar d'Estels audit: its FAQs were `core/details` inside a
+  group, which `modules/faq-schema` cannot read, so no FAQ schema).
+- **Anything that lives in a content type** (locations, testimonials…) **is
+  listed with a Query Loop and bindings**, never written by hand in pages
+  (26-11-2026, Llar d'Estels audit: its three locations were hard-coded in
+  four places, and a new location page left links pointing to the old one).
+  The card's button goes to the location's page with
+  `{"url":{"source":"estrategia-web-site/location","args":{"key":"estrategia_web_location_page_url"}}}`.
+  A non-public type (`"public": false`) works too since 2.18.0: core's
+  Query Loop drops a type that is not viewable and lists posts (WP 7.1.4,
+  `build_query_vars_from_query_block()`), and content-types puts back the
+  types it declares (`class-query-loop.php`). Order the loop by
+  `menu_order` (the «Order» of each entry), not by title.
 
 **GAP — there is no child theme template.** Today you copy Lavandería and
 delete its own stuff by hand; there is no empty `armazon-wp-hijo` with the
@@ -191,42 +234,74 @@ shared template with the blanks marked.
   read the `wpml-config.xml` of a plugin activated without its hooks until
   one of its screens is opened; the deployer forces it
   (`WPML_Config::load_config_run`).
-- **GAP — the WPML licence** is paid and per site: who buys it and in whose
-  name is not written down.
+- **The WPML licence is Estrategia Web's** (David, 03-12-2026): a company
+  account on wpml.org with **unlimited sites**, so a client site never buys
+  its own. Each site is registered with its own **site key**, generated in
+  that account (Account › Sites › Add new site, the site's exact URL) and
+  pasted in the site's WPML › Plugins › Register. The account login lives
+  in 1Password, vault «Estrategia Web», item «WPML - cuenta de empresa».
+  The plugin files come from a site that already has them (Lavandería's
+  server, read only: see `lavanderia-mallorca/tests/server.mjs`).
+  **Who and when:** whoever puts WPML on a new site registers it in the same
+  session, staging subdomains included (the key is per URL: when the site
+  moves to its final domain, a new key for that URL). **Trap:** an
+  unregistered WPML works, so nobody notices; it only stops getting updates
+  and its admin keeps a banner. Check it before calling a site done (tested
+  on Lavandería, 03-12-2026):
+  `wp eval 'echo WP_Installer::instance()->get_site_key("wpml") ? "registered" : "NOT registered";'`
 
 ## 6. The seed and content loading
 
 The **seed** is the starting content in files (`content/semilla/` in the
-site's repo): pages in block HTML, clients, branches, menus, company data,
-photos. The **loader** (`cargar.mjs`) uploads it through the REST API to any
-WordPress (local Playground or the server over SSH), idempotently, and since
-07-10-2026 it **does not overwrite what was edited in the admin**
-(fingerprints). In production the content belongs to the client: the seed
-is for **bootstrapping** and for the local WordPress, not for syncing.
+site's repo): pages in block HTML, collections (branches, clients, stories,
+posts…), menus, company data, the content photos, and one folder per extra
+language. In production the content belongs to the client: the seed is for
+**bootstrapping** and for the local WordPress, not for syncing.
 
-What from Lavandería is reusable, and what is tied to it:
+**Since 2.23.0 (03-12-2026) the plugin applies it**, inside WordPress, with
+the `migraciones` module:
 
-| Script | Reusable | Tied to Lavandería |
-|---|---|---|
-| `content/semilla/cargar.mjs` | the whole engine: phases, `{{media:…}}` markers, fingerprints, SSH bridge, WPML | the phases read `clientes.json`, `sedes.json`, `paginas.json` in their shape; the `en` language hard-coded; the WPML modes |
-| `content/semilla/idiomas.php`, `puente.php`, `tipos.mjs` | **yes, as is** | — |
-| `despliegue/desplegar.mjs` | copy, packages from HEAD, upload, migrators, check, recording of the OK | constants at the top (`DEST`, `URL_BASE`, `WP`, `CHILD`, `DESACTIVAR`, `MODULOS_ENCENDER`, `MU_SUBIDAS`, the pages it checks) and that site's past (spectra-one child theme, uploads MU-plugin) |
-| `despliegue/bajar-contenido.mjs` (+ `.php`) | the mechanism (download and «un-fill» markers) | the shape of Lavandería's seed |
-| `despliegue/prefijo-tipos.mjs`, `migrar-a-estrategia-web.mjs` | yes (with `--destino`/`--wp-path`) | only the defaults |
+    wp estrategia sembrar <seed folder> [--seco] [--pisar=a,b] [--fases=a,b] [--activar-idioma]
 
-**Proposal (not done, David decides): extract into a shared repo
-`armazon-wp-carga`** —or as a named tool, Armazón row 27— the loading
-engine (`cargar.mjs` without its Lavandería phases, `idiomas.php`,
-`puente.php`, `tipos.mjs`) and the skeleton of the deployer with its
-constants in a per-site `web.json`. Each site would keep only its
-`content/semilla/` and that `web.json`. Until that is done, **a new site
-copies Lavandería's scripts and changes the constants**, and a fix in one
-has to be carried over to the other by hand (which is what the proposal
-avoids).
+Idempotent, with **fingerprints**: what was edited in the admin after a
+seeding is not overwritten (CONFLICTO) unless `--pisar` names it; `--seco`
+says what it would do and writes nothing; it exits with an error if
+anything fails, so the deploy goes red. Never on a visit: WP-CLI only, like
+`wp estrategia migrar`. **Same module, two commands: `sembrar` starts the
+site; `migrar` (the child theme's dated migrations) changes it afterwards.**
+
+The deploy uploads `content/semilla/` **outside `public_html`** (it is a
+content package, not part of the theme) and runs `sembrar` on it; then
+`migrar`. The seed format, phase by phase, the collections that replace
+each site's own phases, the languages with WPML, and what each existing site
+changes to move to it: [modules/migraciones/README.md](../modules/migraciones/README.md).
+
+**Photos, David's criterion.** DESIGN photos (what templates and patterns
+use: drawings, textures) go inside the **child theme** (`{{tema}}`). CONTENT
+photos (what ends up in the media library: pages, collections, the logo) go
+in the seed's `media/`, never in the theme. The test: should the client be
+able to change it from the admin? → content. Edge case: **the logo is
+content** (`site_logo`), and so is a front page's big photo.
+
+What it replaces: each site's `content/semilla/cargar.mjs` (REST from
+outside, or an SSH bridge with `puente.php`), `idiomas.php`, `decidir.mjs`,
+`tipos.mjs` and `idiomas.mjs`, four diverging copies where a fix in one had
+to be carried to the others by hand. That was the «armazon-wp-carga»
+proposal of this section; it went into the plugin instead of a shared repo
+because the plugin is already on every site and runs where the data is.
+Until a site moves (piloto first), its `cargar.mjs` keeps working: the
+fingerprints are the same keys and the same computation, so it can move
+without a false conflict (the one exception, in the module's README).
+
+What is still per site: `despliegue/desplegar.mjs` (constants at the top),
+`bajar-contenido.mjs` (download and «un-fill» the markers) and the
+migrators with `--destino`/`--wp-path`.
 
 **GAP — no seed template.** The pages of a new site are written or
 designed from scratch (in Lavandería they came from the design kit); there
-is no minimal seed (home, contact, legal pages) to start from.
+is no minimal seed (home, contact, legal pages) to start from. The test
+seed of the module (`modules/migraciones/tests/semilla/`) shows the shape,
+not a starting text.
 
 ## 7. Checklist before going live
 

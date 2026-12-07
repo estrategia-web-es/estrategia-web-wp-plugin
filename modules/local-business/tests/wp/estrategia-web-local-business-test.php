@@ -167,6 +167,25 @@ add_action(
 	}
 );
 
+/*
+ * ?ew_lb_private=1 (2.16.1): for ONE request, the location type has NO public pages, as on
+ * Llar d'Estels («public»: false). tests/output.test.mjs reads the front page with it to check
+ * that a department points at the page tied to the location, not at a permalink that does not exist.
+ */
+add_filter(
+	'register_post_type_args',
+	static function ( array $args, string $post_type ): array {
+		if ( empty( $_GET['ew_lb_private'] ) || ! class_exists( \EstrategiaWeb\LocalBusiness\Data::class ) || \EstrategiaWeb\LocalBusiness\Data::location_type() !== $post_type ) { // phpcs:ignore WordPress.Security.NonceVerification
+			return $args;
+		}
+		$args['public']             = false;
+		$args['publicly_queryable'] = false;
+		return $args;
+	},
+	10,
+	2
+);
+
 add_action(
 	'wp_head',
 	static function () {
@@ -185,7 +204,8 @@ add_action(
 			echo '<script type="application/ld+json" class="rank-math-schema">' . wp_json_encode( array( '@context' => 'https://schema.org', '@graph' => array_values( $data ) ) ) . "</script>\n"; // phpcs:ignore
 		} elseif ( 'yoast' === $host ) {
 			$graph = array(
-				array( '@type' => 'Organization', '@id' => $home . '#organization', 'name' => 'Yoast name' ),
+				// The name as Yoast takes it from the site name: WordPress keeps «'» as &#039; (2.15.0).
+				array( '@type' => 'Organization', '@id' => $home . '#organization', 'name' => 'Yoast d&#039;Oms' ),
 				array( '@type' => 'WebPage', '@id' => $home . '#webpage' ),
 			);
 			$graph = apply_filters( 'wpseo_schema_graph', $graph, null );

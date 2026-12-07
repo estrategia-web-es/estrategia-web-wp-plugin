@@ -34,9 +34,11 @@
  * What is NOT touched:
  * - relative links, anchors (#), mailto:, tel:, sms:, javascript: and any
  *   other scheme that is not http(s);
- * - links that ALREADY have a target (any, _self included): whoever set it
- *   decided. That way the cookie notice's «Powered by», which carries its own
- *   target, rel and notice, does not come out duplicated.
+ * - links with a target other than _blank (_self…): whoever set it decided.
+ *   One that already has target="_blank" (the forms' privacy link, a
+ *   hand-written one, internal or external) keeps its target and gets only
+ *   noopener and the notice, unless its accessible name already has it: that
+ *   way the cookie notice's «Powered by» does not come out duplicated.
  *
  * Accessibility: aria-label, not a hidden <span>. The Tag Processor does not
  *   insert HTML, only attributes, so the accessible name is rebuilt: the
@@ -113,27 +115,50 @@ final class External_Links {
 		while ( $p->next_tag( 'A' ) ) {
 			++$i;
 			$href = $p->get_attribute( 'href' );
-			if ( ! is_string( $href ) || null !== $p->get_attribute( 'target' ) || ! self::is_external( $href, $home_host ) ) {
+			if ( ! is_string( $href ) ) {
+				continue;
+			}
+			$target = $p->get_attribute( 'target' );
+			if ( null !== $target ) {
+				// A link that ALREADY opens a new tab (the forms' privacy link, a hand-written
+				// target) only gets the notice and noopener; its target is not touched. Any other target: untouched.
+				if ( ! is_string( $target ) || '_blank' !== strtolower( trim( $target ) ) ) {
+					continue;
+				}
+				$rel = $p->get_attribute( 'rel' );
+				$p->set_attribute( 'rel', self::add_rel( is_string( $rel ) ? $rel : '', 'noopener' ) );
+				self::add_notice( $p, $texts[ $i ] ?? '', $notice );
+				continue;
+			}
+			// 2.15.0: a document of the site itself (the PDF of a price list) opens in a new tab too,
+			// unless the link says «download» (it saves the file; it never leaves the page).
+			if ( ! self::is_external( $href, $home_host ) && ! ( null === $p->get_attribute( 'download' ) && self::is_document( $href ) ) ) {
 				continue;
 			}
 			$p->set_attribute( 'target', '_blank' );
 			$rel = $p->get_attribute( 'rel' );
 			$p->set_attribute( 'rel', self::add_rel( is_string( $rel ) ? $rel : '', 'noopener' ) );
-
-			if ( null !== $p->get_attribute( 'aria-labelledby' ) ) {
-				continue;
-			}
-			$label = $p->get_attribute( 'aria-label' );
-			if ( is_string( $label ) && '' !== trim( $label ) ) {
-				$p->set_attribute( 'aria-label', trim( $label ) . ' ' . $notice );
-				continue;
-			}
-			$text = $texts[ $i ] ?? '';
-			if ( '' !== $text ) {
-				$p->set_attribute( 'aria-label', $text . ' ' . $notice );
-			}
+			self::add_notice( $p, $texts[ $i ] ?? '', $notice );
 		}
 		return $p->get_updated_html();
+	}
+
+	/** Sets the aria-label with the notice, unless the accessible name already has it or aria-labelledby decides it. */
+	private static function add_notice( \WP_HTML_Tag_Processor $p, string $text, string $notice ): void {
+		if ( null !== $p->get_attribute( 'aria-labelledby' ) ) {
+			return;
+		}
+		$label = $p->get_attribute( 'aria-label' );
+		if ( is_string( $label ) && '' !== trim( $label ) ) {
+			if ( ! str_contains( $label, $notice ) ) {
+				$p->set_attribute( 'aria-label', trim( $label ) . ' ' . $notice );
+			}
+			return;
+		}
+		// The «Powered by» text already includes the notice in a hidden span.
+		if ( '' !== $text && ! str_contains( $text, $notice ) ) {
+			$p->set_attribute( 'aria-label', $text . ' ' . $notice );
+		}
 	}
 
 	/**
@@ -193,6 +218,25 @@ final class External_Links {
 		$host = self::bare_host( $parts['host'] );
 		$home = self::bare_host( $home_host );
 		return '' !== $home && $host !== $home && ! str_ends_with( $host, '.' . $home );
+	}
+
+	/** Extensions of a document that a visitor opens to read or keep (not images: a gallery link to the big picture stays). */
+	public const DOCUMENTS = array( 'pdf', 'doc', 'docx', 'odt', 'rtf', 'xls', 'xlsx', 'ods', 'ppt', 'pptx', 'odp', 'zip' );
+
+	/**
+	 * Whether the link is a document (2.15.0, David on Llar d'Estels: «descargas en pestaña nueva»,
+	 * the «Carta de Serveis ↓» PDF), by the extension of its PATH, internal or not. PURE:
+	 * tests/php/pure.php. Edge case: «/carta.pdf?v=2#page=3» is a document; «/pdf/» (a page) is not.
+	 */
+	public static function is_document( string $href ): bool {
+		$parts = parse_url( trim( $href ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- pure class.
+		$scheme = strtolower( (string) ( $parts['scheme'] ?? '' ) );
+		$path   = $parts['path'] ?? null;
+		// mailto:a@b.pdf has a «path» too: only http(s) or a relative link can be a document.
+		if ( ! in_array( $scheme, array( '', 'http', 'https' ), true ) || ! is_string( $path ) || ! preg_match( '/\.([a-z0-9]{2,5})$/i', $path, $m ) ) {
+			return false;
+		}
+		return in_array( strtolower( $m[1] ), self::DOCUMENTS, true );
 	}
 
 	/** «WWW.X.es.» → «x.es». */

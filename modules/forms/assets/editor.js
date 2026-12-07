@@ -35,7 +35,11 @@
 
 	// The fixed markers (class-markers.php). The old Spanish names were
 	// renamed in saved forms by «migrate-form-markers» (2.0.1).
-	const FIXED_MARKERS = [ 'all_fields', 'submission_date', 'page_url', 'site_name' ];
+	// The entry markers (2.14.0): the entry the form is shown in, signed into the form and read on the
+	// server; «<key>» is a field of the entry's type (class-markers.php, post_field_key()).
+	const FIXED_MARKERS = [ 'all_fields', 'submission_date', 'page_url', 'site_name', 'dossier_url', 'missing_fields', 'post_title', 'post_url', 'post_field:<key>' ];
+	// Payments module: filled only in a «When the payment is confirmed» notification (Markers::PAYMENT_*).
+	const PAYMENT_MARKERS = [ 'payment_amount', 'payment_concept', 'payment_reference' ];
 
 	const randomId = ( prefix ) => prefix + '-' + Math.random().toString( 36 ).slice( 2, 8 );
 
@@ -82,12 +86,85 @@
 	];
 
 	registerBlockType( 'estrategia-web-forms/form', {
-		edit( { attributes, setAttributes } ) {
+		edit( { attributes, setAttributes, clientId } ) {
 			useEffect( () => {
 				if ( ! attributes.formId ) {
 					setAttributes( { formId: randomId( 'form' ) } );
 				}
 			}, [] );
+			// Payments module: it publishes its providers here only while it is on (payments/includes/class-editor.php).
+			const payments = window.estrategiaWebPayments || null;
+			const fieldNames = useSelect( ( select ) => ( payments ? collectNames( select( 'core/block-editor' ).getBlocks( clientId ), [] ) : [] ), [ clientId, !! payments ] );
+			// 2.25.0: the thank-you page (Definitions::thanks_page()). Published pages only: a draft would give the visitor a 404.
+			const pages = useSelect( ( select ) => select( 'core' ).getEntityRecords( 'postType', 'page', { per_page: 100, status: 'publish', orderby: 'title', order: 'asc', _fields: 'id,title' } ) || [], [] );
+			const pageOptions = [ { value: '0', label: __( 'Show the success message on the same page', 'estrategiaweb-toolkit' ) } ]
+				.concat( pages.map( ( p ) => ( { value: String( p.id ), label: ( p.title && p.title.rendered ) || '#' + p.id } ) ) )
+				.concat( attributes.successPage && ! pages.some( ( p ) => p.id === attributes.successPage ) ? [ { value: String( attributes.successPage ), label: '#' + attributes.successPage + ' ' + __( '(not published: the message is shown)', 'estrategiaweb-toolkit' ) } ] : [] );
+			const fieldSelect = ( key, label, help, optional ) =>
+				h( SelectControl, {
+					key,
+					label,
+					help,
+					value: attributes[ key ] || '',
+					options: [ { value: '', label: optional ? __( '— None —', 'estrategiaweb-toolkit' ) : __( '— Choose a field —', 'estrategiaweb-toolkit' ) } ].concat( fieldNames.map( ( n ) => ( { value: n, label: n } ) ) ),
+					onChange: ( value ) => setAttributes( { [ key ]: value } ),
+					__nextHasNoMarginBottom: true,
+				} );
+			const paymentPanel = payments
+				? h(
+						PanelBody,
+						{ key: 'payment', title: __( 'Payment', 'estrategiaweb-toolkit' ), initialOpen: !! attributes.payment },
+						h( ToggleControl, {
+							label: __( 'This form takes a payment', 'estrategiaweb-toolkit' ),
+							help: __( 'After sending, the visitor goes to the payment page and comes back. The submission is stored first; the notifications set to «When the payment is confirmed» go out only once it is paid.', 'estrategiaweb-toolkit' ),
+							checked: !! attributes.payment,
+							onChange: ( payment ) => setAttributes( { payment } ),
+							__nextHasNoMarginBottom: true,
+						} ),
+						attributes.payment
+							? [
+									h( SelectControl, {
+										key: 'provider',
+										label: __( 'Payment gateway', 'estrategiaweb-toolkit' ),
+										value: attributes.paymentProvider || 'stripe',
+										options: payments.providers,
+										onChange: ( paymentProvider ) => setAttributes( { paymentProvider } ),
+										__nextHasNoMarginBottom: true,
+									} ),
+									fieldSelect( 'paymentAmountField', __( 'Amount field', 'estrategiaweb-toolkit' ), __( 'A select whose options carry the amount («5 €»), or a text field with the number.', 'estrategiaweb-toolkit' ) ),
+									fieldSelect( 'paymentOtherField', __( '«Other amount» field', 'estrategiaweb-toolkit' ), __( 'Read when the chosen option has no number in it («Other amount»).', 'estrategiaweb-toolkit' ), true ),
+									h( TextControl, {
+										key: 'prefix',
+										label: __( 'Concept prefix', 'estrategiaweb-toolkit' ),
+										help: __( 'The concept the bank shows is this prefix followed by the concept field: «Contribution» + «Ana Pérez».', 'estrategiaweb-toolkit' ),
+										value: attributes.paymentConceptPrefix,
+										onChange: ( paymentConceptPrefix ) => setAttributes( { paymentConceptPrefix } ),
+										__nextHasNoMarginBottom: true,
+									} ),
+									fieldSelect( 'paymentConceptField', __( 'Concept field', 'estrategiaweb-toolkit' ), '', true ),
+									fieldSelect( 'paymentEmailField', __( 'Email field', 'estrategiaweb-toolkit' ), __( 'Filled in on the payment page, where the receipt goes.', 'estrategiaweb-toolkit' ), true ),
+									h( TextControl, {
+										key: 'min',
+										type: 'number',
+										min: 0,
+										label: __( 'Minimum amount', 'estrategiaweb-toolkit' ),
+										value: String( attributes.paymentMin ?? 1 ),
+										onChange: ( v ) => setAttributes( { paymentMin: Math.max( 0, parseFloat( v ) || 0 ) } ),
+										__nextHasNoMarginBottom: true,
+									} ),
+									h( TextControl, {
+										key: 'max',
+										type: 'number',
+										min: 0,
+										label: __( 'Maximum amount', 'estrategiaweb-toolkit' ),
+										value: String( attributes.paymentMax ?? 10000 ),
+										onChange: ( v ) => setAttributes( { paymentMax: Math.max( 0, parseFloat( v ) || 0 ) } ),
+										__nextHasNoMarginBottom: true,
+									} ),
+							  ]
+							: null
+				  )
+				: null;
 			const blockProps = useBlockProps( { className: 'estrategia-web-forms estrategia-web-forms--editor' } );
 			const innerBlocksProps = useInnerBlocksProps( blockProps, { template: TEMPLATE } );
 
@@ -112,9 +189,42 @@
 							__nextHasNoMarginBottom: true,
 						} )
 					),
+					// 2.11.0: dossier mode. Rules in includes/class-dossier.php.
+					h(
+						PanelBody,
+						{ title: __( 'Dossier', 'estrategiaweb-toolkit' ), initialOpen: !! attributes.dossier },
+						h( ToggleControl, {
+							label: __( 'Dossier mode', 'estrategiaweb-toolkit' ),
+							help: __( 'The sender gets a private link to come back, see what they sent and complete it. «Required» fields can be left for later; only the ones marked «Required to save» are needed to save. Put {{dossier_url}} in the acknowledgement.', 'estrategiaweb-toolkit' ),
+							checked: !! attributes.dossier,
+							onChange: ( dossier ) => setAttributes( { dossier } ),
+							__nextHasNoMarginBottom: true,
+						} ),
+						attributes.dossier
+							? h( TextControl, {
+									type: 'number',
+									min: 1,
+									max: 365,
+									label: __( 'Link valid for (days)', 'estrategiaweb-toolkit' ),
+									help: __( 'Counted from the last time the link is sent or used.', 'estrategiaweb-toolkit' ),
+									value: String( attributes.dossierDays || 90 ),
+									onChange: ( v ) => setAttributes( { dossierDays: Math.min( 365, Math.max( 1, parseInt( v, 10 ) || 90 ) ) } ),
+									__nextHasNoMarginBottom: true,
+							  } )
+							: null
+					),
+					paymentPanel,
 					h(
 						PanelBody,
 						{ title: __( 'Messages', 'estrategiaweb-toolkit' ), initialOpen: false },
+						h( SelectControl, {
+							label: __( 'After sending', 'estrategiaweb-toolkit' ),
+							help: __( 'A thank-you page instead of the message. With a payment, only a confirmed payment goes there; a cancelled one comes back to the form. A dossier form always shows its link.', 'estrategiaweb-toolkit' ),
+							value: String( attributes.successPage || 0 ),
+							options: pageOptions,
+							onChange: ( v ) => setAttributes( { successPage: parseInt( v, 10 ) || 0 } ),
+							__nextHasNoMarginBottom: true,
+						} ),
 						h( TextareaControl, {
 							label: __( 'Success message', 'estrategiaweb-toolkit' ),
 							help: __( 'Empty: the default message from Forms → Settings.', 'estrategiaweb-toolkit' ),
@@ -143,7 +253,7 @@
 	/* Fields                                                              */
 	/* ------------------------------------------------------------------ */
 
-	function fieldInspector( type, attributes, setAttributes ) {
+	function fieldInspector( type, attributes, setAttributes, inDossier ) {
 		const controls = [
 			h( TextControl, {
 				key: 'label',
@@ -175,12 +285,82 @@
 					__nextHasNoMarginBottom: true,
 				} )
 			);
+			// 2.11.0: in a dossier form «Required» is «needed to be complete»; this one is «needed to save».
+			if ( inDossier ) {
+				controls.push(
+					h( ToggleControl, {
+						key: 'requiredToSave',
+						label: __( 'Required to save', 'estrategiaweb-toolkit' ),
+						help: __( 'Without it the dossier cannot even be saved half-way. Keep it for the contact details; the first email field marked like this receives the link.', 'estrategiaweb-toolkit' ),
+						checked: !! attributes.requiredToSave,
+						onChange: ( requiredToSave ) => setAttributes( { requiredToSave } ),
+						__nextHasNoMarginBottom: true,
+					} )
+				);
+			}
 		}
-		if ( type !== 'checkbox' ) {
+		if ( type === 'file' ) {
+			controls.push(
+				h( TextControl, {
+					key: 'accept',
+					label: __( 'Accepted types', 'estrategiaweb-toolkit' ),
+					help: __( 'Any of pdf, jpg, png, separated by commas. Checked by the content of the file, not by its name.', 'estrategiaweb-toolkit' ),
+					value: attributes.accept,
+					onChange: ( accept ) => setAttributes( { accept } ),
+					__nextHasNoMarginBottom: true,
+				} ),
+				h( TextControl, {
+					key: 'maxMb',
+					type: 'number',
+					min: 1,
+					label: __( 'Maximum size per file (MB)', 'estrategiaweb-toolkit' ),
+					help: __( 'It cannot be more than the server accepts: see Forms → Settings.', 'estrategiaweb-toolkit' ),
+					value: String( attributes.maxMb || 10 ),
+					onChange: ( v ) => setAttributes( { maxMb: Math.max( 1, parseInt( v, 10 ) || 10 ) } ),
+					__nextHasNoMarginBottom: true,
+				} ),
+				h( ToggleControl, {
+					key: 'multiple',
+					label: __( 'Several files', 'estrategiaweb-toolkit' ),
+					checked: !! attributes.multiple,
+					onChange: ( multiple ) => setAttributes( { multiple } ),
+					__nextHasNoMarginBottom: true,
+				} ),
+			);
+		}
+		// 2.11.0: every field. Instructions go here; the placeholder is only for an example.
+		controls.push(
+			h( TextControl, {
+				key: 'help',
+				label: __( 'Help text', 'estrategiaweb-toolkit' ),
+				help:
+					type === 'file'
+						? __( 'Under the field. Empty: the accepted types and the maximum size.', 'estrategiaweb-toolkit' )
+						: __( 'Under the field, in small print: instructions, where to find the data. Leave the placeholder for an example.', 'estrategiaweb-toolkit' ),
+				value: attributes.help,
+				onChange: ( help ) => setAttributes( { help } ),
+				__nextHasNoMarginBottom: true,
+			} )
+		);
+		// 2.22.0: Checkboxes has its options and nothing else (no placeholder, no autocomplete).
+		if ( type === 'checkboxes' ) {
+			controls.push(
+				h( TextareaControl, {
+					key: 'options',
+					label: __( 'Options', 'estrategiaweb-toolkit' ),
+					help: __( 'One per line. The visitor can check several; «Required» means at least one.', 'estrategiaweb-toolkit' ),
+					value: attributes.options,
+					onChange: ( options ) => setAttributes( { options } ),
+					__nextHasNoMarginBottom: true,
+				} )
+			);
+		}
+		if ( type !== 'checkbox' && type !== 'file' && type !== 'checkboxes' ) {
 			controls.push(
 				h( TextControl, {
 					key: 'placeholder',
 					label: type === 'select' ? __( 'First option (empty value)', 'estrategiaweb-toolkit' ) : __( 'Placeholder', 'estrategiaweb-toolkit' ),
+					help: type === 'select' ? undefined : __( 'An example of what goes here. It disappears when typing: instructions go in «Help text».', 'estrategiaweb-toolkit' ),
 					value: attributes.placeholder,
 					onChange: ( placeholder ) => setAttributes( { placeholder } ),
 					__nextHasNoMarginBottom: true,
@@ -289,13 +469,23 @@
 				);
 			case 'checkbox':
 				return null;
+			case 'checkboxes':
+				return h(
+					'div',
+					{ className: 'estrategia-web-forms__options' },
+					( options.length ? options : [ __( 'Write the options in the side panel, one per line.', 'estrategiaweb-toolkit' ) ] ).map( ( o, i ) =>
+						h( 'div', { key: i, className: 'estrategia-web-forms__option' }, options.length ? h( 'input', { type: 'checkbox', readOnly: true, tabIndex: -1 } ) : null, h( 'span', null, o ) )
+					)
+				);
+			case 'file':
+				return h( 'input', { type: 'file', disabled: true, tabIndex: -1 } );
 			default:
 				return h( 'input', { type, placeholder: attributes.placeholder, readOnly: true, tabIndex: -1 } );
 		}
 	}
 
 	function fieldEdit( type ) {
-		return function Edit( { attributes, setAttributes } ) {
+		return function Edit( { attributes, setAttributes, context } ) {
 			useEffect( () => {
 				if ( ! attributes.name ) {
 					setAttributes( { name: slug( attributes.label ) || randomId( type ).replace( /-/g, '_' ) } );
@@ -328,11 +518,12 @@
 					? [ h( 'div', { className: 'estrategia-web-forms-editor__check', key: 'check' }, h( 'input', { type: 'checkbox', readOnly: true, tabIndex: -1 } ), label ), key ]
 					: [ label, h( 'div', { key: 'control' }, fieldPreview( type, attributes ) ), key ];
 
-			return [ fieldInspector( type, attributes, setAttributes ), h( 'div', { key: 'field', ...blockProps }, body ) ];
+			const inDossier = !! ( context && context[ 'estrategia-web-forms/dossier' ] );
+			return [ fieldInspector( type, attributes, setAttributes, inDossier ), h( 'div', { key: 'field', ...blockProps }, body ) ];
 		};
 	}
 
-	[ 'text', 'email', 'tel', 'textarea', 'select', 'checkbox' ].forEach( ( type ) => {
+	[ 'text', 'email', 'tel', 'textarea', 'select', 'checkbox', 'checkboxes', 'file' ].forEach( ( type ) => {
 		registerBlockType( 'estrategia-web-forms/' + type, {
 			edit: fieldEdit( type ),
 			save: () => null,
@@ -380,15 +571,20 @@
 
 	registerBlockType( 'estrategia-web-forms/notification', {
 		edit( { attributes, setAttributes, clientId } ) {
-			const fieldNames = useSelect(
+			const { fieldNames, paying } = useSelect(
 				( select ) => {
 					const editor = select( 'core/block-editor' );
 					const forms = editor.getBlockParentsByBlockName( clientId, 'estrategia-web-forms/form' );
-					return forms.length ? collectNames( editor.getBlocks( forms[ forms.length - 1 ] ), [] ) : [];
+					if ( ! forms.length ) {
+						return { fieldNames: [], paying: false };
+					}
+					const form = forms[ forms.length - 1 ];
+					return { fieldNames: collectNames( editor.getBlocks( form ), [] ), paying: !! editor.getBlockAttributes( form )?.payment };
 				},
 				[ clientId ]
 			);
-			const markers = fieldNames.concat( FIXED_MARKERS ).map( ( m ) => '{{' + m + '}}' ).join( '  ' );
+			// The payment markers only mean something in a form that charges, and only «when paid».
+			const markers = fieldNames.concat( FIXED_MARKERS, paying ? PAYMENT_MARKERS : [] ).map( ( m ) => '{{' + m + '}}' ).join( '  ' );
 			const blockProps = useBlockProps( { className: 'estrategia-web-forms-notification' } );
 			const text = ( key, label, help ) =>
 				h( TextControl, {
@@ -410,7 +606,25 @@
 						text( 'label', __( 'Name of this notification', 'estrategiaweb-toolkit' ) ),
 						text( 'to', __( 'To', 'estrategiaweb-toolkit' ), __( 'Addresses separated by commas, or a marker such as {{email}}. Empty: the site administrator email.', 'estrategiaweb-toolkit' ) ),
 						text( 'replyTo', __( 'Reply to', 'estrategiaweb-toolkit' ), __( 'An address or a marker such as {{email}}. Optional.', 'estrategiaweb-toolkit' ) ),
+						text( 'cc', __( 'Cc', 'estrategiaweb-toolkit' ), __( 'Copy: addresses separated by commas, or a marker such as {{post_field:<key>}} (a field of the entry the form is shown in). Optional.', 'estrategiaweb-toolkit' ) ),
+						text( 'bcc', __( 'Bcc', 'estrategiaweb-toolkit' ), __( 'Blind copy: like Cc, but the other recipients do not see it. Optional.', 'estrategiaweb-toolkit' ) ),
 						text( 'subject', __( 'Subject', 'estrategiaweb-toolkit' ) ),
+						// 2.11.0: only a dossier form is ever «updated».
+						h( SelectControl, {
+							key: 'when',
+							label: __( 'Send it', 'estrategiaweb-toolkit' ),
+							help: __( 'In a dossier form, also when the sender comes back and saves changes.', 'estrategiaweb-toolkit' ),
+							value: attributes.when || 'created',
+							options: [
+								{ value: 'created', label: __( 'When it is sent', 'estrategiaweb-toolkit' ) },
+								{ value: 'updated', label: __( 'When a dossier is changed', 'estrategiaweb-toolkit' ) },
+								{ value: 'always', label: __( 'Both', 'estrategiaweb-toolkit' ) },
+								// Payments module: shown in a form that charges, or kept visible if it was already chosen.
+								...( paying || 'paid' === attributes.when ? [ { value: 'paid', label: __( 'When the payment is confirmed', 'estrategiaweb-toolkit' ) } ] : [] ),
+							],
+							onChange: ( when ) => setAttributes( { when } ),
+							__nextHasNoMarginBottom: true,
+						} ),
 						h( TextareaControl, {
 							key: 'body',
 							label: __( 'Message', 'estrategiaweb-toolkit' ),

@@ -85,6 +85,47 @@
 	flex-basis: 100%;
 }
 
+/* Checkboxes (2.22.0): the field is a <fieldset> and its question the
+   <legend>. Only the browser's own box goes (border, padding, margin); the
+   legend keeps the label's class, so a theme that dresses labels dresses
+   it too. The options go in as many columns of at least
+   --estrategia-web-forms-option-width as fit (one on a phone); a theme
+   that wants them in a row or a single column changes that variable or
+   .estrategia-web-forms__options. */
+.estrategia-web-forms__field--checkboxes {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	min-inline-size: 0;
+}
+
+.estrategia-web-forms__legend {
+	padding: 0;
+	margin-block-end: 0.35em;
+}
+
+.estrategia-web-forms__options {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--estrategia-web-forms-option-width, 14em)), 1fr));
+	gap: 0.35em 1.5em;
+}
+
+.estrategia-web-forms__option {
+	display: flex;
+	align-items: baseline;
+	gap: 0.5em;
+}
+
+/* Read by screen readers, not shown: the «required» of the legend. */
+.estrategia-web-forms__sr-only {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
 .estrategia-web-forms__field--submit {
 	align-items: flex-start;
 }
@@ -170,4 +211,48 @@
 	width: 1px;
 	height: 1px;
 	overflow: hidden;
+}
+
+/* 2.11.0, File field and dossier mode. Only what the layout needs: the
+   list of files already sent, the help line, the notice above a dossier and
+   the «send me my link» box under it (which lives OUTSIDE the form element,
+   so it does not get the form's variables: hence the fallbacks). */
+.estrategia-web-forms__help {
+	margin: 0.25em 0 0;
+	font-size: 0.875em;
+}
+
+.estrategia-web-forms__files {
+	margin: 0 0 0.5em;
+	padding-left: 1.25em;
+}
+
+.estrategia-web-forms__remove {
+	margin-left: 0.5em;
+	white-space: nowrap;
+}
+
+.estrategia-web-forms__notice {
+	margin: 0 0 var(--estrategia-web-forms-gap, 1rem);
+	padding: 0.75em 1em;
+	border-left: 4px solid var(--estrategia-web-forms-success, #1d7a3e);
+	background: var(--estrategia-web-forms-success-background, rgba(29, 122, 62, 0.1));
+}
+
+.estrategia-web-forms__notice--error {
+	border-left-color: var(--estrategia-web-forms-error, #b32d2e);
+	background: rgba(179, 45, 46, 0.08);
+}
+
+.estrategia-web-forms__link {
+	margin-top: calc(2 * var(--wp--style--block-gap, 1rem));
+}
+
+.estrategia-web-forms__link > summary {
+	cursor: pointer;
+	font-weight: 600;
+}
+
+.estrategia-web-forms__link-form {
+	margin-top: var(--wp--style--block-gap, 1rem);
 }

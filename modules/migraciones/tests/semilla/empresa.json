@@ -1,0 +1,12 @@
+{
+	"_que_es": "La semilla MÍNIMA de las pruebas de «wp estrategia sembrar» (tests/sembrar.test.mjs): castellano y catalán, una página, un menú, un medio, una opción y una colección. No es una web: cada fichero tiene lo justo para que una fase haga algo.",
+	"sitio": {
+		"nombre": "Web de prueba",
+		"lema": "Una semilla mínima",
+		"logo": "marca/logo.png"
+	},
+	"estrategia_web_site": {
+		"company_name": "Prueba SL",
+		"_nota": "Las claves con «_» no se escriben."
+	}
+}

@@ -62,11 +62,47 @@ since 1.1.0, not at the «Estrategia Web → Modules» screen either.
 
 ---
 
+## Forms: Cloudflare Turnstile, if a site gets spam in volume
+**Date:** 09-11-2026 · **Due:** — (only when a site needs it)
+
+What the forms already stop: generic bots (honeypot, signed token with a
+3-second minimum, 5 per IP every 10 minutes). What they do not: a person, or a
+real browser filling the form, and a script written for our form can ask
+`/token`, wait and post. Not a security hole (it can only send a message).
+Trigger: spam in volume on one of OUR forms. On 09-11-2026 Gastronòmicament got
+a «Tourist travel catalogue» spam, but through Contact Form 7 with reCAPTCHA
+v3, not through this module (6 submissions ever, so nothing to do there).
+
+Measured on 09-11-2026 with Cloudflare's test key in Chromium: api.js 28 KB
+gzip, cached for a year, no long tasks on the page, 1.7-4.9 s to resolve in
+the background. Not measured: what its iframe does with a real key.
+
+If it is built: load it only on pages with a form and on the first focus,
+like the token (view.js); a «checking…» state for whoever submits before it
+resolves; and the privacy side (it sends IP and browser data to Cloudflare):
+a line in the privacy policy, and decide whether it goes through the consent
+notice.
+
+---
+
 
 ## After 2.0.1: what Lavandería's repo still calls (its repo, not this one)
 **Date:** 28-10-2026 · **Due:** before Lavandería's next deploy with this repo's main
 
 The migrators removed in 2.0.1 are still read by Lavandería's deployer FROM THIS REPO: `despliegue/prefijo-tipos.mjs` (`script()`) reads `includes/class-prefix-migration.php` on every dry run of `desplegar.mjs`, so its `--seco` now stops; `despliegue/migrar-a-estrategia-web.mjs` reads `includes/class-armazon-migration.php` (only when the site still has the old plugins); `despliegue/tipo-negocio.php` asks `class_exists( Unprefixed_Meta )` to pick the meta key and now falls back to `client_url`; `tests/fixtures/lm-test.php` serves the old prefix routes. In Lavandería: remove `prefijo-tipos.*`, `prefijo-metas.php`, `migrar-a-estrategia-web.mjs` and their steps in `desplegar.mjs`, and make `tipo-negocio.php` use `estrategia_web_client_url` always (or pin `LM_SITE` to a 2.0.0 checkout until then).
+## Tests on GitHub Actions, on every pull request
+**Date:** 23-11-2026 · **Due:** — (David: «lo tenemos que abordar en algún momento»)
+
+Now that Juan works on the plugin too (CONTRIBUTING.md), level 1 should run
+by itself on every pull request, and a red one should block the merge (a
+required status check on `main`). What it needs: PHP on the runner
+(shivammathur/setup-php, the same 8.3 as WAMP here) and Node; then
+`node tests/run.mjs --nivel 1`. Measure first how long it takes there
+(7 s on this machine). Level 2 and `tools/wporg.mjs check` use Playground:
+decide separately whether they are worth it in CI (cost in minutes).
+
+---
+
 ## Repo remote (row 24)
 **Date:** 02-10-2026 · **Due:** before installing it on the first site
 
@@ -96,15 +132,3 @@ in the example. A level 2 test in types.test.mjs closes it.
 The tests check that it works, not that it looks right. Nobody has yet
 looked with human eyes at the «Company details» screen, a block's
 «Attributes» panel with the source, or an SVG in the media library.
-
-## llms.txt on estrategiaweb.es
-**Date:** 31-10-2026 · **Due:** —
-
-The `llms` module is done (2.10.0; what it does and why, in
-modules/llms/module.php). Left, on the site and with David's OK because it
-is production: update the plugin, switch the module on, paste
-`content/semilla/llms.txt` of the estrategiaweb-es repo into the tab, and
-delete the loose `public_html/llms.txt` (the server serves it before
-WordPress; the tab warns while it is there). Rank Math's «LLMS Txt» is off
-there, so no other warning is expected. It leaves this file when /llms.txt
-answers with `charset=utf-8` there.

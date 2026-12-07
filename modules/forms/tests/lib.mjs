@@ -4,12 +4,12 @@
 // starts (port 9404, the same for all modules since 1.1.0; before that, 9402)
 // and to the test routes in
 // modules/forms/tests/wp/estrategia-web-forms-test.php.
-import { createRequire } from "node:module";
+import { load } from "../../../tests/deps.mjs";
 
 export const BASE = process.env.AF_BASE || process.env.AS_BASE || "http://127.0.0.1:9404";
 
-// Playwright without its own node_modules: the one in portal-hs (CLAUDE.md, 3.9).
-export const playwright = () => createRequire("E:/Repositories/portal-hs/package.json")("playwright");
+// Playwright without node_modules in the repo: tests/deps.mjs.
+export const playwright = () => load("playwright");
 
 export async function testApi(path, { method = "GET", body } = {}) {
   const res = await fetch(BASE + "/wp-json/estrategia-web-forms-test/v1" + path, {
@@ -84,11 +84,16 @@ export async function loadForm(url) {
  * Submission as the JS would do it (JSON response) or as a browser without JS (redirect).
  * { state: true } (JS only): the answer also brings `state` = { mails, submissions } as they are when
  * the submission ends (wp/estrategia-web-forms-test.php, «X-EW-Forms-Test-State»): no state() after it.
+ * A field given as an ARRAY goes as fields[k][], one per value, as a browser sends the checked boxes
+ * of a Checkboxes field (2.22.0); an empty array sends nothing, as when none is checked.
  */
 export async function submit(hidden, fields, { js = true, extra = {}, state: withState = false } = {}) {
   const body = new URLSearchParams();
   for (const [k, v] of Object.entries(hidden)) body.append(k, v);
-  for (const [k, v] of Object.entries(fields)) body.append(`fields[${k}]`, v);
+  for (const [k, v] of Object.entries(fields)) {
+    if (Array.isArray(v)) v.forEach((one) => body.append(`fields[${k}][]`, one));
+    else body.append(`fields[${k}]`, v);
+  }
   for (const [k, v] of Object.entries(extra)) body.append(k, v);
   if (js) body.append("_af_js", "1");
   const res = await fetch(BASE + "/wp-json/estrategia-web-forms/v1/submit", {

@@ -37,9 +37,11 @@ no WPML) is in
 
 1. **Blocks**: «Form» (container) and inside it «Text field», «Email
    field», «Phone field», «Message field», «Dropdown field», «Checkbox»
-   (also the GDPR consent), «Send button» and «Email notification». Each
+   (also the GDPR consent), «Checkboxes» (2.22.0: one question, several
+   options, below), «File field» (2.11.0), «Send button» and «Email notification». Each
    field has a label, name (key), required, placeholder
-   text and width (full / half). They can be put inside groups and columns: the
+   text (an EXAMPLE: it disappears on typing), help text (2.12.0:
+   instructions, in small print under the field) and width (full / half). They can be put inside groups and columns: the
    form is laid out like any other block.
 2. **Notifications**: each «Email notification» block is an email sent with
    every submission — to the team, an acknowledgement to the sender, a copy
@@ -74,6 +76,35 @@ no WPML) is in
    the page; it no longer appears in the inserter.)
 2. In the form's side panel: the **Name in the submissions log**, the **Form
    identifier** and, if needed, custom success and error messages.
+   **After sending** (2.25.0, in «Messages»): the message on the same page,
+   as always, or a **thank-you page** of the site (published pages only; with
+   WPML, the page in the submission's language). The rule is
+   `Definitions::thanks_page()`, pure and tested at level 1:
+   - a form that takes a **payment** goes to the payment page on sending, and
+     to the thank-you page only when the payment is **confirmed**; cancelled,
+     failed or still confirming, it comes back to the form with its message
+     and what was typed, so it can be tried again;
+   - a **dossier** form never goes there: its answer is the private link;
+   - if the page is unpublished or deleted later, the visitor sees the
+     message, not a 404 (the editor shows it as «not published»).
+
+   The thank-you page gets no `?af_result`: it has no form to show it on. It
+   is an ordinary page; keep it out of menus and the sitemap if it should
+   only be reached by sending.
+
+   **What it says to someone who opens it without sending** (2.26.0): the
+   visitor arrives with `?af_thanks=<key>`, a key stored for 30 minutes
+   (`Blocks::sent()`). Give any block of the page, usually a Group, one of
+   two classes in Advanced › Additional CSS classes:
+   - `af-if-sent`: shown only with a valid key («we have received your
+     payment»);
+   - `af-if-not-sent`: shown only without one (the neutral version).
+
+   Blocks with neither are always shown; one with both, never (a mistake,
+   so it shows up when the page is checked). The rule is
+   `Definitions::thanks_visibility()`, pure. A made-up or expired key is no
+   key. The URL with a key is unique, so a page cache never serves it; the
+   page without a key can be cached, and it is the neutral one.
 3. Each field: its **name (key)** is the one used in markers (`{{email}}`)
    and in the log. It is generated automatically; change it before
    publishing, not after (the log groups by it).
@@ -81,8 +112,18 @@ no WPML) is in
    - **To**: addresses separated by commas or a marker (`{{email}}`).
      Empty = the site administrator's email.
    - **Reply to**: an address or a marker. Optional.
+   - **Cc** and **Bcc** (2.14.0): copies and hidden copies, addresses
+     separated by commas or markers (`{{post_field:<key>}}`). Optional.
    - **Subject** and **Message**: text with markers. Empty message =
      `{{all_fields}}`.
+
+   Every address of To, Cc, Bcc and Reply-To is checked **after** its
+   markers are replaced, one by one: an empty or invalid one is dropped and
+   the rest go. One with a line break inside is dropped whole (it could only
+   be trying to add a header). The Cc does not repeat the To. An empty To is
+   the administrator's email; a To whose addresses all fell is logged as
+   failed (an acknowledgement to an empty `{{email}}` does not go to the
+   admin).
 5. The **consent checkbox** is always required. Whatever goes between braces
    in its label is the link: «I have read and accept the {privacy policy}.»
    (on a Spanish site, «He leído y acepto la {política de privacidad}»).
@@ -121,15 +162,67 @@ slug link carries the text in its own language. The order of the sources,
 the reason for using the position and the pitfalls, in
 [includes/class-preselect.php](includes/class-preselect.php).
 
+### Several options of one question: «Checkboxes» (2.22.0)
+
+«What are you interested in? □ Photography □ Video □ Album». Until 2.22.0
+this was built with loose «Checkbox» blocks and a paragraph above them
+(La Casa de los Smith's booking, estrategiaweb.es' digital-aid form): the
+question was not tied to the boxes for a screen reader, each box was a
+field of its own in the email (Sí / No four times) and «at least one» could
+not be required.
+
+- **Label** = the question (the `<legend>` of a `<fieldset>`); **Options**,
+  one per line, as in the dropdown; **Required** = at least one checked.
+- **Value:** the checked options in the order of the LIST joined by «, »
+  («Fotografía, Sesión preboda»), one text in the log, the CSV, `{{name}}`
+  and `{{all_fields}}`. The server only accepts options of the list.
+- **Looks:** the options in columns of at least
+  `--estrategia-web-forms-option-width` (14em), one on a phone. A theme
+  that wants them in one column sets that variable to `100%`.
+- No per-page preselection (unlike the dropdown): nobody has asked for it.
+
+The rules (order, an option with a comma, a foreign value) are in
+[includes/class-choices.php](includes/class-choices.php); the HTML, in
+`Blocks::checkboxes_html()`.
+
+**How it is maintained.** Whoever touches the field touches the three
+places in the same commit: `Choices` (the value), `Validator` (its branch,
+before the scalar path: the field arrives as an ARRAY, `fields[name][]`)
+and `Blocks::checkboxes_html()`; level 1 in
+[tests/pure.test.mjs](tests/pure.test.mjs), level 2 in
+[tests/server.test.mjs](tests/server.test.mjs). **Edge case:** «a single
+yes/no question» is still a «Checkbox», not a Checkboxes with one option:
+the email says Sí / No and the consent mode lives there. **The trap:**
+editing the options of a form already in use changes what the old
+submissions' text matches; a dossier stored before keeps checked only the
+options that still exist (`Choices::checked()`), the renamed one comes back
+unchecked.
+
 ### Markers
 
 | Marker | What it inserts |
 |---|---|
-| `{{field_name}}` | what the visitor typed in that field (a checkbox: Sí / No) |
+| `{{field_name}}` | what the visitor typed in that field (a checkbox: Sí / No; Checkboxes: the checked options, «Fotografía, Vídeo») |
 | `{{all_fields}}` | all fields with their label; a table in HTML, lines in plain text |
 | `{{submission_date}}` | date and time of the submission, in the site's format |
 | `{{page_url}}` | the page the form was submitted from |
 | `{{site_name}}` | the site name |
+| `{{dossier_url}}` | (2.11.0, dossier forms) the sender's private link to come back and complete it; empty elsewhere |
+| `{{missing_fields}}` | (2.11.0, dossier forms) the labels of what is still missing, separated by commas |
+| `{{post_title}}` | (2.14.0) the title of the **entry** the form is shown in (below) |
+| `{{post_url}}` | (2.14.0) its link |
+| `{{post_field:<key>}}` | (2.14.0) one of its fields: a content-types field (`correu_familia` or with its prefix, `lle_correu_familia`) or a public meta; never one starting with `_` |
+| `{{payment_amount}}` | (2.24.0, payments module) in a notification sent «When the payment is confirmed»: the amount paid, «5,00 €»; empty elsewhere |
+| `{{payment_concept}}` | (2.24.0) the concept the bank shows, «Aportación Ana Pérez» |
+| `{{payment_reference}}` | (2.24.0) the gateway's reference of the payment (Stripe: `pi_…`) |
+
+A form that **takes a payment** (payments module, 2.24.0; its rules in
+[../payments/module.php](../payments/module.php)) adds a fourth «Send it»
+choice to its notifications: **«When the payment is confirmed»** (`paid`).
+Those go out when the bank confirms, maybe minutes after the submission, and
+never with «Both», which means every save (created and updated), not a
+payment. The usual set: the team's notice and the payer's thanks on «paid»,
+nothing on «created».
 
 The old Spanish names (`{{todos_los_campos}}`, `{{fecha}}`, `{{url_pagina}}`,
 `{{nombre_sitio}}`) worked as aliases until 2.0.1, which removed them:
@@ -143,6 +236,48 @@ the same name, and «date» is a likely field name. The details, in
 An empty optional field is replaced with nothing. A marker **that does not
 exist** (`{{emial}}`) is left as is, on purpose: the typo shows in the email.
 
+### Markers of the entry (2.14.0, 24-11-2026)
+
+The same form in every entry of a type, and each submission knows which
+entry it came from. **The case, by name:** a funeral home's condolences
+form, one reference block in the obituary template. In its notification:
+
+- **To**: the funeral home's mailbox (`funeraria@…`);
+- **Cc**: `{{post_field:correu_familia}}` — the family's email, a field of
+  the obituary;
+- **Subject**: `Condolences: {{post_title}}`.
+
+How it works, and why it is safe: when the form is rendered in a singular
+view, the id of that entry goes into the form **signed** (hidden field
+`_af_ctx`, HMAC with `wp_salt('nonce')`, bound to the form's definition:
+[includes/class-token.php](includes/class-token.php)). On arrival the server
+checks the signature and that the entry still exists and is public, and
+reads the title, link and fields **from the entry itself**
+([includes/class-notifier.php](includes/class-notifier.php)). The family's
+email never travels in the page. Before, with Contact Form 7, it did: a
+hidden field with the email, which anyone could change to make the server
+send copies wherever they wanted. **And the field must be `"private": true`**
+(2.15.0): without it, WordPress gives every field of a public entry to
+anybody at `/wp-json/wp/v2/<type>`, the email included. Seen on Llar
+d'Estels' staging on 25-11-2026.
+
+- No signature, a wrong one, one copied from another obituary, an entry
+  unpublished since: **no context**. The entry markers come out empty and
+  the submission goes on (the funeral home still gets it, without Cc). It
+  is never a rejection.
+- The log keeps the entry (`context_post_id`, migration 0003) and the
+  submission's detail links to it, with the Cc and Bcc of each
+  notification.
+- Who may choose a recipient: only whoever writes the form. A visitor
+  reaches one only through a field marker the author put there (`{{email}}`
+  in the acknowledgement's To or the team's Reply-To, as before).
+- **The trap:** marker names are lowercased, the key of `post_field` too.
+  A meta written with capitals (`correuFamilia`) cannot be reached; the
+  content-types fields are lowercase by their schema. And a meta that holds
+  a list (a repeater) comes out empty: it has no text form here.
+
+The rules, in the header of [includes/class-markers.php](includes/class-markers.php).
+
 ### Email template
 
 Each notification is sent as HTML (simple: tables and inline styles) with the
@@ -150,6 +285,15 @@ plain-text version as the alternative. The template is
 [templates/email.php](templates/email.php); a site replaces it **without
 touching the plugin** by copying it to `<theme>/estrategia-web-forms/email.php`
 (child or parent).
+
+Since 2.27.0 it looks like the site **without configuring anything**
+([includes/class-email-look.php](includes/class-email-look.php)): the site's
+logo centred on top, a thin band and the links in the theme's «primary»
+colour (else «contrast», else dark grey), and a footer with the site's name,
+the footer text of Settings and the site's address. The logo goes as a PNG
+copy made once in `uploads/estrategia-web-forms/` (Outlook for Windows does
+not show WebP); a site without a logo gets its name in text. Templates per
+form, and colours of its own, are for later.
 
 ## How a child theme uses it
 
@@ -226,6 +370,51 @@ around it. The original content stays in the post meta
 submissions keep their identifier, so the log does not split. Everything
 else (order of steps, edge cases, the trap of re-serializing), in the
 header of [includes/class-form-migration.php](includes/class-form-migration.php).
+
+## Files and dossier mode (2.11.0)
+
+Both are switched on **form by form**; a form without them works as before.
+
+**File field.** Types (pdf, jpg, png) checked by the file's first bytes,
+not its name; a maximum size per file; one file or several. Where they are
+stored and why: [includes/class-files.php](includes/class-files.php). In
+short, OUTSIDE the web root (the folder above WordPress), because on
+nginx hosts —SiteGround among them— a «deny» `.htaccess` protects nothing.
+**Forms → Settings → Files** says where they are and goes red if they had
+to fall back inside the web; `ESTRATEGIA_WEB_FORMS_PRIVATE_DIR` in
+wp-config.php chooses another folder. The team downloads them from the
+submission; the emails only say their names. PHP's own limits
+(`upload_max_filesize`, `post_max_size`) go first: the settings screen
+says how much the server lets through.
+
+**Dossier mode** (form block → «Dossier»). For forms nobody fills in at one
+sitting — a grant application with a dozen data and three documents:
+
+1. In the fields, **«Required»** means «needed for the dossier to be
+   complete», and **«Required to save»** (it appears when the form is a
+   dossier) means «cannot even save without it». Keep the second for the
+   contact details. The first email field marked «Required to save» is
+   where the link goes.
+2. In the acknowledgement, put **`{{dossier_url}}`**: it is the sender's
+   private link. `{{missing_fields}}` says what is left.
+3. Each notification says **when** it goes: when it is sent (the default),
+   when a dossier is changed, or both. The team's usually «both»; the
+   acknowledgement with the link, only when it is sent.
+
+What the sender sees: after each save, the form again with what they sent,
+their files (downloadable, removable) and what is missing. The link works
+for the form's «Link valid for» days (90 by default) counted from its last
+use; with an old link, a «Send me the link» box asks for their email and
+sends a new one, only ever to the stored address.
+
+What the team sees, in **Forms → Submissions**: a «Dossier» column
+(complete, or how many fields are missing) and, in each one, its state, the
+link's expiry, the history, **«Ask the client»** (a note that goes by email
+with a new link and the list of what is missing) and **«Revoke link»**. The
+retention counts a dossier from its last change, and its files go with it.
+
+The rules, the edge cases and the trap (the token travels in the URL), in
+the header of [includes/class-dossier.php](includes/class-dossier.php).
 
 ## Decisions, with their reasons
 
@@ -346,9 +535,11 @@ intercepts them with `pre_wp_mail` and stores them for the test to read.
 
 | File | Level | What it tests |
 |---|---|---|
-| [tests/pure.test.mjs](tests/pure.test.mjs) | 1 | markers, truncated IP, token, preselection (with the machine's PHP); the base CSS does not remove the dropdown arrow |
+| [tests/pure.test.mjs](tests/pure.test.mjs) | 1 | markers, truncated IP, token, preselection (with the machine's PHP); the base CSS does not remove the dropdown arrow; (2.14.0) the entry's signed context (valid, tampered, from another form or site, absent), the entry markers, which meta `post_field` may read and the addresses after the markers (line breaks never add a header); (2.22.0) Checkboxes: the value in the list's order, a foreign value reported, the boxes checked again (an option with a comma, an option removed since), and the fieldset's box removed with one class |
+| [tests/form-ref.test.mjs](tests/form-ref.test.mjs) | 2 | the reference block renders and submits like the inline form; (2.14.0) an obituary's condolences: `_af_ctx` in the page, title, link and family email resolved on the server into Subject and Cc, refused metas kept out of the headers, a copied context gives none and the message still goes |
+| [tests/submissions-admin.test.mjs](tests/submissions-admin.test.mjs) | 2 | the Submissions screens: list, filter, detail, CSV, delete; (2.14.0) the detail's «Entry» link and each notification's Cc/Bcc |
 | [tests/preselect.test.mjs](tests/preselect.test.mjs) | 2 | option preselected by attribute, by URL (slug and position, foreign value ignored), per page in a synced block, and the no-JS return |
-| [tests/server.test.mjs](tests/server.test.mjs) | 2 | public HTML without recipients, empty required field on the server, invalid email and option, honeypot, minimum time, fake token, per-IP limit, full submission with N notifications and markers, no JS (303), purge |
+| [tests/server.test.mjs](tests/server.test.mjs) | 2 | public HTML without recipients, empty required field on the server, invalid email and option, honeypot, minimum time, fake token, per-IP limit, full submission with N notifications and markers, no JS (303), purge; (2.11.0) a dossier with a file: multipart upload refused by its bytes or stored outside the web, the link's page (filled in, private headers), the owner's download, completing it, «send me the link», and the purge counting from the last change. Its decisions are level 1 in pure.test.mjs; the admin's «ask the client» and «revoke» have no level 2 test (not raised: the budget, David 20-11-2026); (2.22.0) a required Checkboxes field in the same contact form: fieldset, legend and one labelled box per option, a foreign value and none checked refused, the value in the log and in `{{all_fields}}`, the boxes checked again on the no-JS return |
 | [tests/autocomplete.test.mjs](tests/autocomplete.test.mjs) | 2 | `autocomplete` (0.2.2): the block's value is output (name, organization, on text, dropdown and textarea); email and phone with email and tel by default and changeable; a text field without it doesn't carry it; a value with quotes doesn't sneak through. Seen failing before the code |
 | browser scenarios [20-forms-js](tests/browser/20-forms-js.json) and [21-forms-no-js](tests/browser/21-forms-no-js.json) (was tests/browser.test.mjs) | browser | with JS without reloading and `aria-live`, native validation, server error bypassing the browser, real no-JS |
 | browser scenario [19-forms-editor](tests/browser/19-forms-editor.json) (was tests/admin.test.mjs; the screens went to level 2 on 28-10-2026) | browser | list, filter, detail view, CSV (and CSV injection), nonce, delete with confirmation, blocks in the editor; the preselection follows its text when reordering options, and opening and saving a page does not wipe the `content` of its synced block |

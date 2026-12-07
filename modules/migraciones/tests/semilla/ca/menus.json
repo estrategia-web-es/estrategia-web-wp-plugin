@@ -1,0 +1,12 @@
+{
+	"menus": [
+		{
+			"slug": "primary",
+			"titulo": "Capçalera",
+			"elementos": [
+				{ "texto": "Inici", "pagina": "inicio" },
+				{ "texto": "Avisos", "categoria": "avisos", "taxonomia": "category" }
+			]
+		}
+	]
+}

@@ -76,12 +76,12 @@ test("1.7.0: only «site» is core, and every other module has a known Category"
   const core = Object.entries(out.available).filter(([, m]) => m.core).map(([s]) => s);
   assert.deepEqual(core, ["site"]);
   const expected = {
-    Content: ["banners", "carousel", "comments-off", "content-types", "featured-images", "map", "newsletter"],
-    Contact: ["forms", "social", "whatsapp"],
+    Content: ["banners", "carousel", "comments-off", "content-types", "featured-images", "map", "migraciones", "newsletter"],
+    Contact: ["forms", "payments", "social", "whatsapp"],
     "Privacy & analytics": ["consent", "google-tags", "matomo"],
     SEO: ["external-links", "faq-schema", "llms", "local-business", "redirects"],
     Languages: ["language-switcher"],
-    "Media & performance": ["uploads", "webp"],
+    "Media & performance": ["cache-purge", "security-headers", "site-health", "uploads", "webp"],
   };
   for (const [slug, m] of Object.entries(out.available)) {
     if (m.core) continue;

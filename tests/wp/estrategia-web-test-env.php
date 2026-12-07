@@ -37,6 +37,14 @@ if ( ! defined( 'DISABLE_WP_CRON' ) ) {
 	define( 'DISABLE_WP_CRON', true );
 }
 
+// 5. THE FAKE PAYMENT PROVIDER (payments module, 04-12-2026): its page confirms whatever is
+//    clicked, so it exists only where this constant is defined (modules/payments/includes/class-fake.php).
+//    Inert while the payments module is off, which is the default: only the tests that turn it on
+//    (?ew-test-modules=…,payments) ever see it.
+if ( ! defined( 'ESTRATEGIA_WEB_PAYMENTS_FAKE' ) ) {
+	define( 'ESTRATEGIA_WEB_PAYMENTS_FAKE', true );
+}
+
 add_filter(
 	'pre_http_request',
 	static function ( $pre, $args, $url ) {

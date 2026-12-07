@@ -2,9 +2,9 @@
 Contributors: estrategiaweb
 Tags: cookie consent, contact form, redirects, schema, gdpr
 Requires at least: 7.1
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 2.10.0
+Stable tag: 2.28.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -23,7 +23,7 @@ Most small business sites need the same dozen things besides their design. Estra
 * **llms.txt**: the text AI assistants read to describe your site, written in the panel (with a draft from your company details and pages) and served at /llms.txt, one per language with WPML.
 * **Blocks**: carousel, two-click map, WhatsApp button, social links and a language switcher for WPML.
 * **Analytics behind consent**: Google Analytics 4, Google Ads and Google Tag Manager with Consent Mode v2, and Matomo without cookies. Nothing loads until you fill in an ID.
-* **Media**: WebP image sizes, phone photo uploads scaled down to 2560 px, sanitised SVG uploads and correctly sized featured images.
+* **Media and performance**: WebP image sizes, phone photo uploads scaled down to 2560 px, sanitised SVG uploads, correctly sized featured images, and the cached page of a post emptied when its fields change outside the editor (SiteGround, WP Rocket, LiteSpeed, W3 Total Cache, WP Super Cache).
 * **Newsletter**: choose the week's posts, preview the email and copy its HTML, or create the campaign as a draft in Mailchimp (never sent from WordPress).
 * **Small things**: external links in a new tab with an accessible label, and turning comments off everywhere.
 
@@ -64,6 +64,10 @@ Terms: https://www.whatsapp.com/legal/terms-of-service · Privacy: https://www.w
 
 == Frequently Asked Questions ==
 
+= What can the code of a code banner contain? =
+
+What ad networks paste: scripts (from a file or inline), <ins>, iframes and linked images. Only a user with the unfiltered_html capability can write it, and it is filtered when it is shown. Inline JavaScript that contains & or < does not survive the filter; the banner's screen says so, and the fix is to load that script from a file.
+
 = Does it need a particular theme? =
 
 No. The Estrategia Web theme uses its blocks, but the plugin does not depend on it.
@@ -81,6 +85,104 @@ Its settings, yes. Your data (form submissions, redirects, company details) is k
 The cookie list includes an extract of the Open Cookie Database (https://github.com/jkwakman/Open-Cookie-Database), © Jan Kwakman and contributors, Apache License 2.0. Details in modules/consent/data/NOTICE.
 
 == Changelog ==
+
+= 2.28.1 =
+* WordPress.org review rules: the error messages of the seeding command and the fake payment page are escaped at the output. No change in behaviour.
+
+= 2.28.0 =
+* Matomo: every successful form submission is recorded as an event (category «Formularios», action «Enviado», the form's id as name), so it can be counted as a goal in Matomo. Only the form id is sent, never what was typed.
+
+= 2.27.0 =
+* Forms: notification emails now look like the site with nothing to configure: the site's logo centred on top, the theme's main colour for a thin band and the links, and a footer with the site's name and address.
+
+= 2.26.0 =
+* Forms: a thank-you page can show one thing to someone who has just sent the form and another (neutral) to anyone who opens it directly, with the classes af-if-sent and af-if-not-sent on any block.
+
+= 2.25.0 =
+* Forms: any form can now end on a thank-you page of the site instead of showing its message (Form › Messages › «After sending»). With a payment, only a confirmed payment goes there; a dossier form keeps showing its private link.
+
+= 2.24.0 =
+* New Payments module (off by default): a form can take a payment with Stripe. After sending it, the visitor pays on Stripe's own page and comes back; the amount is always recomputed on the server, only Stripe confirms a payment, and a paid payment can never be undone by a late notice. Notifications can now be sent «When the payment is confirmed», with the amount, the concept and the reference. Test and live keys, and the switch between them, in Settings › Payments; the list in Forms › Payments.
+
+= 2.23.1 =
+* Content migrations: «wp estrategia sembrar» no longer points pages at the translated copy of a photo, no longer reports changes nobody made (settings fingerprinted by older tools, items loaded without a fingerprint, names with «&»), and one run is enough on an empty site that creates its own content types.
+
+= 2.23.0 =
+* Content migrations module (still off by default): a new WP-CLI command, «wp estrategia sembrar <folder>», applies a site's starting content from a folder of files (pages, collections, menus, forms, patterns, photos, settings and its translations with WPML), safe to repeat and without overwriting what was edited in the admin.
+
+= 2.22.0 =
+* Forms: a new «Checkboxes» field, one question with several options the visitor can check (at least one when required). It is accessible (a fieldset whose legend is the question) and the email and the submissions log show the checked options separated by commas.
+* External links: links that already open in a new tab now also warn screen readers about it.
+
+= 2.21.0 =
+* New «Site Health checks» module, on by default: twelve checks in Tools › Site Health under the «Estrategia Web» badge (search engines discouraged, legal pages, pending cookies, company details, locations, social profiles, security headers, login limiting, page cache, DMARC, settings left in English, llms.txt and FAQ blocks), each with why it matters and a link to where it is fixed. It only reports: it changes nothing.
+
+= 2.20.0 =
+* Locations: a new link to each location's page, for the button of every card in a list of locations.
+* Content types: a Query Loop of a type without public pages now lists that type instead of the blog posts.
+* Locations: a new «Google Business profile» field; the location's search data then point to its Google card.
+
+= 2.19.0 =
+* The llms.txt module (still off by default) now serves a generated /llms.txt (site name, description and main pages) when no text has been written; switch it on site by site once its text is reviewed.
+
+= 2.18.0 =
+* Security headers module: it also removes WPML's version from the public HTML (the generator meta tag).
+
+= 2.17.0 =
+* New «Security headers» module, off by default: adds the browser security headers a site is missing (HSTS over https, framing only from the site itself, a referrer policy, no camera, microphone or location) and hides the PHP version, without repeating any header another plugin already sends.
+
+= 2.16.2 =
+* Compatible with WordPress 7.2. Its new HTML filter broke the attributes of several blocks (the language switcher stopped opening, and the carousel, map, social links, WhatsApp button, banner zone and form fields could lose values with quotes); they now print correctly on 7.1 and 7.2.
+* Forms: the help text link of a field (aria-describedby) and autocomplete on dropdowns and text areas are kept.
+
+= 2.16.1 =
+* Local business: on the front page, a location without a page of its own now links to the page that talks about it (or to the home page), not to an address that does not exist.
+
+= 2.16.0 =
+* Cookie notice: on phones it is compact (smaller text, the three buttons in one row) and no longer covers half the screen.
+* Cookie notice: a theme with a fixed bar at the bottom can lift the notice above it with the --estrategia-web-consent-bottom CSS variable.
+
+= 2.15.0 =
+* Content types: a field can be marked «Private». Only people who can edit the post see it; it is left out of what visitors get through the REST API and is never shown on the site. Forms can still use it in their notices, for example to send a copy to a family's email.
+* Content types: a text field can suggest, as you type, what it already says in other posts (a place, a relationship), and anything else can still be typed.
+* External links: links to documents (PDF, Word, Excel, ZIP…), also the site's own, open in a new tab; a link marked «download» still just saves the file.
+
+= 2.14.0 =
+* Content types: a «Repeating list» field type (rows with their own text, date, time, number, choice, link, email or phone fields), shown as a list, and a «Time» field type.
+* Forms: a form inside a post can use that post's title, link and fields in its notices ({{post_title}}, {{post_url}}, {{post_field:key}}), and notices have Cc and Bcc.
+* Content types: text saved from the fields box under the editor keeps its backslashes.
+* Content types: a list bound to a paragraph no longer leaves two empty paragraphs around it.
+
+= 2.13.0 =
+* New «Cache purge on field changes» module, on by default: when a published post's fields are changed outside the editor (WP-CLI, a script, a scheduled task), that post's cached page is emptied in SiteGround, WP Rocket, LiteSpeed, W3 Total Cache or WP Super Cache, whichever is installed. Only that page, once per request, and never because of a visitor.
+
+= 2.12.1 =
+* Every request value is sanitized as soon as it is read and everything printed is escaped where it is printed, also in the File field and dossier mode.
+
+= 2.12.0 =
+* Forms: every field can have a help text, shown in small print under it and read with it by screen readers. The placeholder stays for an example.
+* Forms: the «Send me the link» box of a dossier form is styled like the form above it.
+
+= 2.11.0 =
+* Forms: a File field (PDF, JPG, PNG, checked by their content). Files are stored outside the web root and only the site team can download them.
+* Forms: dossier mode, per form. The sender can save half-way, gets a private link by email to come back and complete it, and can ask for a new link. The team sees what is missing, can ask the client for more and can revoke the link.
+* Forms: the retention counts a dossier from its last change, and deleting a submission deletes its files.
+
+= 2.10.4 =
+* Every request value is sanitized as soon as it is read, with no exceptions.
+* The code banner screen notes that the code is filtered when it is saved and when it is shown.
+
+= 2.10.3 =
+* The code of a code banner is also filtered when it is saved.
+* Form input is read and sanitized one field at a time.
+
+= 2.10.2 =
+* The code of a code banner is filtered when it is shown, and the banner's screen lists anything the filter would remove.
+* The banner list's styles are added through WordPress's style functions.
+
+= 2.10.1 =
+* Everything the plugin prints is escaped at the point of output, including block markup, form controls, icons and admin screens.
+* The plugin's Author URI now points to its GitHub organisation.
 
 = 2.10.0 =
 * Renamed to EstrategiaWeb Toolkit (text domain estrategiaweb-toolkit). Settings, content and blocks are unchanged.

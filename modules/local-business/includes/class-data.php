@@ -36,12 +36,11 @@ defined( 'ABSPATH' ) || exit;
  * - Boundary case, with a name: a location whose «Type of business» is
  *   «The company's» (the template's default) takes the company's type
  *   («Company details › Type of business»).
- * - The trap that cost the English pages (measured 22-10-2026 with real
- *   WPML): a WP_Query by «name» on an /en/ request gets «AND ID = <the
- *   English copy's id>» added by WPML (its parse_query, which
- *   suppress_filters does not stop) next to «post_name = 'maioris'», and
- *   finds NOTHING. tied_to() looks the slug up with get_page_by_path(),
- *   plain SQL, and then takes the translation itself.
+ * - Which page a location stands for and which locations a page is tied
+ *   to (location_url(), tied_to(), bound_slugs()) live in the site module
+ *   since 2.18.0: modules/site/includes/class-location-pages.php, with the
+ *   WPML trap of the slug lookup (measured 22-10-2026). The binding key
+ *   estrategia_web_location_page_url uses the same rule. Change it THERE.
  * - The other one: the get_posts() of all_locations() uses
  *   suppress_filters, so WPML does not narrow them to the request's language
  *   — and the English copies (maioris-en) come back TOO in the list of all
@@ -51,6 +50,7 @@ defined( 'ABSPATH' ) || exit;
 
 use EstrategiaWeb\Site\Company;
 use EstrategiaWeb\Site\Location;
+use EstrategiaWeb\Site\Location_Pages;
 use EstrategiaWeb\Site\Type_Names;
 
 final class Data {
@@ -73,6 +73,7 @@ final class Data {
 		'type'        => 'estrategia_web_location_business_type',
 		'static_id'   => 'estrategia_web_location_static_map_id',
 		'static_map'  => 'estrategia_web_location_static_map',
+		'google'      => 'estrategia_web_location_google_profile',
 	);
 
 	public static function business_type(): string {
@@ -101,7 +102,9 @@ final class Data {
 			'hours'     => $hours,
 			'type'      => self::business_type(),
 			'id'        => self::organization_id(),
-			'name'      => '' !== $name ? $name : wp_specialchars_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES ),
+			// html_entity_decode and not wp_specialchars_decode (2.15.0): WordPress keeps «'» as &#039; in the
+			// site name, and Google reads JSON-LD as text, so «Llar d&#039;Estels» was what it got.
+			'name'      => html_entity_decode( '' !== $name ? $name : (string) get_bloginfo( 'name' ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ),
 			'url'       => (string) apply_filters( 'wpml_home_url', home_url( '/' ) ),
 			'logo'      => $logo_id ? (string) wp_get_attachment_image_url( $logo_id, 'full' ) : '',
 			'telephone' => Company::value( 'phone' ),
@@ -121,7 +124,7 @@ final class Data {
 		if ( is_front_page() ) {
 			$departments = array();
 			foreach ( self::all_locations() as $location ) {
-				$node = self::location_node( $location, (string) get_permalink( $location ), '' );
+				$node = self::location_node( $location, self::location_url( $location ), '' );
 				if ( $node ) {
 					$departments[] = $node;
 				}
@@ -146,6 +149,17 @@ final class Data {
 		return $nodes ? array( Graph::organization( $company ), $nodes ) : array( null, array() );
 	}
 
+	/**
+	 * The page a location stands for, as a department of the front page's Organization (2.16.1):
+	 * its own page if the type has public pages; otherwise the page tied to it; otherwise home.
+	 * Since 2.18.0 the rule lives in the site module (Location_Pages, its header says why), so the
+	 * binding key estrategia_web_location_page_url gives the same URL. Checked here in
+	 * tests/output.test.mjs, «a location type without public pages».
+	 */
+	public static function location_url( \WP_Post $location ): string {
+		return Location_Pages::url( $location );
+	}
+
 	/** One location (in the request's language) as a LocalBusiness node, or null. */
 	public static function location_node( \WP_Post $location, string $url, string $parent ): ?array {
 		$original = self::original( $location );
@@ -161,7 +175,9 @@ final class Data {
 			array(
 				'id'          => self::location_id( $location ),
 				'type'        => Types::valid( $own_type ) ?? self::business_type(),
-				'name'        => wp_specialchars_decode( get_the_title( $location ), ENT_QUOTES ),
+				// get_the_title() texturizes: « - » becomes &#8211; and «'» &#8217;, numeric entities that
+				// wp_specialchars_decode() leaves, so the name reached Google with them (Llar d'Estels, 2.15.0).
+				'name'        => html_entity_decode( get_the_title( $location ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ),
 				'url'         => $url,
 				'image'       => self::image( $location, $meta ),
 				'telephone'   => '' !== $meta( 'phone' ) ? $meta( 'phone' ) : Company::value( 'phone' ),
@@ -175,52 +191,21 @@ final class Data {
 				'hours'       => $meta( 'hours' ),
 				'latitude'    => $meta( 'latitude' ),
 				'longitude'   => $meta( 'longitude' ),
+				// 2.18.0: the Google Business profile link → sameAs and hasMap (Graph checks http/https).
+				'google'      => $meta( 'google' ),
 				'parent'      => $parent,
 			)
 		);
 	}
 
-	/** The locations a page's content binds to by slug, in the request's language. @return \WP_Post[] */
+	/** The locations a page's content binds to by slug, in the request's language (Location_Pages, 2.18.0). @return \WP_Post[] */
 	public static function tied_to( \WP_Post $post ): array {
-		$slugs = self::bound_slugs( parse_blocks( (string) $post->post_content ), array() );
-		$out   = array();
-		foreach ( array_unique( $slugs ) as $slug ) {
-			// get_page_by_path() and not Location::by_slug(): see «The trap» (WPML and a slug query on /en/).
-			$location = post_type_exists( self::location_type() ) ? get_page_by_path( sanitize_title( $slug ), OBJECT, self::location_type() ) : null;
-			if ( $location instanceof \WP_Post && 'publish' === $location->post_status ) {
-				$out[] = self::translated( $location );
-			}
-		}
-		return $out;
+		return Location_Pages::tied_to( $post );
 	}
 
-	/**
-	 * The slugs of estrategia-web-site/location bindings in a list of parsed
-	 * blocks, inner blocks and synced patterns included.
-	 *
-	 * @param int[] $seen Synced patterns already read (a pattern that includes itself).
-	 * @return string[]
-	 */
+	/** The slugs of estrategia-web-site/location bindings in parsed blocks (Location_Pages, 2.18.0). @return string[] */
 	public static function bound_slugs( array $blocks, array $seen ): array {
-		$out = array();
-		foreach ( $blocks as $block ) {
-			foreach ( (array) ( $block['attrs']['metadata']['bindings'] ?? array() ) as $binding ) {
-				if ( is_array( $binding ) && Location::SOURCE === ( $binding['source'] ?? '' ) && '' !== (string) ( $binding['args']['slug'] ?? '' ) ) {
-					$out[] = (string) $binding['args']['slug'];
-				}
-			}
-			$ref = (int) ( $block['attrs']['ref'] ?? 0 );
-			if ( 'core/block' === ( $block['blockName'] ?? '' ) && $ref && ! in_array( $ref, $seen, true ) ) {
-				$pattern = get_post( $ref );
-				if ( $pattern && 'wp_block' === $pattern->post_type ) {
-					$out = array_merge( $out, self::bound_slugs( parse_blocks( (string) $pattern->post_content ), array_merge( $seen, array( $ref ) ) ) );
-				}
-			}
-			if ( ! empty( $block['innerBlocks'] ) ) {
-				$out = array_merge( $out, self::bound_slugs( $block['innerBlocks'], $seen ) );
-			}
-		}
-		return $out;
+		return Location_Pages::bound_slugs( $blocks, $seen );
 	}
 
 	/** Every published location, ONE per original, in the request's language (see «The trap»). @return \WP_Post[] */
@@ -275,16 +260,10 @@ final class Data {
 	}
 
 	private static function translated( \WP_Post $post ): \WP_Post {
-		$id = (int) apply_filters( 'wpml_object_id', $post->ID, $post->post_type, true );
-		return ( $id && $id !== $post->ID && get_post( $id ) ) ? get_post( $id ) : $post;
+		return Location_Pages::translated( $post );
 	}
 
 	private static function original( \WP_Post $post ): \WP_Post {
-		$lang = apply_filters( 'wpml_default_language', null );
-		if ( ! is_string( $lang ) || '' === $lang ) {
-			return $post;
-		}
-		$id = (int) apply_filters( 'wpml_object_id', $post->ID, $post->post_type, true, $lang );
-		return ( $id && $id !== $post->ID && get_post( $id ) ) ? get_post( $id ) : $post;
+		return Location_Pages::original( $post );
 	}
 }
