@@ -89,10 +89,10 @@ final class Sembrador {
 		$wanted  = null === $this->fases ? $order : array_values( $this->fases );
 		$unknown = array_diff( $wanted, $order );
 		if ( $unknown ) {
-			throw new \RuntimeException( 'Fases desconocidas: ' . implode( ', ', $unknown ) . '. Valen: ' . implode( ', ', $order ) );
+			throw new \RuntimeException( esc_html( 'Fases desconocidas: ' . implode( ', ', $unknown ) . '. Valen: ' . implode( ', ', $order ) ) );
 		}
 		if ( ! $this->seco && ! $this->lock() ) {
-			throw new \RuntimeException( 'Otra siembra tiene el bloqueo (caduca a los ' . ( self::LOCK_TTL / 60 ) . ' minutos).' );
+			throw new \RuntimeException( esc_html( 'Otra siembra tiene el bloqueo (caduca a los ' . ( self::LOCK_TTL / 60 ) . ' minutos).' ) );
 		}
 		$ran = array();
 		try {
@@ -134,14 +134,14 @@ final class Sembrador {
 		foreach ( $this->s->files( 'fases', '.php' ) as $file ) {
 			$name = basename( $file, '.php' );
 			if ( in_array( $name, self::FASES, true ) || ! preg_match( '/^[a-z0-9-]+$/', $name ) ) {
-				throw new \RuntimeException( "fases/{$file}: el nombre choca con una fase propia o no es [a-z0-9-]" );
+				throw new \RuntimeException( esc_html( "fases/{$file}: el nombre choca con una fase propia o no es [a-z0-9-]" ) );
 			}
 			$fase = require $this->s->path( "fases/{$file}" );
 			if ( ! $fase instanceof Fase ) {
-				throw new \RuntimeException( "fases/{$file} tiene que devolver un objeto que extienda Fase" );
+				throw new \RuntimeException( esc_html( "fases/{$file} tiene que devolver un objeto que extienda Fase" ) );
 			}
 			if ( ! in_array( $fase->despues(), self::FASES, true ) ) {
-				throw new \RuntimeException( "fases/{$file}: despues() = «{$fase->despues()}» no es una fase" );
+				throw new \RuntimeException( esc_html( "fases/{$file}: despues() = «{$fase->despues()}» no es una fase" ) );
 			}
 			$out[ $name ] = $fase;
 		}
@@ -353,7 +353,7 @@ final class Sembrador {
 		}
 		$r = wp_insert_post( wp_slash( $args ), true );
 		if ( is_wp_error( $r ) ) {
-			throw new \RuntimeException( "{$tipo} {$slug}: " . $r->get_error_message() ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
+			throw new \RuntimeException( esc_html( "{$tipo} {$slug}: " . $r->get_error_message() ) );
 		}
 		$r = (int) $r;
 		foreach ( (array) ( $datos['meta'] ?? array() ) as $k => $v ) {
@@ -462,7 +462,7 @@ final class Sembrador {
 		}
 		$r = wp_insert_term( $nombre, $tax, array( 'slug' => $slug, 'parent' => $padre ) );
 		if ( is_wp_error( $r ) ) {
-			throw new \RuntimeException( "{$label}: " . $r->get_error_message() ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
+			throw new \RuntimeException( esc_html( "{$label}: " . $r->get_error_message() ) );
 		}
 		return array( 'id' => (int) $r['term_id'], 'link' => $this->enlace_termino( (int) $r['term_id'], $tax ) );
 	}
@@ -528,7 +528,7 @@ final class Sembrador {
 		}
 		$this->cargar_medios();
 		if ( ! isset( $this->media[ $rel ] ) ) {
-			throw new \RuntimeException( "{$where}: falta la foto media/{$rel}" );
+			throw new \RuntimeException( esc_html( "{$where}: falta la foto media/{$rel}" ) );
 		}
 		return (int) $this->media[ $rel ][0];
 	}
@@ -549,7 +549,7 @@ final class Sembrador {
 		$id = media_handle_sideload( array( 'name' => "{$slug}.{$ext}", 'tmp_name' => $tmp ), 0 );
 		if ( is_wp_error( $id ) ) {
 			wp_delete_file( $tmp );
-			throw new \RuntimeException( "medio {$rel}: " . $id->get_error_message() ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
+			throw new \RuntimeException( esc_html( "medio {$rel}: " . $id->get_error_message() ) );
 		}
 		if ( get_post_field( 'post_name', $id ) !== $slug ) {
 			wp_update_post( array( 'ID' => $id, 'post_name' => $slug ) );
@@ -649,7 +649,7 @@ final class Sembrador {
 			unset( $def['$schema'] );
 			$label = 'tipo ' . ( $def['name'] ?? '?' );
 			if ( "{$def['name']}.json" !== $file ) {
-				throw new \RuntimeException( "tipos-contenido/{$file} declara «{$def['name']}»: el fichero se llama como el nombre interno" );
+				throw new \RuntimeException( esc_html( "tipos-contenido/{$file} declara «{$def['name']}»: el fichero se llama como el nombre interno" ) );
 			}
 			$have = $stored[ $def['name'] ] ?? null;
 			if ( $have && Plan::same_json( (array) $have['definition'], $def ) ) {
@@ -733,7 +733,7 @@ final class Sembrador {
 			foreach ( $this->s->files( 'colecciones', '.json' ) as $f ) {
 				$c = $this->s->json( "colecciones/{$f}" );
 				if ( empty( $c['tipo'] ) ) {
-					throw new \RuntimeException( "colecciones/{$f}: falta «tipo»" );
+					throw new \RuntimeException( esc_html( "colecciones/{$f}: falta «tipo»" ) );
 				}
 				$this->collections[ basename( $f, '.json' ) ] = $c;
 			}
@@ -777,7 +777,7 @@ final class Sembrador {
 		foreach ( $this->cargar_colecciones() as $name => $c ) {
 			$tipo = Plan::tipo( (string) $c['tipo'] );
 			if ( ! $this->seco && ! post_type_exists( $tipo ) ) {
-				throw new \RuntimeException( "colecciones/{$name}.json: no existe el tipo «{$tipo}» (¿módulo apagado o tipo sin activar en enabled_types?)" );
+				throw new \RuntimeException( esc_html( "colecciones/{$name}.json: no existe el tipo «{$tipo}» (¿módulo apagado o tipo sin activar en enabled_types?)" ) );
 			}
 			foreach ( (array) ( $c['taxonomias'] ?? array() ) as $key => $def ) {
 				$tax = Plan::tipo( (string) $key );
@@ -789,7 +789,7 @@ final class Sembrador {
 			$ctx = $this->contexto();
 			foreach ( array_values( (array) ( $c['elementos'] ?? array() ) ) as $i => $e ) {
 				if ( empty( $e['slug'] ) ) {
-					throw new \RuntimeException( "colecciones/{$name}.json: el elemento " . ( $i + 1 ) . ' no tiene «slug»' );
+					throw new \RuntimeException( esc_html( "colecciones/{$name}.json: el elemento " . ( $i + 1 ) . ' no tiene «slug»' ) );
 				}
 				$where = "colecciones/{$name}.json {$e['slug']}";
 				$this->guardar( $tipo, (string) $e['slug'], Plan::datos_elemento( $c, $e, $i, $where, $ctx, $this->resolutores(), array( $this, 'buscar_termino' ) ), "{$name} {$e['slug']}" );
@@ -804,7 +804,7 @@ final class Sembrador {
 			list( $title, $markup ) = Semilla::header( $this->s->text( "formularios/{$file}" ), $id );
 			$content                = $this->rellenar( $markup, "formularios/{$file}" );
 			if ( false === strpos( $content, "\"formId\":\"{$id}\"" ) ) {
-				throw new \RuntimeException( "formularios/{$file}: el bloque Formulario no tiene \"formId\":\"{$id}\" (el fichero se llama como su formId)" );
+				throw new \RuntimeException( esc_html( "formularios/{$file}: el bloque Formulario no tiene \"formId\":\"{$id}\" (el fichero se llama como su formId)" ) );
 			}
 			$r                  = $this->guardar( self::FORM, $id, array( 'post_title' => $title, 'post_status' => 'publish', 'post_content' => $content ), "formulario «{$title}»" );
 			$this->forms        = $this->forms ?? array();
@@ -885,7 +885,7 @@ final class Sembrador {
 		$blog    = empty( $this->paginas['blog'] ) ? 0 : ( $pages[ $this->paginas['blog'] ]['id'] ?? 0 );
 		$privacy = empty( $this->paginas['privacidad'] ) ? 0 : ( $pages[ $this->paginas['privacidad'] ]['id'] ?? 0 );
 		if ( ! empty( $this->paginas['privacidad'] ) && ! $privacy && ! $this->seco ) {
-			throw new \RuntimeException( "portada: no existe la página «{$this->paginas['privacidad']}» (privacidad en paginas.json); siembra antes la fase «paginas»" );
+			throw new \RuntimeException( esc_html( "portada: no existe la página «{$this->paginas['privacidad']}» (privacidad en paginas.json); siembra antes la fase «paginas»" ) );
 		}
 		$this->guardar_opciones(
 			'portada',
@@ -947,7 +947,7 @@ final class Sembrador {
 		}
 		foreach ( $langs as $lang ) {
 			if ( ! in_array( $lang, $status['activos'], true ) || 1 !== $status['url'] ) {
-				throw new \RuntimeException( "idiomas: WPML tiene que tener «{$lang}» activo y el idioma por directorio (url 1); tiene " . implode( ',', $status['activos'] ) . " y url {$status['url']}" );
+				throw new \RuntimeException( esc_html( "idiomas: WPML tiene que tener «{$lang}» activo y el idioma por directorio (url 1); tiene " . implode( ',', $status['activos'] ) . " y url {$status['url']}" ) );
 			}
 		}
 		list( $want, $pending ) = Plan::modos_wpml( $this->cargar_colecciones(), $this->s->json( 'wpml.json', array() ), $status );
@@ -989,7 +989,7 @@ final class Sembrador {
 	 */
 	private function traduccion( string $clase, string $tipo, int $origen, array $datos, string $slug, string $label, string $lang ): int {
 		if ( ! $origen && ! $this->seco ) {
-			throw new \RuntimeException( "{$label}: no existe el original (siembra antes su fase)" );
+			throw new \RuntimeException( esc_html( "{$label}: no existe el original (siembra antes su fase)" ) );
 		}
 		$pair = $origen ? Wpml::pareja( $clase, $tipo, $origen, $lang ) : 0;
 		if ( $pair ) {
@@ -1026,7 +1026,7 @@ final class Sembrador {
 		if ( 'term' === $clase ) {
 			$r = wp_insert_term( $datos['name'], $tipo, array( 'slug' => $slug ) );
 			if ( is_wp_error( $r ) ) {
-				throw new \RuntimeException( "{$label}: " . $r->get_error_message() ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
+				throw new \RuntimeException( esc_html( "{$label}: " . $r->get_error_message() ) );
 			}
 			$id = (int) $r['term_id'];
 		} else {
@@ -1106,7 +1106,7 @@ final class Sembrador {
 				foreach ( (array) ( $def['terminos'] ?? array() ) as $term ) {
 					$nombre = $t['terminos'][ $k ][ $term['slug'] ] ?? null;
 					if ( null === $nombre ) {
-						throw new \RuntimeException( "idiomas: el término «{$term['slug']}» no tiene nombre en {$file} (terminos.{$k})" );
+						throw new \RuntimeException( esc_html( "idiomas: el término «{$term['slug']}» no tiene nombre en {$file} (terminos.{$k})" ) );
 					}
 					$id                                   = $this->traduccion( 'term', $tax, (int) ( $this->terms[ $tax ][ $term['slug'] ]['id'] ?? 0 ), array( 'name' => (string) $nombre ), "{$term['slug']}-{$lang}", "{$name}: término {$lang} {$nombre}", $lang );
 					$tr['terms'][ $tax ][ $term['slug'] ] = array( 'id' => $id, 'link' => $id ? $this->enlace_termino( $id, $tax ) : '' );
@@ -1118,7 +1118,7 @@ final class Sembrador {
 				}
 				$over = $t['elementos'][ $e['slug'] ] ?? null;
 				if ( null === $over ) {
-					throw new \RuntimeException( "idiomas: «{$e['slug']}» no está en {$file} (elementos) ni en «sin_traducir»" );
+					throw new \RuntimeException( esc_html( "idiomas: «{$e['slug']}» no está en {$file} (elementos) ni en «sin_traducir»" ) );
 				}
 				$where  = "{$file} {$e['slug']}";
 				$raw    = isset( $e['contenido_fichero'] ) ? $this->s->text( (string) $e['contenido_fichero'] ) : (string) ( $e['contenido'] ?? '' );
@@ -1186,7 +1186,7 @@ final class Sembrador {
 		$res  = rest_do_request( $req );
 		$data = rest_get_server()->response_to_data( $res, false );
 		if ( $res->is_error() || $res->get_status() >= 300 ) {
-			throw new \RuntimeException( "{$method} {$route} → {$res->get_status()}: " . substr( (string) wp_json_encode( $data ), 0, 300 ) . ( 404 === $res->get_status() ? ' (¿módulo apagado?)' : '' ) );
+			throw new \RuntimeException( esc_html( "{$method} {$route} → {$res->get_status()}: " . substr( (string) wp_json_encode( $data ), 0, 300 ) . ( 404 === $res->get_status() ? ' (¿módulo apagado?)' : '' ) ) );
 		}
 		return (array) $data;
 	}

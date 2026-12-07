@@ -9,6 +9,9 @@ define( 'ABSPATH', __DIR__ . '/' );
 function wp_json_encode( $v, $flags = 0 ) {
 	return json_encode( $v, $flags );
 }
+function esc_html( $s ) { // 2.28.1: the exception messages go through esc_html() (WordPress.org's Plugin Check).
+	return htmlspecialchars( (string) $s, ENT_QUOTES, 'UTF-8' );
+}
 
 $inc = dirname( __DIR__, 2 ) . '/includes';
 foreach ( array( 'semilla', 'traduccion', 'huellas', 'plan' ) as $part ) {

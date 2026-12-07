@@ -27,11 +27,11 @@ final class Semilla {
 	public function __construct( string $dir ) {
 		$real = realpath( $dir );
 		if ( ! $real || ! is_dir( $real ) ) {
-			throw new \RuntimeException( "No existe la carpeta de la semilla: {$dir}" );
+			throw new \RuntimeException( esc_html( "No existe la carpeta de la semilla: {$dir}" ) );
 		}
 		$this->dir = rtrim( str_replace( '\\', '/', $real ), '/' );
 		if ( ! is_file( $this->dir . '/empresa.json' ) || ! is_file( $this->dir . '/paginas.json' ) ) {
-			throw new \RuntimeException( "{$dir} no es una semilla: le faltan empresa.json o paginas.json" );
+			throw new \RuntimeException( esc_html( "{$dir} no es una semilla: le faltan empresa.json o paginas.json" ) );
 		}
 	}
 
@@ -53,20 +53,20 @@ final class Semilla {
 	public function json( string $rel, ?array $default = null ): array {
 		if ( ! $this->has( $rel ) ) {
 			if ( null === $default ) {
-				throw new \RuntimeException( "Falta {$rel} en la semilla" );
+				throw new \RuntimeException( esc_html( "Falta {$rel} en la semilla" ) );
 			}
 			return $default;
 		}
 		$data = json_decode( self::strip_bom( (string) file_get_contents( $this->path( $rel ) ) ), true );
 		if ( ! is_array( $data ) ) {
-			throw new \RuntimeException( "{$rel}: no es JSON válido (" . json_last_error_msg() . ')' );
+			throw new \RuntimeException( esc_html( "{$rel}: no es JSON válido (" . json_last_error_msg() . ')' ) );
 		}
 		return $data;
 	}
 
 	public function text( string $rel ): string {
 		if ( ! $this->has( $rel ) ) {
-			throw new \RuntimeException( "Falta {$rel} en la semilla" );
+			throw new \RuntimeException( esc_html( "Falta {$rel} en la semilla" ) );
 		}
 		return self::strip_bom( (string) file_get_contents( $this->path( $rel ) ) );
 	}

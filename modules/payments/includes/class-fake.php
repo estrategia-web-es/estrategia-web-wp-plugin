@@ -80,9 +80,10 @@ final class Fake {
 				exit;
 		}
 		$button = static fn( string $do, string $label ): string => '<p><a class="button" href="' . esc_url( add_query_arg( 'do', $do, self::url( $token ) ) ) . '" data-do="' . esc_attr( $do ) . '">' . esc_html( $label ) . '</a></p>';
+		$html = '<h1>Fake payment</h1><p>' . esc_html( $payment['concept'] ) . ': <strong>' . esc_html( Rules::format_amount( $payment['amount'], $payment['currency'] ) ) . '</strong></p>'
+			. $button( 'pay', 'Pay' ) . $button( 'fail', 'Fail' ) . $button( 'cancel', 'Cancel' ) . $button( 'twice', 'Pay, and the notice arrives twice' );
 		wp_die(
-			'<h1>Fake payment</h1><p>' . esc_html( $payment['concept'] ) . ': <strong>' . esc_html( Rules::format_amount( $payment['amount'], $payment['currency'] ) ) . '</strong></p>'
-			. $button( 'pay', 'Pay' ) . $button( 'fail', 'Fail' ) . $button( 'cancel', 'Cancel' ) . $button( 'twice', 'Pay, and the notice arrives twice' ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built escaped above.
+			wp_kses_post( $html ), // Already escaped piece by piece; kses again so it is escaped AT the output (WordPress.org rule).
 			'Fake payment',
 			array( 'response' => 200 )
 		);
