@@ -48,6 +48,27 @@ defined( 'ABSPATH' ) || exit;
  * A site that wants something else: the `estrategia_web_site_matomo_track`
  * filter.
  *
+ * Form events (2.28.0, España Coopera, 07-12-2026: «no sé si tenemos las
+ * conversiones en Matomo cuando envían un formulario»; they were not counted).
+ * Each successful submission of a forms-module form becomes the Matomo event
+ * category «Formularios», action «Enviado», name = the form's DOM id (only
+ * the id travels, never what was typed). It listens to the same
+ * «estrategia-web:form-sent» event as modules/google-tags, in both of its
+ * ways: the JS submission (view.js) and the one without JS (announce() in
+ * modules/forms/includes/class-blocks.php, which fires it while the body is
+ * parsed: that works because this script is in the <head>, priority 20). No
+ * consent needed: an event is a request like a page view, and in hybrid mode
+ * it follows the same cookie rules. On by default, nothing to configure: to
+ * count them as CONVERSIONS, a goal in Matomo «Event category is
+ * Formularios» (Goals › Add); España Coopera has one (site 90).
+ * - Edge case: a form with a success PAGE (successPage) or with a payment
+ *   redirects before the event, so it sends NOTHING; that one is measured
+ *   with a goal on the URL of the page it lands on (España Coopera:
+ *   «Aportación pagada», URL contains r=ok).
+ * - The auditoria tool (estrategia-web-es/auditoria-tool) checks that a page
+ *   with a form prints a Matomo script containing «estrategia-web:form-sent»:
+ *   renaming the event breaks that check on purpose.
+ *
  * How to maintain:
  * - Who and when: whoever touches the plugin; the tests are
  *   modules/matomo/tests/matomo.test.mjs (level 2) and matomo-browser.test.mjs

@@ -9,6 +9,26 @@ The history of the forms up to their 1.0.0 is in
 [modules/forms/CHANGELOG.md](modules/forms/CHANGELOG.md), and that of the
 four blocks, in the theme README (armazon-wp-padre, «Versions»).
 
+## 2.28.0 — 07-12-2026 (Matomo: form submissions as events)
+
+Nothing to change on the sites. To count the submissions as CONVERSIONS,
+each site needs a goal in its Matomo: «Event category is Formularios»
+(Goals › Add). A form that redirects (a success page or a payment) sends no
+event: that one is a goal on the URL it lands on.
+
+- **Every successful form submission is a Matomo event** (David,
+  07-12-2026, España Coopera: «no sé si tenemos las conversiones en Matomo
+  cuando envían un formulario»; they were not counted): category
+  «Formularios», action «Enviado», name = the form's DOM id. It listens to
+  the same «estrategia-web:form-sent» event as Google tags, with and without
+  JavaScript. Only the id travels, never what was typed
+  (`modules/matomo/assets/matomo.js`; header of
+  `includes/class-matomo.php`, «Form events»).
+- The auditoria tool checks it on every site with a form (it looks for
+  «estrategia-web:form-sent» in the Matomo script).
+- Test: `modules/matomo/tests/form-events.test.mjs` (level 1, the template
+  run in node:vm).
+
 ## 2.27.0 — 05-12-2026 (forms: emails that look like the site)
 
 Nothing to change on the sites. A site whose theme carries its own copy of
