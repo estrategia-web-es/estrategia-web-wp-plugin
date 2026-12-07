@@ -49,7 +49,7 @@ abstract class Migracion {
 		}
 		$id = wp_insert_post( wp_slash( $args ), true );
 		if ( is_wp_error( $id ) ) {
-			throw new \RuntimeException( $id->get_error_message() ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
+			throw new \RuntimeException( esc_html( $id->get_error_message() ) );
 		}
 		return (int) $id;
 	}
@@ -82,7 +82,7 @@ abstract class Migracion {
 				? media_sideload_image( $origen, $entrada, null, 'id' )
 				: $this->copiar_local( $origen, $entrada );
 			if ( is_wp_error( $id ) ) {
-				throw new \RuntimeException( $id->get_error_message() ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
+				throw new \RuntimeException( esc_html( $id->get_error_message() ) );
 			}
 			update_post_meta( $id, '_estrategia_web_migracion_origen', $origen );
 		}

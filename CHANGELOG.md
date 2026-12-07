@@ -9,6 +9,30 @@ The history of the forms up to their 1.0.0 is in
 [modules/forms/CHANGELOG.md](modules/forms/CHANGELOG.md), and that of the
 four blocks, in the theme README (armazon-wp-padre, «Versions»).
 
+## 2.28.1 — 07-12-2026 (Plugin Check: escaped exception messages)
+
+Nothing to change on the sites, and nothing changes in what the plugin does.
+
+- **The v2.28.0 release did not reach WordPress.org**: Plugin Check stopped
+  it with ~30 errors «All output should be run through an escaping
+  function», all in code from 2.23.0-2.24.0 that had never gone through a
+  release (the last one was 2.19.0). Every `throw new \RuntimeException`
+  in `modules/migraciones/includes/` whose message carries a variable now
+  wraps it in `esc_html()`, and the `phpcs:ignore` that silenced some of
+  them are gone (`node tools/wporg.mjs check`, rule 2, rejects them too).
+  Plain '...' literals are not flagged and stay as they are.
+- The fake payment page (`modules/payments/includes/class-fake.php`)
+  passes its HTML through `wp_kses_post()` at the `wp_die()` instead of a
+  `phpcs:ignore`.
+- Pitfall for whoever writes the next exception: in WP-CLI the message is
+  shown escaped, so a quote reads `&quot;`. That is the price of the rule;
+  keep quotes out of the messages (use «»).
+- The level 1 stub of `modules/migraciones/tests/php/sembrar.php` gains an
+  `esc_html()`.
+- Lesson: merging accumulates in `main` and nothing checks it against
+  WordPress.org until a release. Before creating one, `node tools/wporg.mjs
+  check` on `main`.
+
 ## 2.28.0 — 07-12-2026 (Matomo: form submissions as events)
 
 Nothing to change on the sites. To count the submissions as CONVERSIONS,

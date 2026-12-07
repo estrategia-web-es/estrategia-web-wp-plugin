@@ -163,7 +163,7 @@ final class Traduccion {
 			$problems[] = count( $restos ) . " texto(s) sin traducir (ni en «textos» ni en «iguales»):\n    · " . implode( "\n    · ", array_map( $cut, $restos ) );
 		}
 		if ( $problems ) {
-			throw new \RuntimeException( $where . ': ' . implode( "\n  ", $problems ) );
+			throw new \RuntimeException( esc_html( $where . ': ' . implode( "\n  ", $problems ) ) );
 		}
 		return $html;
 	}

@@ -208,7 +208,7 @@ final class Plan {
 					$value              = $value || $seco ? $value : null;
 				}
 				if ( null === $value || ( '' === $value && ! $seco ) ) {
-					throw new \RuntimeException( "{$where}: no sé resolver {$m[0]}" );
+					throw new \RuntimeException( esc_html( "{$where}: no sé resolver {$m[0]}" ) );
 				}
 				return (string) $value;
 			},
@@ -358,14 +358,14 @@ final class Plan {
 			} elseif ( 1 === count( $taxonomias ) ) {
 				$tax = $taxonomias[0];
 			} else {
-				throw new \RuntimeException( "menú {$menu}: «{$slug}» necesita «taxonomia» (las colecciones declaran " . count( $taxonomias ) . ')' );
+				throw new \RuntimeException( esc_html( "menú {$menu}: «{$slug}» necesita «taxonomia» (las colecciones declaran " . count( $taxonomias ) . ')' ) );
 			}
 			$t = $terms[ $tax ][ $slug ] ?? null;
 			if ( empty( $t['id'] ) ) {
 				if ( $seco ) {
 					return "<!-- (seco) término {$slug} aún sin crear -->";
 				}
-				throw new \RuntimeException( "menú {$menu}: no existe el término {$tax}/{$slug}" );
+				throw new \RuntimeException( esc_html( "menú {$menu}: no existe el término {$tax}/{$slug}" ) );
 			}
 			return '<!-- wp:navigation-link {"label":"' . $txt . '","type":"' . $tax . '","id":' . (int) $t['id'] . ',"kind":"taxonomy","url":"' . self::attr( (string) $t['link'] ) . '"' . $cls . '} /-->';
 		}
@@ -377,7 +377,7 @@ final class Plan {
 				if ( $seco ) {
 					return "<!-- (seco) página {$item['pagina']} aún sin crear -->";
 				}
-				throw new \RuntimeException( "menú {$menu}: no existe la página {$item['pagina']}" );
+				throw new \RuntimeException( esc_html( "menú {$menu}: no existe la página {$item['pagina']}" ) );
 			}
 			$url   = (string) $page['link'];
 			$extra = empty( $page['castellana'] ) ? '"type":"page","id":' . (int) $page['id'] . ',"kind":"post-type"' : '"kind":"custom"';
@@ -452,7 +452,7 @@ final class Plan {
 				return $p;
 			}
 		}
-		throw new \RuntimeException( "idiomas: la página «{$slug}» no tiene pareja en {$lang}/paginas.json (ni está en «sin_traducir»)" );
+		throw new \RuntimeException( esc_html( "idiomas: la página «{$slug}» no tiene pareja en {$lang}/paginas.json (ni está en «sin_traducir»)" ) );
 	}
 
 	/** The translated page's link: the front page is /<lang>/; the rest /<lang>/<slug>/. */
@@ -468,7 +468,7 @@ final class Plan {
 			$same = $same && ( $it['pagina'] ?? null ) === ( $o['pagina'] ?? null ) && ( $it['url'] ?? null ) === ( $o['url'] ?? null ) && ( $it['categoria'] ?? $it['termino'] ?? null ) === ( $o['categoria'] ?? $o['termino'] ?? null );
 		}
 		if ( ! $same ) {
-			throw new \RuntimeException( "idiomas: el menú «{$menu['slug']}» de {$lang}/menus.json no tiene los mismos elementos que el original" );
+			throw new \RuntimeException( esc_html( "idiomas: el menú «{$menu['slug']}» de {$lang}/menus.json no tiene los mismos elementos que el original" ) );
 		}
 	}
 

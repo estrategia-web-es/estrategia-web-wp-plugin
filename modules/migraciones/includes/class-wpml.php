@@ -75,12 +75,12 @@ final class Wpml {
 			global $wpdb;
 			$ttid = (int) $wpdb->get_var( $wpdb->prepare( "SELECT term_taxonomy_id FROM {$wpdb->term_taxonomy} WHERE term_id = %d AND taxonomy = %s", $id, $tipo ) );
 			if ( ! $ttid ) {
-				throw new \RuntimeException( "no existe el término {$id} de {$tipo}" );
+				throw new \RuntimeException( esc_html( "no existe el término {$id} de {$tipo}" ) );
 			}
 			return array( 'tax_' . $tipo, $ttid );
 		}
 		if ( ! get_post( $id ) ) {
-			throw new \RuntimeException( "no existe el post {$id}" );
+			throw new \RuntimeException( esc_html( "no existe el post {$id}" ) );
 		}
 		return array( 'post_' . $tipo, $id );
 	}
@@ -222,7 +222,7 @@ final class Wpml {
 		self::poner( $etype, $t, $trid, $lang, $defecto );
 		$check = self::fila( $etype, $t );
 		if ( ! $check || (int) $check->trid !== $trid || $check->language_code !== $lang ) {
-			throw new \RuntimeException( "{$etype} {$t} no quedó enlazado con {$o} (trid {$trid}; tiene " . wp_json_encode( $check ) . ')' );
+			throw new \RuntimeException( esc_html( "{$etype} {$t} no quedó enlazado con {$o} (trid {$trid}; tiene " . wp_json_encode( $check ) . ')' ) );
 		}
 		if ( 'post' === $clase ) {
 			self::a_mano_uno( $t );
@@ -254,7 +254,7 @@ final class Wpml {
 		icl_register_string( $contexto, $nombre, $valor, false, self::sp()->get_default_language() );
 		$string_id = icl_get_string_id( $valor, $contexto, $nombre );
 		if ( ! $string_id ) {
-			throw new \RuntimeException( "no se pudo registrar la cadena {$contexto} / {$nombre}" );
+			throw new \RuntimeException( esc_html( "no se pudo registrar la cadena {$contexto} / {$nombre}" ) );
 		}
 		icl_add_string_translation( $string_id, $lang, $traduccion, ICL_TM_COMPLETE );
 	}
