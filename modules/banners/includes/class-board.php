@@ -161,7 +161,7 @@ final class Board {
 			$zones = get_the_terms( $post->ID, Post_Type::ZONE );
 			$title = get_the_title( $post ) ?: __( '(no title)', 'estrategiaweb-toolkit' );
 			echo '<tr><td class="ewb-board__img">';
-			echo $d['image'] ? wp_get_attachment_image( $d['image'], 'medium', false, array( 'alt' => '' ) ) : '<span class="ewb-board__code">' . esc_html__( 'Code', 'estrategiaweb-toolkit' ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_get_attachment_image.
+			echo $d['image'] ? wp_kses_post( wp_get_attachment_image( $d['image'], 'medium', false, array( 'alt' => '' ) ) ) : '<span class="ewb-board__code">' . esc_html__( 'Code', 'estrategiaweb-toolkit' ) . '</span>';
 			printf( '</td><td><strong><a href="%s">%s</a></strong></td>', esc_url( (string) $edit ), esc_html( $title ) );
 			printf( '<td class="ewb-board__hide">%s</td>', esc_html( is_array( $zones ) ? implode( ', ', wp_list_pluck( $zones, 'name' ) ) : '—' ) );
 			printf( '<td>%s</td>', esc_html( ( $d['start'] ? wp_date( $fmt, $d['start'] ) : '…' ) . ' – ' . ( $d['end'] ? wp_date( $fmt, $d['end'] ) : '…' ) ) );
