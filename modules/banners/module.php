@@ -6,7 +6,7 @@
  * Requires:
  * Category: Content
  *
- * Banners for a medium that lives on advertising (Gastronòmicament, 2026).
+ * Banners for a medium that lives on advertising (a client site, 2026).
  * A banner (post type eweb_banner, «Banners» menu) is an image with a link
  * or an adserver's code, belongs to one or more zones (eweb_banner_zone) and
  * has dates and a weight. The theme places a zone with the block
@@ -36,7 +36,7 @@
  * - Criterion for a new zone: a place in the layout where an advertiser can
  *   buy a slot with its own size. Two places with the same size and the
  *   same advertisers are ONE zone shown twice, not two zones.
- * - Edge case: Gastronòmicament's «Recipes Sidebar» is its own zone
+ * - Edge case: a client site's «Recipes Sidebar» is its own zone
  *   (receptes) because its advertisers are not the sidebar's, even though
  *   the size is the same. That is the criterion above, not an exception.
  * - The trap: a code banner (adserver) in a zone that shows fewer than it

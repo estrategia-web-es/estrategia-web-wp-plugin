@@ -24,7 +24,7 @@
  * Why async: a DNS query can take seconds; the Site Health screen runs it
  * through our REST route.
  *
- * Real case: one of the findings of the Llar d'Estels audit (25-26/11/2026).
+ * Real case: one of the findings of a client site audit (25-26/11/2026).
  * The fix is in the domain's DNS, not in WordPress: the action is a
  * sentence, not a link.
  *

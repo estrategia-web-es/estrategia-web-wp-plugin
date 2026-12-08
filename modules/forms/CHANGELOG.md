@@ -36,7 +36,7 @@ Does not require changing any site: email and phone still carry `email` and
   `off`…); anything that is not lowercase words, digits and hyphens is
   discarded. New control in the editor («Autocompletar»
   at the time; now «Autocomplete»).
-- From the Lavandería audit (06-10-2026): on Contacto, name and company
+- From a client site's audit (06-10-2026): on Contacto, name and company
   didn't have it. There: `"autocomplete":"name"` and
   `"autocomplete":"organization"` on their blocks.
 - Test: `tests/autocomplete.test.mjs` (level 2), seen failing first.

@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * Editable redirects under «Estrategia Web → Redirects»: source, target,
  * type (301, 302, 410), active, hit counter and last hit. CSV import and
- * export (the format of Lavandería's,
+ * export (the format of a client site's,
  * docs/redirecciones/redirecciones-2026-10-07.csv in that repo), optional
  * 404 log with «Create redirect», and WP-CLI for deployment:
  *
@@ -20,7 +20,7 @@ defined( 'ABSPATH' ) || exit;
  *     wp estrategia-web redirects list | export
  *
  * WHY IT SHIPS DISABLED (Default: off): it changes what the visitor sees, and
- * on Lavandería, the only site today, redirects are handled by Rank Math
+ * on a client site, the only site today, redirects are handled by Rank Math
  * because the SEO agency works with it. Since 2.0.1 it also switches ITSELF
  * off when Rank Math's Redirections module or Yoast SEO Premium is active
  * (they own the redirects; the Modules screen says «Redirects are managed by
@@ -49,8 +49,8 @@ defined( 'ABSPATH' ) || exit;
  *   page; 410 if the content is deliberately gone (business sold, language
  *   removed); 302 only for something temporary. A typo that was never
  *   published is not a rule.
- * - Named edge case: /?p=24298 → / on Lavandería. It works because on the new
- *   site post 24298 does NOT exist and the request goes to 404. If some day a
+ * - Named edge case: /?p=123 → / on a client site. It works because on the new
+ *   site post 123 does NOT exist and the request goes to 404. If some day a
  *   new post had that ID, WordPress would show it and the rule would not
  *   fire: rules only act on 404s (class-runtime.php). That is on purpose: an
  *   old rule never hides a live page.

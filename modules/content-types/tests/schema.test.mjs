@@ -22,7 +22,7 @@ const php = (mode, input) => {
   assert.equal(r.status, 0, "php did not run: " + (r.error?.message || r.stderr || r.stdout));
   return JSON.parse(r.stdout);
 };
-const example = JSON.parse(fs.readFileSync(path.join(MODULE, "examples", "gment_restaurant.json"), "utf8"));
+const example = JSON.parse(fs.readFileSync(path.join(MODULE, "examples", "demo_restaurant.json"), "utf8"));
 const schema = JSON.parse(fs.readFileSync(path.join(MODULE, "content-types.schema.json"), "utf8"));
 const base = () => structuredClone(example);
 const errors = (def) => php("validate", def);
@@ -31,27 +31,27 @@ const hasError = (def, re) => {
   assert.ok(found.some((e) => re.test(e)), `expected an error matching ${re}, got: ${JSON.stringify(found)}`);
 };
 
-test("the Gastronòmicament example (gment_restaurant) is valid", () => {
+test("the Gastronòmicament example (demo_restaurant) is valid", () => {
   assert.deepEqual(errors(example), []);
 });
 
 test("type name: 20 characters pass, 21 are refused (WordPress would cut it)", () => {
   const ok = base();
-  ok.name = "gment_" + "r".repeat(14);
+  ok.name = "demo_" + "r".repeat(15);
   assert.equal(ok.name.length, 20);
   assert.deepEqual(errors(ok), []);
   const long = base();
-  long.name = "gment_" + "r".repeat(15);
+  long.name = "demo_" + "r".repeat(16);
   hasError(long, /longer than 20 characters \(21\)/);
 });
 
 test("taxonomy name: 32 characters pass, 33 are refused", () => {
   const ok = base();
-  ok.taxonomies[0].name = "gment_" + "c".repeat(26);
+  ok.taxonomies[0].name = "demo_" + "c".repeat(27);
   assert.equal(ok.taxonomies[0].name.length, 32);
   assert.deepEqual(errors(ok), []);
   const long = base();
-  long.taxonomies[0].name = "gment_" + "c".repeat(27);
+  long.taxonomies[0].name = "demo_" + "c".repeat(28);
   hasError(long, /longer than 32 characters \(33\)/);
 });
 
@@ -67,7 +67,7 @@ test("prefix: Estrategia Web's eweb_ and WordPress's wp_ are refused; every name
   hasError(own, /reserved/);
   const noPrefix = base();
   noPrefix.name = "restaurant";
-  hasError(noPrefix, /must start with the prefix “gment_”/);
+  hasError(noPrefix, /must start with the prefix “demo_”/);
   const field = base();
   field.fields[0].name = "phone";
   hasError(field, /fields\[1\]\.name “phone” must start with the prefix/);
@@ -75,7 +75,7 @@ test("prefix: Estrategia Web's eweb_ and WordPress's wp_ are refused; every name
   tax.taxonomies[0].name = "cuisine";
   hasError(tax, /taxonomies\[1\]\.name “cuisine” must start with the prefix/);
   const bare = base();
-  bare.name = "gment_";
+  bare.name = "demo_";
   hasError(bare, /must start with the prefix/);
 });
 
@@ -93,15 +93,15 @@ test("field rules: select, relation, number, date, boolean, image, duplicates, w
     [(d) => delete d.fields[2].options, /a select needs “options”/],
     [(d) => (d.fields[2].default = "€€€€"), /default must be the value of one of the options/],
     [(d) => d.fields[2].options.push("€"), /two options have the same value/],
-    [(d) => d.fields.push({ name: "gment_chef", type: "relation", label: "Chef" }), /a relation needs “post_type”/],
-    [(d) => d.fields.push({ name: "gment_chef", type: "relation", label: "Chef", post_type: "gment_chef", default: 3 }), /a relation cannot have a default/],
-    [(d) => d.fields.push({ name: "gment_seats", type: "number", label: "Seats", min: 10, max: 5 }), /min is greater than max/],
-    [(d) => d.fields.push({ name: "gment_seats", type: "number", label: "Seats", integer: true, default: 2.5 }), /default must be a number/],
-    [(d) => d.fields.push({ name: "gment_seats", type: "number", label: "Seats", max: 100, default: 101 }), /default must be a number within min and max/],
-    [(d) => d.fields.push({ name: "gment_opened", type: "date", label: "Opened", default: "2026-02-30" }), /YYYY-MM-DD/],
-    [(d) => d.fields.push({ name: "gment_terrace", type: "boolean", label: "Terrace", required: true }), /a boolean cannot be required/],
-    [(d) => d.fields.push({ name: "gment_logo", type: "image", label: "Logo", default: 5 }), /an image cannot have a default/],
-    [(d) => d.fields.push({ name: "gment_phone", type: "text", label: "Again" }), /declared twice/],
+    [(d) => d.fields.push({ name: "demo_chef", type: "relation", label: "Chef" }), /a relation needs “post_type”/],
+    [(d) => d.fields.push({ name: "demo_chef", type: "relation", label: "Chef", post_type: "demo_chef", default: 3 }), /a relation cannot have a default/],
+    [(d) => d.fields.push({ name: "demo_seats", type: "number", label: "Seats", min: 10, max: 5 }), /min is greater than max/],
+    [(d) => d.fields.push({ name: "demo_seats", type: "number", label: "Seats", integer: true, default: 2.5 }), /default must be a number/],
+    [(d) => d.fields.push({ name: "demo_seats", type: "number", label: "Seats", max: 100, default: 101 }), /default must be a number within min and max/],
+    [(d) => d.fields.push({ name: "demo_opened", type: "date", label: "Opened", default: "2026-02-30" }), /YYYY-MM-DD/],
+    [(d) => d.fields.push({ name: "demo_terrace", type: "boolean", label: "Terrace", required: true }), /a boolean cannot be required/],
+    [(d) => d.fields.push({ name: "demo_logo", type: "image", label: "Logo", default: 5 }), /an image cannot have a default/],
+    [(d) => d.fields.push({ name: "demo_phone", type: "text", label: "Again" }), /declared twice/],
     [(d) => (d.fields[0].wpml = "duplicate"), /wpml must be one of: copy, translate, ignore/],
     [(d) => (d.fields[0].type = "video"), /type must be one of/],
     [(d) => (d.fields[0].options = ["a"]), /options is only for fields of type “select”/],
@@ -116,7 +116,7 @@ test("field rules: select, relation, number, date, boolean, image, duplicates, w
     [(d) => (d.supports = ["title", "editr"]), /unknown value “editr”/],
     [(d) => (d.icon = "food"), /Dashicons/],
     [(d) => (d.fields[0].true_label = "Yes"), /true_label is only for fields of type “boolean”/],
-    [(d) => d.fields.push({ name: "gment_terrace", type: "boolean", label: "Terrace", false_label: 0 }), /false_label must be a string/],
+    [(d) => d.fields.push({ name: "demo_terrace", type: "boolean", label: "Terrace", false_label: 0 }), /false_label must be a string/],
   ];
   for (const [change, re] of cases) {
     const def = base();
@@ -127,15 +127,15 @@ test("field rules: select, relation, number, date, boolean, image, duplicates, w
   const ok = base();
   ok.slug = "carta/restaurants";
   assert.deepEqual(errors({ ...base(), slug: { ca: "carta/restaurants", es_ES: "carta/restaurantes" } }), [], "a slug per locale, nested");
-  ok.fields.push({ name: "gment_seats", type: "number", label: "Seats", integer: true, min: 0, max: 500, default: 40 });
-  ok.fields.push({ name: "gment_related", type: "relation", label: "Related", post_type: ["gment_restaurant", "post"] });
-  ok.fields.push({ name: "gment_terrace", type: "boolean", label: "Terrace", default: true, true_label: { ca: "Amb terrassa", es: "Con terraza" }, false_label: "" });
+  ok.fields.push({ name: "demo_seats", type: "number", label: "Seats", integer: true, min: 0, max: 500, default: 40 });
+  ok.fields.push({ name: "demo_related", type: "relation", label: "Related", post_type: ["demo_restaurant", "post"] });
+  ok.fields.push({ name: "demo_terrace", type: "boolean", label: "Terrace", default: true, true_label: { ca: "Amb terrassa", es: "Con terraza" }, false_label: "" });
   assert.deepEqual(errors(ok), []);
 });
 
 test("repeater and time (24-11-2026): the Llar d'Estels example is valid, and what a repeater may not say", () => {
-  const esquela = JSON.parse(fs.readFileSync(path.join(MODULE, "examples", "llest_esquela.json"), "utf8"));
-  assert.deepEqual(errors(esquela), [], "examples/llest_esquela.json");
+  const esquela = JSON.parse(fs.readFileSync(path.join(MODULE, "examples", "demo_esquela.json"), "utf8"));
+  assert.deepEqual(errors(esquela), [], "examples/demo_esquela.json");
   const acts = () => structuredClone(esquela.fields[0]);
   const withField = (f) => ({ ...base(), fields: [f] });
   const cases = [
@@ -156,17 +156,17 @@ test("repeater and time (24-11-2026): the Llar d'Estels example is valid, and wh
     [{ ...acts(), fields: [{ name: "kind", type: "text", label: "K", options: ["a"] }] }, /options is only for fields of type “select”/],
     [{ ...acts(), fields: [{ name: "kind", type: "text", label: "K", requird: true }] }, /Unknown key “fields\[1\]\.fields\[1\]\.requird”/],
     [{ ...acts(), fields: [{ name: "kind", type: "text" }] }, /fields\[1\]\.label is required/],
-    [{ name: "gment_photos", type: "text", label: "P", fields: [] }, /fields is only for fields of type “repeater”/],
-    [{ name: "gment_photos", type: "text", label: "P", item_format: "{a}" }, /item_format is only for fields of type “repeater”/],
-    [{ name: "gment_photos", type: "text", label: "P", max: 3 }, /max is only for fields of type “number, repeater”/],
-    [{ name: "gment_opens", type: "time", label: "Opens", default: "9:00" }, /default must be a time as HH:MM/],
+    [{ name: "demo_photos", type: "text", label: "P", fields: [] }, /fields is only for fields of type “repeater”/],
+    [{ name: "demo_photos", type: "text", label: "P", item_format: "{a}" }, /item_format is only for fields of type “repeater”/],
+    [{ name: "demo_photos", type: "text", label: "P", max: 3 }, /max is only for fields of type “number, repeater”/],
+    [{ name: "demo_opens", type: "time", label: "Opens", default: "9:00" }, /default must be a time as HH:MM/],
   ];
   for (const [field, re] of cases) {
-    const def = withField(field.name.startsWith("llest_") ? { ...field, name: "gment_actes" } : field);
+    const def = withField(field);
     hasError(def, re);
   }
-  assert.deepEqual(errors(withField({ name: "gment_opens", type: "time", label: "Opens", default: "09:00", required: true })), [], "a time field with its default");
-  assert.deepEqual(errors(withField({ ...acts(), name: "gment_actes", required: true, min: 1, item_format: { ca: "{tipus}: {dia}", es: "{tipus}, {dia}" } })), [], "required, min, a format per language");
+  assert.deepEqual(errors(withField({ name: "demo_opens", type: "time", label: "Opens", default: "09:00", required: true })), [], "a time field with its default");
+  assert.deepEqual(errors(withField({ ...acts(), name: "demo_actes", required: true, min: 1, item_format: { ca: "{tipus}: {dia}", es: "{tipus}, {dia}" } })), [], "required, min, a format per language");
 });
 
 test("not a JSON object: one clear error", () => {
@@ -174,46 +174,46 @@ test("not a JSON object: one clear error", () => {
 });
 
 test("across files: the same type twice, the same taxonomy twice, a reference to an undeclared taxonomy", () => {
-  const recipe = { prefix: "gment_", name: "gment_recipe", labels: { singular: "Recipe", plural: "Recipes" }, taxonomies: ["gment_cuisine", "category"] };
+  const recipe = { prefix: "demo_", name: "demo_recipe", labels: { singular: "Recipe", plural: "Recipes" }, taxonomies: ["demo_cuisine", "category"] };
   assert.deepEqual(php("check-all", { "a.json": example, "b.json": recipe }), {}, "a reference to a taxonomy declared in another file, and category, are fine");
-  const out = php("check-all", { "a.json": example, "b.json": example, "c.json": { ...recipe, taxonomies: ["gment_wine_region"] } });
-  assert.match(out["b.json"].join(" "), /type “gment_restaurant” is already declared in a\.json/);
-  assert.match(out["b.json"].join(" "), /name “gment_cuisine” is already declared in a\.json/);
-  assert.match(out["c.json"].join(" "), /taxonomy “gment_wine_region” is not declared/);
+  const out = php("check-all", { "a.json": example, "b.json": example, "c.json": { ...recipe, taxonomies: ["demo_wine_region"] } });
+  assert.match(out["b.json"].join(" "), /type “demo_restaurant” is already declared in a\.json/);
+  assert.match(out["b.json"].join(" "), /name “demo_cuisine” is already declared in a\.json/);
+  assert.match(out["c.json"].join(" "), /taxonomy “demo_wine_region” is not declared/);
   assert.equal(out["a.json"], undefined, "the first one keeps its name");
   // Slugs: a URL per type and language. The example has restaurants/cuina in ca and restaurantes/cocina in es.
-  const bar = (slug) => ({ prefix: "gment_", name: "gment_bar", slug, labels: { singular: "Bar", plural: "Bars" } });
+  const bar = (slug) => ({ prefix: "demo_", name: "demo_bar", slug, labels: { singular: "Bar", plural: "Bars" } });
   assert.deepEqual(php("check-all", { "a.json": example, "b.json": bar({ ca: "bars", es: "restaurants" }) }), {}, "«restaurants» in es (bar) and in ca (restaurant) are different URLs");
   const sameEs = php("check-all", { "a.json": example, "b.json": bar({ ca: "bars", es: "restaurantes" }) });
-  assert.match(sameEs["b.json"].join(" "), /slug “restaurantes” \(language “es”\) is already the URL of “gment_restaurant” in a\.json/);
+  assert.match(sameEs["b.json"].join(" "), /slug “restaurantes” \(language “es”\) is already the URL of “demo_restaurant” in a\.json/);
   const plain = php("check-all", { "a.json": example, "b.json": bar("cuina") });
   assert.equal(plain["b.json"].length, 1, "a plain slug clashes in ca (the taxonomy's cuina) and is reported once: " + JSON.stringify(plain));
-  assert.match(plain["b.json"][0], /“cuina” \(language “ca”\) is already the URL of “gment_cuisine”/);
+  assert.match(plain["b.json"][0], /“cuina” \(language “ca”\) is already the URL of “demo_cuisine”/);
   const own = php("check-all", { "a.json": { ...example, taxonomies: [{ ...example.taxonomies[0], slug: { ca: "restaurants", es: "cocina" } }] } });
-  assert.match(own["a.json"].join(" "), /“restaurants” \(language “ca”\) is already the URL of “gment_restaurant”/, "a type and its own taxonomy");
-  const derived = php("check-all", { "a.json": { prefix: "gment_", name: "gment_wine", labels: { singular: "W", plural: "W" } }, "b.json": bar("wine") });
-  assert.match(derived["b.json"].join(" "), /“wine” .* “gment_wine”/, "the default slug (name without prefix) counts too");
-  const clash = php("check-all", { "a.json": example, "b.json": { ...recipe, fields: [{ name: "gment_phone", type: "tel", label: "Phone", wpml: "translate" }] } });
-  assert.match(clash["b.json"].join(" "), /“gment_phone” has wpml “translate” here and “copy” in a\.json/);
+  assert.match(own["a.json"].join(" "), /“restaurants” \(language “ca”\) is already the URL of “demo_restaurant”/, "a type and its own taxonomy");
+  const derived = php("check-all", { "a.json": { prefix: "demo_", name: "demo_wine", labels: { singular: "W", plural: "W" } }, "b.json": bar("wine") });
+  assert.match(derived["b.json"].join(" "), /“wine” .* “demo_wine”/, "the default slug (name without prefix) counts too");
+  const clash = php("check-all", { "a.json": example, "b.json": { ...recipe, fields: [{ name: "demo_phone", type: "tel", label: "Phone", wpml: "translate" }] } });
+  assert.match(clash["b.json"].join(" "), /“demo_phone” has wpml “translate” here and “copy” in a\.json/);
 });
 
 test("normalize: the defaults, WPML per field type, and custom-fields added when there are fields", () => {
-  const n = php("normalize", { prefix: "gment_", name: "gment_wine_cellar", labels: { singular: "Winery", plural: "Wineries" }, supports: ["title"], fields: [{ name: "gment_notes", type: "textarea", label: "Notes" }, { name: "gment_founded", type: "number", label: "Founded", integer: true }, { name: "gment_logo", type: "image", label: "Logo" }] });
+  const n = php("normalize", { prefix: "demo_", name: "demo_wine_cellar", labels: { singular: "Winery", plural: "Wineries" }, supports: ["title"], fields: [{ name: "demo_notes", type: "textarea", label: "Notes" }, { name: "demo_founded", type: "number", label: "Founded", integer: true }, { name: "demo_logo", type: "image", label: "Logo" }] });
   assert.equal(n.slug, "wine-cellar");
   assert.deepEqual(n.supports, ["title", "custom-fields"]);
   assert.equal(n.wpml, "display-as-translated", "default since 16-10-2026: a list must not go empty in an untranslated language");
   assert.equal(n.has_archive, true);
   assert.deepEqual(n.fields.map((f) => [f.name, f.meta_type, f.wpml, f.default]), [
-    ["gment_notes", "string", "translate", ""],
-    ["gment_founded", "integer", "copy", 0],
-    ["gment_logo", "integer", "copy", 0],
+    ["demo_notes", "string", "translate", ""],
+    ["demo_founded", "integer", "copy", 0],
+    ["demo_logo", "integer", "copy", 0],
   ]);
-  const esquela = php("normalize", JSON.parse(fs.readFileSync(path.join(MODULE, "examples", "llest_esquela.json"), "utf8")));
+  const esquela = php("normalize", JSON.parse(fs.readFileSync(path.join(MODULE, "examples", "demo_esquela.json"), "utf8")));
   const acts = esquela.fields[0];
   assert.deepEqual([acts.meta_type, acts.wpml, acts.default, acts.max, acts.min], ["string", "translate", "", 10, null], "a repeater: JSON text, translate (it has a text subfield; the rest is copied by Wpml::sync()), no default");
   assert.deepEqual(acts.fields.map((s) => [s.name, s.type, s.required]), [["tipus", "select", true], ["dia", "date", true], ["hora", "time", false], ["fins", "time", false], ["lloc", "text", false]]);
   assert.deepEqual(acts.fields[0].options[3], { value: "Exèquies", label: { ca: "Exèquies", es: "Exequias" } }, "a subfield's options normalized like a select's");
-  const noText = php("normalize", { prefix: "gment_", name: "gment_x", labels: { singular: "X", plural: "X" }, fields: [{ name: "gment_times", type: "repeater", label: "T", fields: [{ name: "at", type: "time", label: "At" }] }, { name: "gment_opens", type: "time", label: "O" }] });
+  const noText = php("normalize", { prefix: "demo_", name: "demo_x", labels: { singular: "X", plural: "X" }, fields: [{ name: "demo_times", type: "repeater", label: "T", fields: [{ name: "at", type: "time", label: "At" }] }, { name: "demo_opens", type: "time", label: "O" }] });
   assert.deepEqual(noText.fields.map((f) => f.wpml), ["copy", "copy"], "no text subfield: copied whole by WPML; a time is copied");
   const ex = php("normalize", example);
   assert.equal(ex.taxonomies[0].hierarchical, true);
@@ -260,7 +260,7 @@ test("content-types.schema.json says the same as the PHP validator (no drift)", 
 // 2.22.0 (issue #35): «adopt» — what already exists without prefix (Gastronòmicament).
 // Seen red: with the `! $adopt &&` out of check_name(), «adopt» still failed on the prefix.
 const adopted = () => ({
-  prefix: "gment_",
+  prefix: "demo_",
   adopt: true,
   name: "restaurant",
   slug: "restaurant",
@@ -272,7 +272,7 @@ const adopted = () => ({
   fields: [
     { adopt: true, name: "direccio", type: "text", label: "Adreça" },
     { adopt: true, name: "_wp_geo_latitude", type: "text", label: "Latitud" },
-    { name: "gment_nou", type: "text", label: "Nou" },
+    { name: "demo_nou", type: "text", label: "Nou" },
   ],
 });
 
@@ -283,13 +283,13 @@ test("adopt: a type, taxonomy and fields without prefix are valid and keep their
   assert.equal(n.slug, "restaurant");
   assert.equal(n.taxonomies[1].name, "concurs_receptes_mossegades");
   assert.equal(n.taxonomies[1].slug, "concurs-receptes-mossegades");
-  assert.deepEqual(n.fields.map((f) => f.name), ["direccio", "_wp_geo_latitude", "gment_nou"]);
+  assert.deepEqual(n.fields.map((f) => f.name), ["direccio", "_wp_geo_latitude", "demo_nou"]);
 });
 
 test("adopt: without the marker the prefix is still required, and «_» only opens an adopted key", () => {
   const t = adopted();
   delete t.adopt;
-  hasError(t, /“restaurant” must start with the prefix “gment_”/);
+  hasError(t, /“restaurant” must start with the prefix “demo_”/);
   const tax = adopted();
   delete tax.taxonomies[1].adopt;
   hasError(tax, /“concurs_receptes_mossegades” must start with the prefix/);

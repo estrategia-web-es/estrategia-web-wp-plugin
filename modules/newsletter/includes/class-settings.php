@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
  *   list_id   audience to copy from. Empty: the last campaign SENT in the
  *             account, whatever its audience.
  *   featured  slug of the category whose posts the screen proposes first
- *             (Gastronòmicament: «inici», its «Portada»; a post is in it
+ *             (a client site: «inici», its «Portada»; a post is in it
  *             while it is on the front page). Empty: only the latest.
  *   email     the whole email, with {{blocks}} where the news go.
  *   block     one news block: {{link}} {{image}} {{title}} {{excerpt}}
@@ -29,9 +29,9 @@ defined( 'ABSPATH' ) || exit;
  * silently. A template with a marker is the same for any site, any number of
  * news and any design, and what is sent is exactly what the screen previews.
  * Empty fields use DEFAULT_EMAIL / default_block(): a plain email that
- * already works. Gastronòmicament's own two templates (its 2016 design, cut
- * from the real 04-09-2026 butlletí) are tests/fixtures/gastronomicament-
- * email.html and -block.html, and pure.php proves they rebuild it.
+ * already works. A client site's own two templates (its 2016 design, cut
+ * from the real 04-09-2026 butlletí) are in tests/fixtures/
+ * (email.html and -block.html), and pure.php proves they rebuild it.
  *
  * How to maintain:
  * - Who and when: whoever changes a site's newsletter design pastes the new

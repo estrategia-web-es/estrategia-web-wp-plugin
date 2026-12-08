@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
  * Requires:
  * Category: Content
  *
- * Gastronòmicament's Thursday butlletí (2026): three posts, each with link,
+ * A client site's Thursday butlletí (2026): three posts, each with link,
  * photo, headline, a 16-word lead and its label («Actualitat – Llegeix-ne
  * més»), sent with Mailchimp to the «Consentiment = Butlletí» segment. Until
  * now someone copied an HTML by hand every week.
@@ -30,7 +30,7 @@ defined( 'ABSPATH' ) || exit;
  *   includes/class-mailchimp.php  the draft: model, new campaign WITHOUT template, content, check
  *   includes/class-rest.php       GET posts, POST preview, POST draft
  *   includes/class-screen.php     the screen; assets/newsletter.js and .css
- *   tests/fixtures/               Gastronòmicament's two templates, to paste in its settings
+ *   tests/fixtures/               a client site's two templates, to paste in its settings
  *
  * IT NEVER SENDS. It creates the campaign as a DRAFT; the test is sent and
  * OPENED from Mailchimp, and only then is it sent. Rule born on 04-09-2026:
@@ -48,7 +48,7 @@ defined( 'ABSPATH' ) || exit;
  *   class-mailchimp.php and its mock in tests/wp/, same commit).
  * - Criterion: what changes per site is a setting; what changes per week is
  *   the screen; nothing per site is written in code.
- * - Edge case, by name: a site that is not Gastronòmicament and has no
+ * - Edge case, by name: a site that is not the first one and has no
  *   template: the defaults (Settings::default_email/default_block) make a
  *   plain, complete email with Mailchimp's compulsory footer.
  * - The trap: what reaches Mailchimp is built on the SERVER from the post

@@ -28,7 +28,7 @@ defined( 'ABSPATH' ) || exit;
  * others, because a bot asks for /llms.txt and does not negotiate
  * languages. That section is added here, never written by hand.
  *
- * WITHOUT A WRITTEN TEXT (audit, 27-11-2026, issue #16: gastronomicament
+ * WITHOUT A WRITTEN TEXT (audit, 27-11-2026, issue #16: a client site
  * answered 404): a language with no saved text is served the generated draft
  * (Runtime::with_drafts), so switching the module on is enough. The option to
  * disable it is the module's switch in «Estrategia Web › Modules» (off → 404).

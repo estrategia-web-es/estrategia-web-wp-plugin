@@ -109,7 +109,7 @@ final class Plan {
 	 * The ORIGINAL of the main language, never a copy: with WPML, giving a
 	 * photo to a Catalan entry makes a Catalan COPY of the attachment with the
 	 * same slug, and taking the newest one (as before 2.23.1) pointed the
-	 * Spanish pages and stories at the copies (lacasadelossmith-web,
+	 * Spanish pages and stories at the copies (a client site's repo,
 	 * 03-12-2026). Without a language row (uploaded before WPML, or no WPML)
 	 * it counts as original. Two originals (uploaded twice): the newest, with
 	 * a warning. Edge case: only copies left (the original deleted by hand):
@@ -138,7 +138,7 @@ final class Plan {
 	 * A term's name as WordPress STORES it against the seed's: WordPress keeps
 	 * «Pre & Post» as «Pre &amp; Post» (sanitize_term_field), and
 	 * compared raw it was a conflict (or an «actualizar» in Catalan) on every
-	 * seeding (lacasadelossmith-web, 03-12-2026). Compared decoded.
+	 * seeding (a client site's repo, 03-12-2026). Compared decoded.
 	 */
 	public static function mismo_nombre( string $guardado, string $semilla ): bool {
 		$d = static fn( string $s ) => html_entity_decode( $s, ENT_QUOTES | ENT_HTML5, 'UTF-8' );

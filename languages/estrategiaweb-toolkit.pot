@@ -1657,7 +1657,7 @@ msgstr ""
 
 #: modules/content-types/includes/admin/class-page.php:278
 msgid ""
-"The site’s own, 2 to 9 letters or digits and “_” (e.g. “gment_”). Every "
+"The site’s own, 2 to 9 letters or digits and “_” (e.g. “demo_”). Every "
 "internal name starts with it."
 msgstr ""
 
@@ -2705,7 +2705,7 @@ msgstr ""
 #: modules/content-types/includes/class-schema.php:141
 msgid ""
 "“prefix” must be 2 to 9 lowercase letters or digits followed by “_” (e.g. "
-"“gment_”)."
+"“demo_”)."
 msgstr ""
 
 #. translators: %s: a prefix such as eweb_

@@ -1870,11 +1870,11 @@ msgstr "Präfix"
 
 #: modules/content-types/includes/admin/class-page.php:278
 msgid ""
-"The site’s own, 2 to 9 letters or digits and “_” (e.g. “gment_”). Every "
+"The site’s own, 2 to 9 letters or digits and “_” (e.g. “demo_”). Every "
 "internal name starts with it."
 msgstr ""
 "Das eigene Präfix der Website, 2 bis 9 Buchstaben oder Ziffern und „_“ (z. "
-"B. „gment_“). Jeder interne Name beginnt damit."
+"B. „demo_“). Jeder interne Name beginnt damit."
 
 #: modules/content-types/includes/admin/class-page.php:279
 #: modules/content-types/includes/admin/class-types-table.php:57
@@ -3006,10 +3006,10 @@ msgstr "„template“: Das Plugin hat kein Template „%s“."
 #: modules/content-types/includes/class-schema.php:141
 msgid ""
 "“prefix” must be 2 to 9 lowercase letters or digits followed by “_” (e.g. "
-"“gment_”)."
+"“demo_”)."
 msgstr ""
 "„prefix“ muss aus 2 bis 9 Kleinbuchstaben oder Ziffern gefolgt von „_“ "
-"bestehen (z. B. „gment_“)."
+"bestehen (z. B. „demo_“)."
 
 #. translators: %s: a prefix such as eweb_
 #: modules/content-types/includes/class-schema.php:145

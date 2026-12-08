@@ -61,7 +61,7 @@ defined( 'ABSPATH' ) || exit;
  * How to maintain:
  * - Who: whoever touches the fixed markers (class-markers.php). The old
  *   names live ONLY here (RENAMED) since 2.0.1.
- * - It can go away once every site has run it (28-10-2026: Lavandería,
+ * - It can go away once every site has run it (28-10-2026: a client site,
  *   pending; its deploy runs it).
  * - Edge case, by name: a form with a FIELD called «fecha». Until 2.0.1
  *   {{fecha}} was the submission date (the alias won over the field); the

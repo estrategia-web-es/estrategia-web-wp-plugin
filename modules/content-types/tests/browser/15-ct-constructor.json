@@ -37,7 +37,7 @@
     { "type": "click", "selectors": ["[data-tab=\"general\"]"], "offsetX": 10, "offsetY": 10 },
     { "type": "change", "selectors": ["[data-key=\"plural\"][data-lang=\"es\"]"], "value": "Restaurantes" },
     { "type": "change", "selectors": ["[data-key=\"singular\"][data-lang=\"es\"]"], "value": "Restaurante" },
-    { "type": "change", "selectors": ["[data-key=\"prefix\"]"], "value": "gment_" },
+    { "type": "change", "selectors": ["[data-key=\"prefix\"]"], "value": "demo_" },
     { "type": "customStep", "name": "capture", "parameters": { "label": "named", "values": { "name": "document.querySelector('[data-key=\"name\"]').value" } } },
     { "type": "change", "selectors": ["[data-key=\"slug\"]"], "value": "restaurantes" },
     { "type": "click", "selectors": ["[data-action=\"add-field\"]"], "offsetX": 10, "offsetY": 10 },
@@ -46,17 +46,17 @@
       "focusInside": "Boolean(document.activeElement.closest('[data-field=\"0\"] .ewct-field-body'))"
     } } },
     { "type": "change", "selectors": ["[data-field=\"0\"] [data-key=\"label\"][data-lang=\"es\"]"], "value": "Teléfono" },
-    { "type": "change", "selectors": ["[data-field=\"0\"] [data-key=\"field-name\"]"], "value": "gment_telefono" },
+    { "type": "change", "selectors": ["[data-field=\"0\"] [data-key=\"field-name\"]"], "value": "demo_telefono" },
     { "type": "change", "selectors": ["[data-field=\"0\"] [data-key=\"field-type\"]"], "value": "tel" },
     { "type": "click", "selectors": ["[data-action=\"add-field\"]"], "offsetX": 10, "offsetY": 10 },
     { "type": "change", "selectors": ["[data-field=\"1\"] [data-key=\"field-type\"]"], "value": "select" },
     { "type": "change", "selectors": ["[data-field=\"1\"] [data-key=\"label\"][data-lang=\"es\"]"], "value": "Precio" },
-    { "type": "change", "selectors": ["[data-field=\"1\"] [data-key=\"field-name\"]"], "value": "gment_precio" },
+    { "type": "change", "selectors": ["[data-field=\"1\"] [data-key=\"field-name\"]"], "value": "demo_precio" },
     { "type": "change", "selectors": ["[data-field=\"1\"] [data-key=\"options\"]"], "value": "barato | Barato\ncaro | Caro" },
     { "type": "click", "selectors": ["[data-action=\"add-field\"]"], "offsetX": 10, "offsetY": 10 },
     { "type": "change", "selectors": ["[data-field=\"2\"] [data-key=\"field-type\"]"], "value": "boolean" },
     { "type": "change", "selectors": ["[data-field=\"2\"] [data-key=\"label\"][data-lang=\"es\"]"], "value": "Terraza" },
-    { "type": "change", "selectors": ["[data-field=\"2\"] [data-key=\"field-name\"]"], "value": "gment_terraza" },
+    { "type": "change", "selectors": ["[data-field=\"2\"] [data-key=\"field-name\"]"], "value": "demo_terraza" },
     { "type": "customStep", "name": "capture", "parameters": { "label": "three-fields", "values": {
       "head": "document.querySelector('[data-field=\"2\"] [data-action=\"toggle-field\"]').textContent",
       "unlabelled": "[...document.querySelectorAll('#estrategia-web-constructor input, #estrategia-web-constructor select, #estrategia-web-constructor textarea')].filter((c) => c.type !== 'hidden' && !(c.id && document.querySelector('label[for=\"' + c.id + '\"]'))).map((c) => c.outerHTML.slice(0, 80))"
@@ -92,7 +92,7 @@
       "url": "location.href",
       "focusNotice": "document.activeElement?.hasAttribute('data-saved')"
     } } },
-    { "type": "customStep", "name": "run", "parameters": { "expression": "window.__entry = wp.apiFetch({ path: '/wp/v2/gment_restaurante', method: 'POST', data: { title: 'Can Joan', status: 'publish' } }).then((r) => ({ id: r.id, type: r.type, status: r.status }), (e) => ({ error: e.message || String(e) }))" } },
+    { "type": "customStep", "name": "run", "parameters": { "expression": "window.__entry = wp.apiFetch({ path: '/wp/v2/demo_restaurante', method: 'POST', data: { title: 'Can Joan', status: 'publish' } }).then((r) => ({ id: r.id, type: r.type, status: r.status }), (e) => ({ error: e.message || String(e) }))" } },
     { "type": "click", "selectors": ["[data-field=\"2\"] [data-action=\"remove\"]"], "offsetX": 5, "offsetY": 5 },
     { "type": "customStep", "name": "capture", "parameters": { "label": "removed", "values": { "focusField": "document.activeElement?.closest('[data-field]')?.dataset.field" } } },
     { "type": "click", "selectors": ["[data-tab=\"advanced\"]"], "offsetX": 10, "offsetY": 10 },
@@ -102,15 +102,15 @@
     { "type": "waitForElement", "selectors": ["[data-action=\"confirm\"]"] },
     { "type": "customStep", "name": "capture", "parameters": { "label": "asks", "values": { "alert": "document.querySelector('.ewct-alert').textContent" } } },
     { "type": "click", "selectors": ["[data-action=\"confirm\"]"], "offsetX": 10, "offsetY": 10 },
-    { "type": "customStep", "name": "request", "parameters": { "url": "/estrategia-web/v1/content-types/gment_restaurante", "method": "POST", "status": 200 } },
+    { "type": "customStep", "name": "request", "parameters": { "url": "/estrategia-web/v1/content-types/demo_restaurante", "method": "POST", "status": 200 } },
     { "type": "waitForElement", "selectors": ["[data-saved]"] },
     { "type": "customStep", "name": "capture", "parameters": { "label": "confirmed", "save": ["network"], "values": {
       "advanced": "document.querySelector('[data-tab=\"advanced\"]').getAttribute('aria-selected')"
     } } },
-    { "type": "navigate", "url": "/wp-admin/post-new.php?post_type=gment_restaurante" },
+    { "type": "navigate", "url": "/wp-admin/post-new.php?post_type=demo_restaurante" },
     { "type": "waitForExpression", "timeout": 60000, "expression": "!!window.wp?.data?.select('core/editor')?.getCurrentPostType()" },
     { "type": "customStep", "name": "capture", "parameters": { "label": "new-entry", "settle": [], "values": {
-      "menu": "document.querySelectorAll('#adminmenu a[href=\"edit.php?post_type=gment_restaurante\"]').length",
+      "menu": "document.querySelectorAll('#adminmenu a[href=\"edit.php?post_type=demo_restaurante\"]').length",
       "boxes": "document.querySelectorAll('form.metabox-location-normal #estrategia-web-content-types').length",
       "keys": "[...document.querySelectorAll('form.metabox-location-normal #estrategia-web-content-types [data-meta-key]')].map((e) => e.dataset.metaKey)"
     } } },

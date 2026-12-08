@@ -275,7 +275,7 @@ final class Page {
 			/* translators: %s: a language code such as es */
 			'singular'         => __( 'Name, singular (%s)', 'estrategiaweb-toolkit' ),
 			'prefix'           => __( 'Prefix', 'estrategiaweb-toolkit' ),
-			'prefixHelp'       => __( 'The site’s own, 2 to 9 letters or digits and “_” (e.g. “gment_”). Every internal name starts with it.', 'estrategiaweb-toolkit' ),
+			'prefixHelp'       => __( 'The site’s own, 2 to 9 letters or digits and “_” (e.g. “demo_”). Every internal name starts with it.', 'estrategiaweb-toolkit' ),
 			'internal'         => __( 'Internal name', 'estrategiaweb-toolkit' ),
 			'internalHelp'     => __( 'Lowercase letters, digits and “_”, at most 20 characters. It cannot be changed once there are entries.', 'estrategiaweb-toolkit' ),
 			'slug'             => __( 'Address (URL)', 'estrategiaweb-toolkit' ),

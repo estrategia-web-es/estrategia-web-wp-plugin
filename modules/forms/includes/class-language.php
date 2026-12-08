@@ -14,7 +14,7 @@
  *
  * How to maintain: if a WPML version changes a hook, it is changed here and
  * nowhere else. The trap: WPML is not in this plugin's test environment (it
- * is paid). Since 17-10-2026 this class runs with real WPML in Lavandería's
+ * is paid). Since 17-10-2026 this class runs with real WPML in a client site's
  * tests (tests/forms-wpml.test.mjs: a submission on /en/contact/ with the
  * messages, the emails, the log and String Translation; and
  * tests/wpml-blocks.test.mjs: a page translated through WPML's flow); run
@@ -85,7 +85,7 @@ final class Language {
 	 * DEFAULT LANGUAGE: it is written on the settings screen, which shows and
 	 * saves the original.
 	 *
-	 * The trap (17-10-2026, WPML ST 5.0.2, Lavandería local): without the
+	 * The trap (17-10-2026, WPML ST 5.0.2, a client site local): without the
 	 * language, WPML assumes ENGLISH for any domain that is not admin_texts_…
 	 * (it treats it like a gettext string, WPML_Autoregister_Save_Strings::
 	 * get_source_lang), so a Spanish success message was registered as

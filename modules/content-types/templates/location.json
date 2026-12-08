@@ -42,7 +42,7 @@
       "name": "estrategia_web_location_street",
       "type": "textarea",
       "label": { "en": "Street", "es": "Calle", "ca": "Carrer" },
-      "help": { "en": "One or two lines, as the page shows them: «Centro Comercial Maioris» and «Calle Imperial, 2, Local 12». Postal code and town go below.", "es": "Una o dos líneas, como se ven en la página: «Centro Comercial Maioris» y «Calle Imperial, 2, Local 12». El código postal y el municipio van debajo.", "ca": "Una o dues línies, com es veuen a la pàgina: «Centre Comercial Maioris» i «Carrer Imperial, 2, Local 12». El codi postal i el municipi van a sota." },
+      "help": { "en": "One or two lines, as the page shows them: «Centro Comercial Ejemplo» and «Calle Mayor, 2, Local 12». Postal code and town go below.", "es": "Una o dos líneas, como se ven en la página: «Centro Comercial Ejemplo» y «Calle Mayor, 2, Local 12». El código postal y el municipio van debajo.", "ca": "Una o dues línies, com es veuen a la pàgina: «Centre Comercial Exemple» i «Carrer Major, 2, Local 12». El codi postal i el municipi van a sota." },
       "wpml": "translate",
       "group": "address"
     },

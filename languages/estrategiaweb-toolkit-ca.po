@@ -1867,10 +1867,10 @@ msgstr "Prefix"
 
 #: modules/content-types/includes/admin/class-page.php:278
 msgid ""
-"The site’s own, 2 to 9 letters or digits and “_” (e.g. “gment_”). Every "
+"The site’s own, 2 to 9 letters or digits and “_” (e.g. “demo_”). Every "
 "internal name starts with it."
 msgstr ""
-"El propi del web, de 2 a 9 lletres o xifres i «_» (p. ex. «gment_»). Tots "
+"El propi del web, de 2 a 9 lletres o xifres i «_» (p. ex. «demo_»). Tots "
 "els noms interns hi comencen."
 
 #: modules/content-types/includes/admin/class-page.php:279
@@ -2988,10 +2988,10 @@ msgstr "«template»: el connector no té cap plantilla «%s»."
 #: modules/content-types/includes/class-schema.php:141
 msgid ""
 "“prefix” must be 2 to 9 lowercase letters or digits followed by “_” (e.g. "
-"“gment_”)."
+"“demo_”)."
 msgstr ""
 "«prefix» ha de tenir de 2 a 9 lletres minúscules o xifres seguides de «_» "
-"(per exemple, «gment_»)."
+"(per exemple, «demo_»)."
 
 #. translators: %s: a prefix such as eweb_
 #: modules/content-types/includes/class-schema.php:145

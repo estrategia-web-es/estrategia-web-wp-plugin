@@ -13,9 +13,9 @@ defined( 'ABSPATH' ) || exit;
  *   - its own page (single eweb_location);
  *   - a page TIED to it: one whose content binds a block to it by slug with
  *     the source estrategia-web-site/location
- *     ({"source":"estrategia-web-site/location","args":{"slug":"maioris",…}}),
- *     also inside a synced pattern (core/block) it uses. Lavandería:
- *     /autoservicio/ → maioris, /lavanderia-industrial/ → son-oms.
+ *     ({"source":"estrategia-web-site/location","args":{"slug":"centro",…}}),
+ *     also inside a synced pattern (core/block) it uses. A client site:
+ *     /tienda/ → centro, /industrial/ → norte.
  *     A page that names two locations gets both.
  *   - the front page gets none of its own: it is the Organization's, with
  *     every location as a department.
@@ -43,7 +43,7 @@ defined( 'ABSPATH' ) || exit;
  *   estrategia_web_location_page_url uses the same rule. Change it THERE.
  * - The other one: the get_posts() of all_locations() uses
  *   suppress_filters, so WPML does not narrow them to the request's language
- *   — and the English copies (maioris-en) come back TOO in the list of all
+ *   — and the English copies (centro-en) come back TOO in the list of all
  *   locations. all_locations() keeps one per original, in the request's
  *   language; without that the front page would list four departments.
  */
@@ -103,7 +103,7 @@ final class Data {
 			'type'      => self::business_type(),
 			'id'        => self::organization_id(),
 			// html_entity_decode and not wp_specialchars_decode (2.15.0): WordPress keeps «'» as &#039; in the
-			// site name, and Google reads JSON-LD as text, so «Llar d&#039;Estels» was what it got.
+			// site name, and Google reads JSON-LD as text, so «Cal d&#039;Exemple» was what it got.
 			'name'      => html_entity_decode( '' !== $name ? $name : (string) get_bloginfo( 'name' ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ),
 			'url'       => (string) apply_filters( 'wpml_home_url', home_url( '/' ) ),
 			'logo'      => $logo_id ? (string) wp_get_attachment_image_url( $logo_id, 'full' ) : '',
@@ -176,7 +176,7 @@ final class Data {
 				'id'          => self::location_id( $location ),
 				'type'        => Types::valid( $own_type ) ?? self::business_type(),
 				// get_the_title() texturizes: « - » becomes &#8211; and «'» &#8217;, numeric entities that
-				// wp_specialchars_decode() leaves, so the name reached Google with them (Llar d'Estels, 2.15.0).
+				// wp_specialchars_decode() leaves, so the name reached Google with them (Cal d'Exemple, 2.15.0).
 				'name'        => html_entity_decode( get_the_title( $location ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ),
 				'url'         => $url,
 				'image'       => self::image( $location, $meta ),

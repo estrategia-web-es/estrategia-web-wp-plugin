@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
  * The trap (measured 26-11-2026, WP 7.1.4): core's
  * build_query_vars_from_query_block() only copies the block's postType
  * into the query when is_post_type_viewable() says yes. A type declared
- * «public»: false (Llar d'Estels' locations: no /seus/<x>/ pages) is not
+ * «public»: false (a client site's locations: no /seus/<x>/ pages) is not
  * viewable, so the Query Loop silently lists POSTS instead — no error, the
  * editor (REST) shows the right items and the site the wrong ones.
  *

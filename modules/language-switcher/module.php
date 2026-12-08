@@ -13,7 +13,7 @@
  * Tests: tests/language-switcher.test.mjs (the served markup) and
  * tests/language-switcher-browser.test.mjs (opening and closing), against
  * the plugin's WordPress with real WPML (tests/run.mjs, «WPML»). They came
- * from Lavandería on 25-10-2026.
+ * from a client site on 25-10-2026.
  */
 
 namespace EstrategiaWeb\LanguageSwitcher;

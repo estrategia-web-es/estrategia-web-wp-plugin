@@ -36,7 +36,7 @@ defined( 'ABSPATH' ) || exit;
  * source: <child theme>/content-types/*.json and any folder added with the
  * filter estrategia_web_content_types_dirs. Why they stay, and what wins when
  * a name is in both: class-loader.php. First site with files:
- * Gastronòmicament (restaurant, recipe, product, winery).
+ * a client site (restaurant, recipe, product, winery).
  *
  * THE SCHEMA, in short (the full list: content-types.schema.json, which is
  * also what the code editor uses for autocomplete — put
@@ -79,14 +79,14 @@ defined( 'ABSPATH' ) || exit;
  *   text: includes/class-hours.php), time (HH:MM), repeater (a list of rows,
  *   each with its subfields — text, textarea, number, date, time, select,
  *   url, email, tel —, JSON text, a list in REST: includes/class-repeater.php,
- *   example examples/llest_esquela.json). Labels, help and option labels are a string or an object
+ *   example examples/demo_esquela.json). Labels, help and option labels are a string or an object
  *   locale → string ({"ca": "…", "es": "…", "en": "…"}).
- *   The REPEATER (24-11-2026, for Llar d'Estels' funeral notices: the acts
+ *   The REPEATER (24-11-2026, for a client site's obituary notices: the acts
  *   of each one) is ONE level: no repeater, image or relation inside a row.
  *   The boundary, with a name: a recipe's ingredients still go as blocks in
  *   the content — a repeater is for rows of DATA a template shows the same
  *   way every time (an act's day, time and place), not for text a person
- *   lays out. Example: examples/gment_restaurant.json.
+ *   lays out. Example: examples/demo_restaurant.json.
  *   gallery and group (issue #36) READ AND WRITE what ACF Pro stored,
  *   without migrating it. gallery: several images in order, an array of ID
  *   strings in ONE meta (includes/class-gallery.php). group: subfields shown
@@ -112,7 +112,7 @@ defined( 'ABSPATH' ) || exit;
  * collisions are still checked: a name another active plugin already
  * registers is not registered again (Registrar: post_type_exists /
  * taxonomy_exists), and two files cannot declare the same name
- * (Schema::check_all). Case: gastronomicament.cat leaves ACF Pro — restaurant,
+ * (Schema::check_all). Case: a client site leaves ACF Pro — restaurant,
  * recepta, alimentacio, vinicola, its taxonomies (localitat, especialitat…)
  * and the meta its theme reads directly (direccio, telefon, web, horari…).
  * Not for new sites: there, use the prefix.
@@ -170,10 +170,10 @@ defined( 'ABSPATH' ) || exit;
  * stored, incomplete, the translation's merge, a row's format, the REST
  * schema), and its lines in schema, format, wpml and constructor-model; the
  * REST list in register.test.mjs and the meta box's form in
- * classic-required.test.mjs (level 2, gment_winery's «visits»); the sidebar
+ * classic-required.test.mjs (level 2, demo_winery's «visits»); the sidebar
  * panel and the box's buttons in the browser scenario 16-ct-editor-panel.
  * 2.0.0: level 1 location-data.test.mjs (the derived texts and the
- * migration's parsers, with Lavandería's strings); level 2
+ * migration's parsers, with a client site's strings); level 2
  * location-migration.test.mjs (a 1.7.0 site migrated) and
  * location-box.test.mjs (the main-area meta box and its save).
  *
@@ -242,17 +242,17 @@ defined( 'ABSPATH' ) || exit;
  *
  * - THE TRAPS:
  *   · WordPress cuts a post type at 20 characters WITHOUT an error (and a
- *     taxonomy at 32): «gment_restaurant_bar» (20) fits; «gment_restaurant_menu»
+ *     taxonomy at 32): «demo_restaurant_bar» (20) fits; «demo_restaurant_menu»
  *     (21) would register a different name from the one in the file. The
  *     validator refuses it instead. The prefix counts: every letter it has
  *     is one less for the name.
  *   · A file with ONE error is not registered at all. Never half a type:
  *     a type without its required field, or with a field typed differently,
  *     would write data that the fixed file then reads wrong.
- *   · The example prefix: «gmt_» was the obvious one for Gastronòmicament
- *     and buscar-colisiones found it in 2,804 plugins (WordPress's own
- *     'gmt_offset' option and friends). «gment_» (David, 15-10-2026): 0.
- *     «gmct_», the first example, also had 0 but did not read as the brand.
+ *   · The example prefix: the obvious short abbreviation of a client's
+ *     name (as «gmt_» was) is taken: buscar-colisiones found it in 2,804 plugins (WordPress's own
+ *     'gmt_offset' option and friends). «demo_» (David, 15-10-2026): 0.
+ *     A prefix that is a client's initials also had 0 but did not read as a neutral example.
  *     Check before choosing.
  *   · WPML does not read the config until an admin screen of its list opens
  *     (class-wpml.php): on a fresh test site, open /wp-admin/plugins.php

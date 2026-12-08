@@ -25,11 +25,11 @@
 // expected value changed (the 21-character type, the blank address, the
 // label that is not an image, the permalink under /restaurants/, the rules
 // switched off): all five red; restored, green.
-// Seen red (24-11-2026, the repeater on llest_esquela): with the meta's
+// Seen red (24-11-2026, the repeater on demo_esquela): with the meta's
 // prepare_callback giving the stored value as it is, «repeater» failed (the
 // JSON text instead of the list); restored, green.
 // Seen red (25-11-2026, the «private» field): without Registrar::hide_private()
-// registered, the anonymous request got {"llest_correu_familia":
+// registered, the anonymous request got {"demo_correu_familia":
 // "familia@example.com"}; restored, green.
 import { test, describe, before, after } from "node:test";
 import assert from "node:assert/strict";
@@ -51,51 +51,51 @@ before(async () => {
   await Promise.all([testApi("/setup", { method: "POST", body: { options: { estrategia_web_ct_test: 1 } } }), credentials()]);
   state = await ct("/state"); // This request registers the new definitions and flushes (hash changed) before answering.
 });
-// What reset() does not undo: the theme files switched on (off also deletes the gment_ posts).
+// What reset() does not undo: the theme files switched on (off also deletes the demo_ posts).
 after(() => ct("/setup", { method: "POST", body: { on: false } }));
 
 test("the valid files are registered; the broken ones are not, and their errors are listed", () => {
   assert.equal(state.module, true, "module loaded");
-  assert.deepEqual(state.registered.sort(), ["gment_cuisine", "gment_restaurant", "gment_wine", "gment_winery", "llest_esquela"]);
-  assert.deepEqual(state.taxonomy.sort(), ["gment_restaurant", "gment_wine"], "the cuisine taxonomy is shared by reference");
-  const long = state.errors["gment_too_long.json"].join(" | ");
+  assert.deepEqual(state.registered.sort(), ["demo_cuisine", "demo_esquela", "demo_restaurant", "demo_wine", "demo_winery"]);
+  assert.deepEqual(state.taxonomy.sort(), ["demo_restaurant", "demo_wine"], "the cuisine taxonomy is shared by reference");
+  const long = state.errors["demo_too_long.json"].join(" | ");
   // In Spanish: the site under test speaks es_ES, and the errors are translated (languages/).
-  assert.match(long, /name «gment_restaurant_menu» pasa de 20 caracteres \(21\)/);
+  assert.match(long, /name «demo_restaurant_menu» pasa de 20 caracteres \(21\)/);
   assert.match(long, /Clave desconocida «fields\[1\]\.requird»/);
-  assert.match(state.errors["gment_not_json.json"].join(" "), /No es un JSON válido/);
-  assert.equal(state.errors["gment_restaurant.json"], undefined);
+  assert.match(state.errors["demo_not_json.json"].join(" "), /No es un JSON válido/);
+  assert.equal(state.errors["demo_restaurant.json"], undefined);
 });
 
 // Two tracks at once (the test WordPress answers two requests at a time): they use different restaurants.
 describe("two tracks at once", { concurrency: true }, () => {
   describe("a restaurant and a wine through REST", { concurrency: 1 }, () => {
     test("the type in REST, with the labels of the site language and its fields labelled for Block Bindings", async () => {
-      const [t, menu] = await batch({ path: "/wp/v2/types/gment_restaurant" }, { path: "/wp/v2/types/gment_restaurant_menu" });
+      const [t, menu] = await batch({ path: "/wp/v2/types/demo_restaurant" }, { path: "/wp/v2/types/demo_restaurant_menu" });
       assert.equal(t.status, 200, t.text);
       assert.equal(t.json.name, "Restaurantes");
-      assert.equal(t.json.rest_base, "gment_restaurant");
-      assert.ok(t.json.taxonomies.includes("gment_cuisine"));
+      assert.equal(t.json.rest_base, "demo_restaurant");
+      assert.ok(t.json.taxonomies.includes("demo_cuisine"));
       assert.equal(menu.status, 404, "the 21-character type does not exist, not even cut");
-      const meta = state.meta.gment_restaurant;
-      assert.deepEqual(meta.gment_phone, { type: "string", label: "Teléfono", default: "", rest: true });
-      assert.deepEqual(meta.gment_price_range, { type: "string", label: "Precio", default: "€€", rest: true });
-      assert.deepEqual(state.meta.gment_wine.gment_vintage, { type: "integer", label: "Vintage", default: 0, rest: true });
-      assert.equal(state.meta.gment_wine.gment_alcohol.type, "number");
-      assert.equal(state.meta.gment_wine.gment_organic.type, "boolean");
+      const meta = state.meta.demo_restaurant;
+      assert.deepEqual(meta.demo_phone, { type: "string", label: "Teléfono", default: "", rest: true });
+      assert.deepEqual(meta.demo_price_range, { type: "string", label: "Precio", default: "€€", rest: true });
+      assert.deepEqual(state.meta.demo_wine.demo_vintage, { type: "integer", label: "Vintage", default: 0, rest: true });
+      assert.equal(state.meta.demo_wine.demo_alcohol.type, "number");
+      assert.equal(state.meta.demo_wine.demo_organic.type, "boolean");
     });
 
     test("a required field empty on publish: 400 with the field's name; a draft may be incomplete", async () => {
       const [refused, draft] = await batch(
-        post("/gment_restaurant", { title: "Ca n'Andreu", status: "publish", meta: { gment_phone: "971 00 00 00" } }),
-        post("/gment_restaurant", { title: "Ca n'Andreu", status: "draft" })
+        post("/demo_restaurant", { title: "Ca n'Andreu", status: "publish", meta: { demo_phone: "971 00 00 00" } }),
+        post("/demo_restaurant", { title: "Ca n'Andreu", status: "draft" })
       );
       assert.equal(refused.status, 400, refused.text);
       assert.equal(refused.json.code, "estrategia_web_required_fields");
       assert.match(refused.json.message, /Dirección/);
       assert.equal(draft.status, 201, draft.text);
       const [blank, ok] = await batch(
-        post(`/gment_restaurant/${draft.json.id}`, { status: "publish", meta: { gment_address: "   " } }),
-        post(`/gment_restaurant/${draft.json.id}`, { status: "publish", slug: "ca-nandreu", meta: { gment_address: "Carrer Major, 1\nPalma" } })
+        post(`/demo_restaurant/${draft.json.id}`, { status: "publish", meta: { demo_address: "   " } }),
+        post(`/demo_restaurant/${draft.json.id}`, { status: "publish", slug: "ca-nandreu", meta: { demo_address: "Carrer Major, 1\nPalma" } })
       );
       assert.equal(blank.status, 400, "only spaces is empty once sanitized");
       assert.equal(ok.status, 200, ok.text);
@@ -106,50 +106,50 @@ describe("two tracks at once", { concurrency: true }, () => {
       // The uploads are real multipart requests; the rest, one batch.
       const [[r, page, missing], pic, text] = await Promise.all([
         batch(
-          post(`/gment_restaurant/${restaurant.id}`, { meta: { gment_phone: "+34 971 (00) 00-00 <b>ext</b>", gment_price_range: "€€€€", gment_website: "javascript:alert(1)" } }),
+          post(`/demo_restaurant/${restaurant.id}`, { meta: { demo_phone: "+34 971 (00) 00-00 <b>ext</b>", demo_price_range: "€€€€", demo_website: "javascript:alert(1)" } }),
           post("/pages", { title: "Not a restaurant", status: "publish" }),
-          post("/gment_wine", { title: "No vintage", status: "publish" })
+          post("/demo_wine", { title: "No vintage", status: "publish" })
         ),
         upload("label.png", "image/png", png()),
         upload("notes.txt", "text/plain", "hello"),
       ]);
       assert.equal(r.status, 200, r.text);
-      assert.equal(r.json.meta.gment_phone, "+34 971 (00) 00-00");
-      assert.equal(r.json.meta.gment_price_range, "€€", "not an option: the default");
-      assert.equal(r.json.meta.gment_website, "");
-      assert.equal(r.json.meta.gment_address, "Carrer Major, 1\nPalma", "textarea keeps the line break");
+      assert.equal(r.json.meta.demo_phone, "+34 971 (00) 00-00");
+      assert.equal(r.json.meta.demo_price_range, "€€", "not an option: the default");
+      assert.equal(r.json.meta.demo_website, "");
+      assert.equal(r.json.meta.demo_address, "Carrer Major, 1\nPalma", "textarea keeps the line break");
       assert.equal(missing.status, 400, "the integer required field at 0 is empty");
 
       const [w, wrong] = await batch(
-        post("/gment_wine", {
+        post("/demo_wine", {
           title: "Anima Negra",
           status: "publish",
-          meta: { gment_vintage: 1850, gment_alcohol: 13.5, gment_contact: "not an email", gment_label: pic.json.id, gment_released: "2026-02-30", gment_organic: true, gment_winery: restaurant.id, gment_tasting: "<script>x</script>Fruity" },
+          meta: { demo_vintage: 1850, demo_alcohol: 13.5, demo_contact: "not an email", demo_label: pic.json.id, demo_released: "2026-02-30", demo_organic: true, demo_winery: restaurant.id, demo_tasting: "<script>x</script>Fruity" },
         }),
-        post("/gment_wine", { title: "Wrong ones", status: "publish", meta: { gment_vintage: 2000, gment_winery: page.json.id, gment_label: text.status === 201 ? text.json.id : 999999, gment_released: "2026-10-15" } })
+        post("/demo_wine", { title: "Wrong ones", status: "publish", meta: { demo_vintage: 2000, demo_winery: page.json.id, demo_label: text.status === 201 ? text.json.id : 999999, demo_released: "2026-10-15" } })
       );
       assert.equal(w.status, 201, w.text);
-      assert.equal(w.json.meta.gment_vintage, 1900, "clamped to min");
-      assert.equal(w.json.meta.gment_alcohol, 13.5);
-      assert.equal(w.json.meta.gment_contact, "");
-      assert.equal(w.json.meta.gment_label, pic.json.id);
-      assert.equal(w.json.meta.gment_released, "", "30 February is not a date");
-      assert.equal(w.json.meta.gment_organic, true);
-      assert.equal(w.json.meta.gment_winery, restaurant.id);
-      assert.equal(w.json.meta.gment_tasting, "Fruity");
+      assert.equal(w.json.meta.demo_vintage, 1900, "clamped to min");
+      assert.equal(w.json.meta.demo_alcohol, 13.5);
+      assert.equal(w.json.meta.demo_contact, "");
+      assert.equal(w.json.meta.demo_label, pic.json.id);
+      assert.equal(w.json.meta.demo_released, "", "30 February is not a date");
+      assert.equal(w.json.meta.demo_organic, true);
+      assert.equal(w.json.meta.demo_winery, restaurant.id);
+      assert.equal(w.json.meta.demo_tasting, "Fruity");
       assert.equal(wrong.status, 201, wrong.text);
-      assert.equal(wrong.json.meta.gment_winery, 0, "a page is not a restaurant");
-      assert.equal(wrong.json.meta.gment_label, 0, "not an image");
-      assert.equal(wrong.json.meta.gment_released, "2026-10-15");
+      assert.equal(wrong.json.meta.demo_winery, 0, "a page is not a restaurant");
+      assert.equal(wrong.json.meta.demo_label, 0, "not an image");
+      assert.equal(wrong.json.meta.demo_released, "2026-10-15");
     });
 
-    test("repeater (examples/llest_esquela.json, the acts of a funeral notice): REST takes and gives a LIST with its schema, sanitized subfield by subfield; a row without its required day stops a publish", async () => {
+    test("repeater (examples/demo_esquela.json, the acts of a funeral notice): REST takes and gives a LIST with its schema, sanitized subfield by subfield; a row without its required day stops a publish", async () => {
       const [made, incomplete, options] = await batch(
-        post("/llest_esquela", {
+        post("/demo_esquela", {
           title: "Joan Ferrer Pons",
           status: "draft", // A draft may be incomplete: «Ball» empties the third row's required tipus.
           meta: {
-            llest_actes: [
+            demo_actes: [
               { tipus: "Funeral", dia: "2026-11-25", hora: "17:00", fins: "", lloc: 'Parròquia de "Sant Miquel"', extra: "unknown key" },
               {},
               { tipus: "Vetlla", dia: "2026-11-24", hora: "9:30", lloc: "<b>Tanatori</b> Son Valentí" },
@@ -157,11 +157,11 @@ describe("two tracks at once", { concurrency: true }, () => {
             ],
           },
         }),
-        post("/llest_esquela", { title: "Sense dia", status: "publish", meta: { llest_actes: [{ tipus: "Missa", hora: "10:00" }] } }),
-        { method: "OPTIONS", path: "/wp/v2/llest_esquela" }
+        post("/demo_esquela", { title: "Sense dia", status: "publish", meta: { demo_actes: [{ tipus: "Missa", hora: "10:00" }] } }),
+        { method: "OPTIONS", path: "/wp/v2/demo_esquela" }
       );
       assert.equal(made.status, 201, made.text);
-      assert.deepEqual(made.json.meta.llest_actes, [
+      assert.deepEqual(made.json.meta.demo_actes, [
         { tipus: "Funeral", dia: "2026-11-25", hora: "17:00", lloc: 'Parròquia de "Sant Miquel"' },
         { tipus: "Vetlla", dia: "2026-11-24", lloc: "Tanatori Son Valentí" },
         { dia: "2026-11-26" },
@@ -169,24 +169,24 @@ describe("two tracks at once", { concurrency: true }, () => {
       assert.equal(incomplete.status, 400, incomplete.text);
       assert.equal(incomplete.json.code, "estrategia_web_required_fields");
       assert.match(incomplete.json.message, /Actos/, "the field's name in the site language");
-      const schema = options.json.schema.properties.meta.properties.llest_actes;
+      const schema = options.json.schema.properties.meta.properties.demo_actes;
       assert.equal(schema.type, "array", JSON.stringify(schema));
       assert.equal(schema.items.type, "object");
       assert.equal(schema.items.properties.hora.type, "string");
       // Stored: ONE meta, the JSON text (Unicode as it is), and the quote's backslash survived.
       const raw = await ct(`/location-meta?id=${made.json.id}`);
-      assert.equal(raw.llest_actes, '[{"tipus":"Funeral","dia":"2026-11-25","hora":"17:00","lloc":"Parròquia de \\"Sant Miquel\\""},{"tipus":"Vetlla","dia":"2026-11-24","lloc":"Tanatori Son Valentí"},{"dia":"2026-11-26"}]');
+      assert.equal(raw.demo_actes, '[{"tipus":"Funeral","dia":"2026-11-25","hora":"17:00","lloc":"Parròquia de \\"Sant Miquel\\""},{"tipus":"Vetlla","dia":"2026-11-24","lloc":"Tanatori Son Valentí"},{"dia":"2026-11-26"}]');
     });
 
     test("a «private» field (the family's email of the obituary): the editor reads and saves it through REST; an anonymous visitor does not get it", async () => {
-      const [made] = await batch(post("/llest_esquela", { title: "Maria Pons Vich", status: "publish", meta: { llest_correu_familia: "familia@example.com" } }));
+      const [made] = await batch(post("/demo_esquela", { title: "Maria Pons Vich", status: "publish", meta: { demo_correu_familia: "familia@example.com" } }));
       assert.equal(made.status, 201, made.text);
-      assert.equal(made.json.meta.llest_correu_familia, "familia@example.com", "who can edit sees it (and the panel can save it)");
-      const anon = await fetch(`${BASE}/wp-json/wp/v2/llest_esquela/${made.json.id}`);
+      assert.equal(made.json.meta.demo_correu_familia, "familia@example.com", "who can edit sees it (and the panel can save it)");
+      const anon = await fetch(`${BASE}/wp-json/wp/v2/demo_esquela/${made.json.id}`);
       assert.equal(anon.status, 200);
       const meta = (await anon.json()).meta;
-      assert.ok(!("llest_correu_familia" in meta), "anonymous: the private field is out: " + JSON.stringify(meta));
-      assert.ok("llest_actes" in meta, "anonymous: the other fields are still there");
+      assert.ok(!("demo_correu_familia" in meta), "anonymous: the private field is out: " + JSON.stringify(meta));
+      assert.ok("demo_actes" in meta, "anonymous: the other fields are still there");
     });
   });
 
@@ -198,9 +198,9 @@ describe("two tracks at once", { concurrency: true }, () => {
       assert.ok(!state.rules.some((r) => r.startsWith("restaurants/") || r.startsWith("cuina/")), "no rules for the other languages' slugs");
       assert.ok(state.rules.some((r) => r.startsWith("bodegas/")), "the fixture without a plain string either: bodegas");
       // A restaurant of its own (the other track has «Ca n'Andreu»), with its cuisine from the start.
-      const [term] = await batch(post("/gment_cuisine", { name: "Mallorquina", slug: "mallorquina" }));
+      const [term] = await batch(post("/demo_cuisine", { name: "Mallorquina", slug: "mallorquina" }));
       assert.equal(term.status, 201, term.text);
-      const [r] = await batch(post("/gment_restaurant", { title: "Es Racó", slug: "es-raco", status: "publish", gment_cuisine: [term.json.id], meta: { gment_address: "Plaça Major, 3" } }));
+      const [r] = await batch(post("/demo_restaurant", { title: "Es Racó", slug: "es-raco", status: "publish", demo_cuisine: [term.json.id], meta: { demo_address: "Plaça Major, 3" } }));
       assert.equal(r.status, 201, r.text);
       assert.equal(r.json.link, BASE + "/restaurantes/es-raco/", "the permalink agrees with the rules");
       const [single, archive, catalan, taxonomy] = await Promise.all([

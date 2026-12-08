@@ -12,7 +12,7 @@
 	 * (its height comes from aspect-ratio and its width), so in that
 	 * measurement width 0 → height 0: the map was left at 2 px (just the
 	 * border) with everything inside cut off.
-	 * Caught by the Lavandería height comparison on 03-10-2026
+	 * Caught by the client-site height comparison on 03-10-2026
 	 * (Autoservicio 14 % shorter). 0.3.1 tried flex:none and it did not
 	 * work: the problem was not shrinking but the width of the measurement.
 	 * See tests/map.test.mjs, step 1.

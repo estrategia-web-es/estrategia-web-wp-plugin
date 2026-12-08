@@ -2,7 +2,7 @@
 /**
  * The pure part of the newsletter module: no WordPress, no HTTP. Everything
  * here is tested at level 1 with the machine's PHP (tests/php/pure.php),
- * including the build of Gastronòmicament's real 04-09-2026 butlletí from
+ * including the build of a client site's real 04-09-2026 butlletí from
  * its templates (tests/fixtures/).
  *
  *   excerpt( text )                 the lead: 16 words and «…»
@@ -32,7 +32,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class Rules {
 
-	/** Words of the lead (Gastronòmicament, measured 27-08-2026). */
+	/** Words of the lead (a client site, measured 27-08-2026). */
 	public const WORDS = 16;
 
 	/** Where the blocks go in the email template. */
@@ -87,7 +87,7 @@ final class Rules {
 
 	/**
 	 * The photo of a block: Outlook does not paint WebP, and since 01-11-2026
-	 * Gastronòmicament stores WebP (webp module). The JPEG is usually still on
+	 * A client site stores WebP (webp module). The JPEG is usually still on
 	 * disk: each size converted after upload keeps its .jpg with the same
 	 * name; a photo uploaded already as WebP keeps only its original
 	 * (original_image).

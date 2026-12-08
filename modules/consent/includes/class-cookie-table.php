@@ -65,7 +65,7 @@ final class Cookie_Table {
 	/**
 	 * Registers a row's free texts in WPML (when it is saved), in the site's
 	 * DEFAULT language. Without it WPML assumes English (the same trap as the
-	 * forms, Language::register_string): on Gastronòmicament, Catalan by
+	 * forms, Language::register_string): on a client site, Catalan by
 	 * default, the texts were registered as English and /en/cookie-policy
 	 * showed the Catalan text, with no error (31-10-2026).
 	 */

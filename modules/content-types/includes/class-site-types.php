@@ -24,7 +24,7 @@ defined( 'ABSPATH' ) || exit;
  *    estrategia_web_site_rewrite_slug filter, or the old gettext slug, which
  *    is the template's in that language) and, for every other WPML language,
  *    what WPML serves now (its slug translation if there is one; if not, the
- *    same slug — Lavandería: /en/sedes/, never /en/locations/).
+ *    same slug — a client site: /en/sedes/, never /en/locations/).
  *    Done when the option estrategia_web_content_types_site_types exists.
  *
  * 2. «enabled_types» KEEPS WORKING as a switch (changed()), so content loads
@@ -38,7 +38,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * 3. «rewrite_slugs» KEEPS WORKING too, for the SITE language: a key that
  *    changes there sets that language's slug of the definition made from the
- *    template (Lavandería's content load sends {"client": "cliente"}: the
+ *    template (a client site's content load sends {"client": "cliente"}: the
  *    /clientes/ page is its own); emptied, back to the template's slug in
  *    that language. No 301s here (the old option never made any). A slug
  *    edited in the panel afterwards wins until the option changes again.
@@ -132,7 +132,7 @@ final class Site_Types {
 			}
 		}
 		// «rewrite_slugs» that changes moves the site language's slug of the definition made from
-		// that template (the old option's behaviour: Lavandería's {"client": "cliente"}). Emptied:
+		// that template (the old option's behaviour: a client site's {"client": "cliente"}). Emptied:
 		// back to the template's slug in that language (the old gettext one).
 		$old_slugs = self::fixed_slugs( $old );
 		$new_slugs = self::fixed_slugs( $new );

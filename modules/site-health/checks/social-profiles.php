@@ -15,7 +15,7 @@
  * knowing. A profile typed only in the theme's footer (a plain link) is not
  * seen: it is not in sameAs either, which is the point.
  *
- * Real case: one of the findings of the Llar d'Estels audit (25-26/11/2026):
+ * Real case: one of the findings of a client site audit (25-26/11/2026):
  * the schema's sameAs was empty.
  *
  * The trap: the old fixed fields of Company details (social.facebook…) are

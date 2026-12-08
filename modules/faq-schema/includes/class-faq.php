@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class Faq {
 
-	/** The accordion styles that are a FAQ: Lavandería's «faq» and the parent's «faq-list». */
+	/** The accordion styles that are a FAQ: a client site's «faq» and the parent's «faq-list». */
 	public const STYLE = '/(^|\s)is-style-faq(-list)?(\s|$)/';
 
 	/** HTML Google accepts in Answer.text. */

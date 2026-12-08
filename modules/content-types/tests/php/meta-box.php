@@ -3,8 +3,8 @@
  * Called by tests/meta-box.test.mjs with the machine's PHP (no WordPress):
  * runs Fields_Panel::save_meta_box() — the classic meta box's save, the same
  * for the classic screen and the main-area box — with the real Loader
- * reading examples/ (gment_restaurant: a textarea, a tel, a select and a url;
- * llest_esquela: the repeater). Output JSON on stdout: what was stored.
+ * reading examples/ (demo_restaurant: a textarea, a tel, a select and a url;
+ * demo_esquela: the repeater). Output JSON on stdout: what was stored.
  *
  *     php meta-box.php    stdin: {type, post: {field: value, …}}  → {field: stored, …}
  *

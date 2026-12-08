@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
  * content. Created and edited in «Estrategia Web → Content types» (the
  * editor, assets/constructor.js) through the REST route of class-rest.php,
  * loaded into a new site from its repo's content/ and brought back to the
- * repo by the site's own scripts (Lavandería: content/semilla/cargar.mjs and
+ * repo by the site's own scripts (a client site: content/semilla/cargar.mjs and
  * despliegue/bajar-contenido.mjs). David, 17-10-2026: «para mí es dato: un
  * JSON en content».
  *
@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
  *   be taken back to yesterday's without a backup.
  * - ONE ROW PER TYPE: two people editing two types never overwrite each
  *   other (one option would be the whole array, last save wins), and the
- *   content loads protect each one by its own fingerprint (Lavandería's
+ *   content loads protect each one by its own fingerprint (a client site's
  *   _semilla_huella meta works on any post: title, content, status).
  * - EXPORT: Tools › Export carries them (can_export) with the site's
  *   content, where they belong.

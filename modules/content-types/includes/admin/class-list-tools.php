@@ -24,7 +24,7 @@
  *   modules/content-types/tests/admin-list.test.mjs (level 2).
  * - Criterion: what helps someone FIND an entry among hundreds (the header
  *   of includes/admin/class-admin-list.php).
- * - Edge case, by name: gment_cuisine, one taxonomy shared by restaurants and
+ * - Edge case, by name: demo_cuisine, one taxonomy shared by restaurants and
  *   wines (the theme files of the tests). Its dropdown shows on both lists,
  *   without counts (Admin_List says why).
  * - The trap: the types are known at init 5 (Registrar::register()), so this

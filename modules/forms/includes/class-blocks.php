@@ -220,7 +220,7 @@ final class Blocks {
 	 *   pattern gets the pattern's «pattern/overrides» (core/block PROVIDES it
 	 *   to its inner blocks since 7.x, it is no longer a global filter), and
 	 *   the dropdown's per-page preselection (class-preselect.php, source 3)
-	 *   keeps working. Lavandería's quote form lives exactly like that.
+	 *   keeps working. A client site's quote form lives exactly like that.
 	 * - The Interactivity API, the snapshot (Definitions, post_id = the page
 	 *   being viewed), the token, the honeypot, the no-JS return: all of it
 	 *   is render_form(), untouched.
@@ -541,7 +541,7 @@ final class Blocks {
 	 * - {text|url}   links to that url. There can be several in the same
 	 *                sentence: «la {protección de datos|/proteccion/} y {Sus
 	 *                datos seguros|/sus-datos/}». Born on 06-10-2026 at
-	 *                Lavandería, which named two pages and got a single link
+	 *                a client site, which named two pages and got a single link
 	 *                spanning both.
 	 *
 	 * A url that esc_url() leaves empty (javascript:, data:…) is not linked:

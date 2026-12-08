@@ -12,7 +12,7 @@
  * Seen red (16-10-2026, bindings): with format() returning the stored meta as
  * it is. Seen red (29-10-2026) with the price label in the canvas and the
  * stored alcohol expected otherwise; restored, green.
- * The repeater (24-11-2026): an esquela (examples/llest_esquela.json) in the
+ * The repeater (24-11-2026): an esquela (examples/demo_esquela.json) in the
  * sidebar panel and a winery's visits in the classic meta box. Seen red with
  * the panel's Move up leaving the row where it was (the scenario's wait for
  * «Vetlla» first never held); and, for real on its first run, the box's
@@ -46,8 +46,8 @@ test( 'bindings: the source is registered with its label, is not editable from t
 	assert.equal( source.label, 'Campo de contenido' );
 	assert.ok( source.context.includes( 'postId' ) && source.context.includes( 'postType' ), 'uses the Query context' );
 	assert.equal( source.editable, false );
-	assert.ok( source.wine.includes( 'gment_winery:string' ) && source.wine.includes( 'gment_organic:string' ), source.wine.join( ', ' ) );
-	assert.ok( source.wine.includes( 'gment_label:number' ), 'image (and relation) also as number, for core/image\'s id' );
+	assert.ok( source.wine.includes( 'demo_winery:string' ) && source.wine.includes( 'demo_organic:string' ), source.wine.join( ', ' ) );
+	assert.ok( source.wine.includes( 'demo_label:number' ), 'image (and relation) also as number, for core/image\'s id' );
 	assert.deepEqual( source.page, [], 'a page has no fields of ours: the source is not offered' );
 } );
 
@@ -61,19 +61,19 @@ test( 'restaurant: the panel shows the JSON\'s fields in the site language, and 
 	assert.deepEqual( p.priceOptions, [ '€ — económico', '€€ — medio', '€€€ — alto' ], 'es labels, no «None» (it has a default)' );
 	const { post } = v( 'restaurant' );
 	assert.equal( post.status, 'publish' );
-	assert.equal( post.meta.gment_phone, '971 12 34 56' );
-	assert.equal( post.meta.gment_price_range, '€€€' );
-	assert.equal( post.meta.gment_website, 'https://esraco.example' );
+	assert.equal( post.meta.demo_phone, '971 12 34 56' );
+	assert.equal( post.meta.demo_price_range, '€€€' );
+	assert.equal( post.meta.demo_website, 'https://esraco.example' );
 } );
 
 test( 'wine: number, boolean, date and relation travel with their types, and an emptied number as null', () => {
 	const { post } = v( 'wine' );
 	assert.equal( post.status, 'publish', JSON.stringify( post ).slice( 0, 300 ) );
-	assert.equal( post.meta.gment_vintage, 2019 );
-	assert.equal( post.meta.gment_alcohol, 14.5 );
-	assert.equal( post.meta.gment_released, '2021-03-01' );
-	assert.equal( post.meta.gment_organic, true );
-	assert.equal( post.meta.gment_winery, setup.vars.made[ 0 ].json.id );
+	assert.equal( post.meta.demo_vintage, 2019 );
+	assert.equal( post.meta.demo_alcohol, 14.5 );
+	assert.equal( post.meta.demo_released, '2021-03-01' );
+	assert.equal( post.meta.demo_organic, true );
+	assert.equal( post.meta.demo_winery, setup.vars.made[ 0 ].json.id );
 	const emptied = v( 'emptied' );
 	assert.equal( emptied.dirty, false, 'saved without errors' );
 	// Read from REST: the editor keeps its own copy of a deleted meta key.
@@ -85,7 +85,7 @@ test( 'no JavaScript errors in the editor', () => {
 	assert.deepEqual( errors, [], errors.join( '\n' ) );
 } );
 
-// The repeater (24-11-2026): llest_esquela's acts (examples/) in the sidebar panel, and gment_winery's
+// The repeater (24-11-2026): demo_esquela's acts (examples/) in the sidebar panel, and demo_winery's
 // visits (tests/fixtures/valid/) in the classic screen's meta box. The site speaks es_ES.
 test( 'repeater in the sidebar panel: a row per act with its labelled subfields, Add / Move up / Move down / Remove with the row in their names, focus following the row', () => {
 	const empty = v( 'repeater-empty' );
@@ -117,7 +117,7 @@ test( 'repeater in the meta box (fields-box.js): the spare row becomes the templ
 	assert.equal( start.add, 'Añadir Visita' );
 	const moved = v( 'box-moved' );
 	assert.deepEqual( moved.rows.map( ( r ) => r.legend + '=' + r.day ), [ 'Visita 1=2026-12-12', 'Visita 2=2026-12-05' ] );
-	assert.deepEqual( moved.rows.map( ( r ) => r.name ), [ 'estrategia_web_ct[gment_winery_visits][2][dia]', 'estrategia_web_ct[gment_winery_visits][1][dia]' ], 'a moved row keeps its number: the order saved is the form\'s' );
+	assert.deepEqual( moved.rows.map( ( r ) => r.name ), [ 'estrategia_web_ct[demo_winery_visits][2][dia]', 'estrategia_web_ct[demo_winery_visits][1][dia]' ], 'a moved row keeps its number: the order saved is the form\'s' );
 	assert.ok( moved.rows.every( ( r ) => r.labelFor ), 'each new label points at its own input' );
 	assert.deepEqual( moved.buttons, [ 'Subir|Subir Visita 1|true', 'Bajar|Bajar Visita 1|false', 'Eliminar|Eliminar Visita 1|false' ] );
 	assert.equal( moved.focus, 'move-down:Visita 1', 'at the top its Move up is disabled: the focus goes to Move down of the same row' );

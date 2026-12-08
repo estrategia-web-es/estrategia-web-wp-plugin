@@ -49,8 +49,8 @@ defined( 'ABSPATH' ) || exit;
  *   seo-by-rank-math, wordpress-seo-premium), so RANK_MATH_VERSION does not
  *   exist yet while the modules load. owner() is only meaningful from
  *   plugins_loaded on, which is where module.php asks.
- * - Edge case, by name: Lavandería (Rank Math with Redirections on, 83
- *   rules there). With this module switched on by mistake it now does
+ * - Edge case, by name: a client site (Rank Math with Redirections on and
+ *   its own rules). With this module switched on by mistake it now does
  *   nothing and says why, instead of fighting Rank Math for the same URLs.
  * - Filter estrategia_web_redirects_owner (string, '' = nobody) for another
  *   system a site wants to give the redirects to.

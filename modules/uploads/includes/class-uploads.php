@@ -45,7 +45,7 @@ final class Uploads {
 
 	public const OPTION = 'estrategia_web_uploads';
 
-	/** The values from Lavandería's MU-plugin (12-10-2026). 2560 = WordPress' default. */
+	/** The values from a client site's MU-plugin (12-10-2026). 2560 = WordPress' default. */
 	public const DEFAULTS = array(
 		'max_mb'          => 20,
 		'threshold'       => 2560,
@@ -159,7 +159,7 @@ final class Uploads {
 		}
 		/**
 		 * Whether to delete the original upload after WordPress scaled or converted it.
-		 * (Up to 1.1.0, in Lavandería's MU-plugin: estrategia_web_subidas_borrar_original.)
+		 * (Up to 1.1.0, in a client site's MU-plugin: estrategia_web_subidas_borrar_original.)
 		 *
 		 * @param bool $delete        The «Delete the original» setting.
 		 * @param int  $attachment_id Attachment id.

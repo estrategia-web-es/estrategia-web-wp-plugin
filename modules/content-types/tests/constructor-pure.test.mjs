@@ -131,17 +131,17 @@ test("template rules: the shipped names keep their prefixes; the type name is fi
   bare.fields.push({ name: "source", type: "url", label: "Source" });
   hasError(bare, /fields\[5\]\.name “source” must start with the prefix “eweb_”/);
   const other = resolved("testimonial");
-  other.fields.push({ name: "gment_source", type: "url", label: "Source" });
+  other.fields.push({ name: "demo_source", type: "url", label: "Source" });
   hasError(other, /must start with the prefix “eweb_”/);
   const unknown = resolved("testimonial");
   unknown.template = "review";
   hasError(unknown, /there is no template “review”/);
   // Outside a template, a template's meta key gets no free pass.
-  hasError({ prefix: "gment_", name: "gment_client", labels: { singular: "C", plural: "Cs" }, fields: [{ name: "estrategia_web_client_url", type: "url", label: "Web" }] }, /“estrategia_web_client_url” must start with the prefix “gment_”/);
+  hasError({ prefix: "demo_", name: "demo_client", labels: { singular: "C", plural: "Cs" }, fields: [{ name: "estrategia_web_client_url", type: "url", label: "Web" }] }, /“estrategia_web_client_url” must start with the prefix “demo_”/);
 });
 
 test("the new field types: rating (0–5), embed, local_image; and the optional type labels", () => {
-  const def = (field) => ({ prefix: "gment_", name: "gment_review", labels: { singular: "Review", plural: "Reviews" }, fields: [{ name: "gment_x", label: "X", ...field }] });
+  const def = (field) => ({ prefix: "demo_", name: "demo_review", labels: { singular: "Review", plural: "Reviews" }, fields: [{ name: "demo_x", label: "X", ...field }] });
   assert.deepEqual(errors(def({ type: "rating", default: 3 })), []);
   hasError(def({ type: "rating", default: 6 }), /default must be a whole number from 0/);
   hasError(def({ type: "rating", default: "3" }), /default must be a whole number from 0/);
@@ -155,13 +155,13 @@ test("the new field types: rating (0–5), embed, local_image; and the optional 
   labels.labels.colour = "x";
   hasError(labels, /Unknown key “labels\.colour”/);
   const tax = def({ type: "text" });
-  tax.taxonomies = [{ name: "gment_kind", labels: { singular: "Kind", plural: "Kinds", details: "x" } }];
+  tax.taxonomies = [{ name: "demo_kind", labels: { singular: "Kind", plural: "Kinds", details: "x" } }];
   hasError(tax, /Unknown key “taxonomies\[1\]\.labels\.details”/);
 });
 
 // 22-10-2026. Seen red: with the hours branch out of Schema::check_type_rules(), the invalid default passed.
 test("the hours field type: a default must be hours as stored", () => {
-  const def = (field) => ({ prefix: "gment_", name: "gment_shop", labels: { singular: "Shop", plural: "Shops" }, fields: [{ name: "gment_h", label: "Hours", type: "hours", ...field }] });
+  const def = (field) => ({ prefix: "demo_", name: "demo_shop", labels: { singular: "Shop", plural: "Shops" }, fields: [{ name: "demo_h", label: "Hours", type: "hours", ...field }] });
   assert.deepEqual(errors(def({})), []);
   assert.deepEqual(errors(def({ default: '{"mo":["08:00-14:00"]}' })), []);
   assert.deepEqual(errors(def({ default: "" })), []);
@@ -186,7 +186,7 @@ test("new fields of a template: offered by name, put in after their template nei
   assert.deepEqual(added.fields.at(-1), own, "and so is its own field");
   assert.deepEqual(errors(added), [], "what a deploy would store validates");
   assert.deepEqual(php("missing", { def: added }).missing, [], "idempotent: nothing more to offer");
-  const plain = { prefix: "gment_", name: "gment_shop", labels: { singular: "Shop", plural: "Shops" }, fields: [] };
+  const plain = { prefix: "demo_", name: "demo_shop", labels: { singular: "Shop", plural: "Shops" }, fields: [] };
   assert.deepEqual(php("missing", { def: plain }).missing, [], "a definition without a template is offered nothing");
 });
 
@@ -201,7 +201,7 @@ test("a site's copy from before 2.0.0 (the address, hours and map texts still in
 });
 
 test("fields_box, groups and group: validated", () => {
-  const base = () => ({ prefix: "gment_", name: "gment_shop", labels: { singular: "Shop", plural: "Shops" }, fields: [{ name: "gment_phone", type: "tel", label: "Phone", group: "contact" }], groups: [{ key: "contact", label: "Contact" }] });
+  const base = () => ({ prefix: "demo_", name: "demo_shop", labels: { singular: "Shop", plural: "Shops" }, fields: [{ name: "demo_phone", type: "tel", label: "Phone", group: "contact" }], groups: [{ key: "contact", label: "Contact" }] });
   assert.deepEqual(errors({ ...base(), fields_box: "main" }), []);
   hasError({ ...base(), fields_box: "middle" }, /“fields_box” must be one of: sidebar, main/);
   const g = base();
@@ -212,7 +212,7 @@ test("fields_box, groups and group: validated", () => {
 });
 
 test("Changes: what is refused, what is warned, and the URLs that move", () => {
-  const base = { prefix: "gment_", name: "gment_restaurant", slug: "restaurants", labels: { singular: "R", plural: "Rs" }, taxonomies: [{ name: "gment_cuisine", labels: { singular: "C", plural: "Cs" } }], fields: [{ name: "gment_phone", type: "tel", label: "Phone" }, { name: "gment_seats", type: "number", label: "Seats" }] };
+  const base = { prefix: "demo_", name: "demo_restaurant", slug: "restaurants", labels: { singular: "R", plural: "Rs" }, taxonomies: [{ name: "demo_cuisine", labels: { singular: "C", plural: "Cs" } }], fields: [{ name: "demo_phone", type: "tel", label: "Phone" }, { name: "demo_seats", type: "number", label: "Seats" }] };
   const copy = () => structuredClone(base);
   const check = (change, counts = {}) => {
     const next = copy();
@@ -222,34 +222,34 @@ test("Changes: what is refused, what is warned, and the URLs that move", () => {
   assert.deepEqual(php("changes", { old: null, new: base, counts: {} }), { errors: [], warnings: [], slugs: [] }, "a new type: nothing to compare");
   assert.deepEqual(check((d) => (d.public = true)), { errors: [], warnings: [], slugs: [] }, "an explicit default is not a change (normalized)");
 
-  const renamed = check((d) => (d.name = "gment_eatery"), { entries: 3 });
-  assert.match(renamed.errors.join(" "), /“gment_restaurant” cannot change: it has 3 entries/);
-  assert.deepEqual(check((d) => (d.name = "gment_eatery"), { entries: 0 }).errors, [], "no entries: a typo being fixed");
+  const renamed = check((d) => (d.name = "demo_eatery"), { entries: 3 });
+  assert.match(renamed.errors.join(" "), /“demo_restaurant” cannot change: it has 3 entries/);
+  assert.deepEqual(check((d) => (d.name = "demo_eatery"), { entries: 0 }).errors, [], "no entries: a typo being fixed");
 
   const fields = check((d) => {
     d.fields.shift();
     d.fields[0].type = "text";
   });
   assert.equal(fields.errors.length, 0);
-  assert.match(fields.warnings.join(" "), /“gment_phone” is removed: what the entries have in it stays/);
-  assert.match(fields.warnings.join(" "), /“gment_seats” changes from number to text/);
+  assert.match(fields.warnings.join(" "), /“demo_phone” is removed: what the entries have in it stays/);
+  assert.match(fields.warnings.join(" "), /“demo_seats” changes from number to text/);
 
   const url = check((d) => {
     d.slug = "eat";
     d.taxonomies[0].slug = "kitchen";
   });
-  assert.deepEqual(url.slugs, [["type", "gment_restaurant", "restaurants", "eat", ""], ["taxonomy", "gment_cuisine", "cuisine", "kitchen", ""]]);
+  assert.deepEqual(url.slugs, [["type", "demo_restaurant", "restaurants", "eat", ""], ["taxonomy", "demo_cuisine", "cuisine", "kitchen", ""]]);
   // Per language (content-types/url): only the languages whose slug really changes.
   assert.deepEqual(check((d) => (d.slug = { es: "restaurants", en: "restaurants" })).slugs, [], "a string to the same slug in every language: nothing moves (Lavandería's migration)");
   const perLang = php("changes", { old: { ...base, slug: { es: "restaurantes", en: "restaurants" } }, new: { ...base, slug: { es: "restaurantes", en: "eateries" } }, counts: {} });
-  assert.deepEqual(perLang.slugs, [["type", "gment_restaurant", "restaurants", "eateries", "en"]]);
+  assert.deepEqual(perLang.slugs, [["type", "demo_restaurant", "restaurants", "eateries", "en"]]);
   assert.match(url.warnings.join(" "), /from \/restaurants\/ to \/eat\//);
 
-  const taxRenamed = check((d) => (d.taxonomies[0].name = "gment_kitchen"), { terms: { gment_cuisine: 4 } });
-  assert.match(taxRenamed.errors.join(" "), /“gment_cuisine” cannot be renamed to “gment_kitchen”/);
-  const taxGone = check((d) => (d.taxonomies = []), { terms: { gment_cuisine: 4 } });
+  const taxRenamed = check((d) => (d.taxonomies[0].name = "demo_kitchen"), { terms: { demo_cuisine: 4 } });
+  assert.match(taxRenamed.errors.join(" "), /“demo_cuisine” cannot be renamed to “demo_kitchen”/);
+  const taxGone = check((d) => (d.taxonomies = []), { terms: { demo_cuisine: 4 } });
   assert.deepEqual(taxGone.errors, []);
-  assert.match(taxGone.warnings.join(" "), /“gment_cuisine” is removed: its 4 terms stay/);
+  assert.match(taxGone.warnings.join(" "), /“demo_cuisine” is removed: its 4 terms stay/);
 });
 
 test("redirect paths: the old base as a whole segment, after the language prefix", () => {

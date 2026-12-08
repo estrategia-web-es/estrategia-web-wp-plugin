@@ -11,8 +11,8 @@
  * - Google Business profile (estrategia_web_location_google_profile, 2.18.0):
  *   it becomes the location's sameAs and hasMap, the link Google uses to tie
  *   the site to its Maps listing;
- * - a page: a type with public pages has its own; one WITHOUT them (Llar
- *   d'Estels, «public»: false) needs a published page tied to it (a block
+ * - a page: a type with public pages has its own; one WITHOUT them (a client
+ *   site, «public»: false) needs a published page tied to it (a block
  *   bound to its slug), or Site\Location_Pages::url() falls back to the
  *   home page and every «see this location» button goes there.
  * The first two are fields of the local-business module: they are only
@@ -24,7 +24,7 @@
  * header of modules/site/includes/class-location-pages.php). Bind the page
  * itself, or ignore this line for that location.
  *
- * Real case: the Llar d'Estels audit (25-26/11/2026): its locations (the
+ * Real case: a client site audit (25-26/11/2026): its locations (the
  * «sedes») are a type without public pages, which is what 2.18.0's tied
  * page and Google profile were made for.
  *

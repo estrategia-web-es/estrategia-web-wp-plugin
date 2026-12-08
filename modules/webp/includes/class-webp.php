@@ -7,7 +7,7 @@ defined( 'ABSPATH' ) || exit;
  * WebP (0.5.1): the sizes WordPress generates from an uploaded JPEG or PNG
  * are saved as WebP.
  *
- * Why: the Lavandería audit (2026-10-06) flagged “next-generation formats”
+ * Why: the client-site audit (2026-10-06) flagged “next-generation formats”
  * in 8 of 10 runs (up to 366 KiB on the home page): the server delivered
  * image/jpeg even when the browser accepted WebP. It lives in the plugin and
  * not in the theme because it is what gets SAVED in the media library:
@@ -38,7 +38,7 @@ defined( 'ABSPATH' ) || exit;
  * regenerating, the META switches to .webp (the main file too), but the URLs
  * stored in page content do NOT change (nobody rewrites post_content):
  * - a photo inserted with the main file's URL (foto.jpg: the “full”, or the
- *   source_url that Lavandería's content load uses for ALL of them) still
+ *   source_url that a client site's content load uses for ALL of them) still
  *   serves, because the .jpg remains as original_image, but it no longer
  *   matches the meta: WordPress gives it no srcset and the browser downloads
  *   the whole JPEG at any width. Worse than before regenerating.
@@ -47,7 +47,7 @@ defined( 'ABSPATH' ) || exit;
  *   `wp media regenerate` DELETES: broken image. With --skip-delete it does
  *   not break, but stays JPEG and without srcset.
  * The fix: after regenerating, write back into the content the URL the media
- * library now gives (in Lavandería, run its content load again, which sets
+ * library now gives (in a client site, run its content load again, which sets
  * the source_url). Tested by tests/webp.test.mjs (level 2), which imitates
  * WP-CLI's regenerate with a test route (WP-CLI is not in Playground: that
  * it behaves the same on the real server is the hypothesis to check on the
@@ -80,7 +80,7 @@ final class Webp {
 	 * Quality of the WebPs the image editor generates (0.5.4). Only
 	 * image/webp: a JPEG or PNG still saved as such does not change.
 	 *
-	 * Why 75: Lavandería's PageSpeed (2026-10-06), “improve image delivery”,
+	 * Why 75: a client site's PageSpeed (2026-10-06), “improve image delivery”,
 	 * still reported savings from more compression on the home page photos even
 	 * with the size well chosen. 75 is Google's default (cwebp); visually, on photos,
 	 * it is indistinguishable from 82 and weighs about 20 % less.
@@ -91,7 +91,7 @@ final class Webp {
 	 * Returning 0 or less keeps WordPress's.
 	 *
 	 * THE TRAP: it only applies to what is generated SINCE it is active. What
-	 * is already uploaded does not change until regenerated (in Lavandería, the
+	 * is already uploaded does not change until regenerated (in a client site, the
 	 * “webp” step of despliegue/desplegar.mjs, which does it without breaking
 	 * the content).
 	 *

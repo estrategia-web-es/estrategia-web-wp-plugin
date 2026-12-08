@@ -42,7 +42,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Rules {
 
-	/** Currencies with two decimals that a form may charge in (ISO 4217). PEN: the Peruvian sol (presupuesto de España Coopera). */
+	/** Currencies with two decimals that a form may charge in (ISO 4217). PEN: the Peruvian sol (a client's budget). */
 	public const CURRENCIES = array( 'EUR', 'USD', 'GBP', 'PEN' );
 
 	public const STATES = array( 'pending', 'paid', 'failed', 'cancelled' );
@@ -101,8 +101,8 @@ final class Rules {
 	/**
 	 * Whether a payment may go from one state to another. PAID IS FINAL: a
 	 * late «failed» or «expired» must never undo a payment the bank confirmed
-	 * (the weak spot read in Lolo Pamanes's gateway, docs/payment-gateway.md in
-	 * España Coopera). The other way round is allowed: a payment marked failed
+	 * (the weak spot read in a bank gateway's documentation, docs/payment-gateway.md in
+	 * a client's repo). The other way round is allowed: a payment marked failed
 	 * or cancelled that the bank later confirms becomes paid, because the
 	 * money arrived.
 	 */

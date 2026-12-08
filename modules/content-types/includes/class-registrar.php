@@ -157,7 +157,7 @@ final class Registrar {
 	 * Why (2.23.1): register() runs at init, so a type CREATED later in the
 	 * same request (the «tipos» phase of «wp estrategia sembrar», through the
 	 * REST route) did not exist until the next request, and on an empty
-	 * WordPress the «colecciones» phase stopped (lacasadelossmith-web,
+	 * WordPress the «colecciones» phase stopped (a client site's repo,
 	 * 03-12-2026). Sembrador calls register() again after creating them; this
 	 * keeps it from taking its own earlier types for «registered by other
 	 * code». The trap: a definition CHANGED in the same request is not

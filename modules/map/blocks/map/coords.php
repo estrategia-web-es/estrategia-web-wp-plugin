@@ -2,8 +2,8 @@
 /**
  * The map from COORDINATES (2.9.0, latitude/longitude attributes): for sites
  * whose locations are in the database as numbers, not as a Google embed
- * pasted by hand. Gastronòmicament has 736 restaurants with the old WP Geo
- * coordinates; copying 736 embeds from Google is not a job, it is a wall.
+ * pasted by hand. A client site has hundreds of restaurants with the old WP Geo
+ * coordinates; copying hundreds of embeds from Google is not a job, it is a wall.
  *
  * The URL: https://www.google.com/maps?q=LAT,LNG&hl=<lang>&z=17&output=embed.
  * It needs no API key and shows the street map with the marker, in the page's
