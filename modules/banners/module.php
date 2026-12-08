@@ -1,4 +1,9 @@
 <?php
+// The guard goes BEFORE the header comment: Plugin Check only looks at the start of the file, and with the guard after this long header it reported «missing_direct_file_access_protection» (08-12-2026).
+namespace EstrategiaWeb\Banners;
+
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Module Name: Banners
  * Description: Image or code banners by zone and dates, with daily views and clicks, and AdRotate migration.
@@ -46,10 +51,6 @@
  *
  * Personal data: none (a counter per banner and day).
  */
-
-namespace EstrategiaWeb\Banners;
-
-defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/includes/class-rules.php';
 require_once __DIR__ . '/includes/class-store.php';
