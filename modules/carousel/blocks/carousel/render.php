@@ -1,4 +1,7 @@
 <?php
+// The guard goes BEFORE the header comment: Plugin Check only looks at the first 50 lines (tests/direct-access.test.mjs).
+defined( 'ABSPATH' ) || exit;
+
 /**
  * estrategia-web/carousel — horizontally scrolling carousel.
  *
@@ -127,8 +130,6 @@
  * @var string   $content    Inner blocks HTML.
  * @var WP_Block $block      Block instance.
  */
-
-defined( 'ABSPATH' ) || exit;
 
 /*
  * Slides: each direct inner block, EXCEPT a core/query, which contributes one
