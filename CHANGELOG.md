@@ -9,6 +9,19 @@ The history of the forms up to their 1.0.0 is in
 [modules/forms/CHANGELOG.md](modules/forms/CHANGELOG.md), and that of the
 four blocks, in the theme README (armazon-wp-padre, «Versions»).
 
+## 2.29.0 — 08-12-2026 (content types: gallery and group fields; banners screen)
+
+Nothing to change on the sites.
+
+- **Migrations (#59)**: `exigir()` is now honoured, and a migration that ends
+  with a WARNING is no longer recorded as «ok».
+- **Content types (#64)**: new `gallery` and `group` field types; dates are
+  stored in `Ymd` format.
+- **Banners (#1)**: the «Bàners» menu opens one box per state instead of a
+  single list.
+- **No client names in the published code (#69)**: the code and tests that
+  ship with the plugin no longer mention any client.
+
 ## 2.28.1 — 07-12-2026 (Plugin Check: escaped exception messages)
 
 Nothing to change on the sites, and nothing changes in what the plugin does.

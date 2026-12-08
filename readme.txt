@@ -4,7 +4,7 @@ Tags: cookie consent, contact form, redirects, schema, gdpr
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 2.28.1
+Stable tag: 2.29.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -85,6 +85,12 @@ Its settings, yes. Your data (form submissions, redirects, company details) is k
 The cookie list includes an extract of the Open Cookie Database (https://github.com/jkwakman/Open-Cookie-Database), © Jan Kwakman and contributors, Apache License 2.0. Details in modules/consent/data/NOTICE.
 
 == Changelog ==
+
+= 2.29.0 =
+* Migrations: a migration that ends with a warning is no longer recorded as successful, and `exigir()` is honoured.
+* Content types: new gallery and group fields; dates are stored as Ymd.
+* Banners: the banners menu opens one box per state.
+* Client names removed from the published code.
 
 = 2.28.1 =
 * WordPress.org review rules: the error messages of the seeding command and the fake payment page are escaped at the output. No change in behaviour.
