@@ -108,7 +108,7 @@ test("group: refusals — a default, no subfields, a bad storage, a key too long
   assert.match(bad({ name: "event_dates", type: "group", label: "G", adopt: true, default: "x", fields: [sub] }), /cannot have a default/);
   assert.match(bad({ name: "event_dates", type: "group", label: "G", adopt: true }), /needs “fields”/);
   assert.match(bad({ name: "event_dates", type: "group", label: "G", adopt: true, fields: [{ ...sub, storage: "d/m/Y" }] }), /storage/);
-  assert.match(bad({ name: "event_dates", type: "group", label: "G", adopt: true, fields: [{ name: "x".repeat(30), type: "text", label: "T" }] }), /longer than 64/);
+  assert.match(bad({ name: "g".repeat(40), type: "group", label: "G", adopt: true, fields: [{ name: "x".repeat(30), type: "text", label: "T" }] }), /longer than 64/);
   assert.match(bad({ name: "demo_d", type: "date", label: "D", storage: "d/m/Y" }), /storage must be one of/);
   assert.match(bad({ name: "demo_t", type: "text", label: "T", storage: "Ymd" }), /only for fields of type “date”/);
   assert.match(bad({ name: "gallery", type: "gallery", label: "G", adopt: true, default: [] }), /cannot have a default/);
