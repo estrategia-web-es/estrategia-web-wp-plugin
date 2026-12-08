@@ -670,7 +670,7 @@ final class Sembrador {
 		}
 		// A type created now is registered now: the content-types module did it at
 		// init, so on an empty WordPress «colecciones» found no type and stopped
-		// (lacasadelossmith-web, 03-12-2026). Its register() only takes the ones it
+		// (a client site's repo, 03-12-2026). Its register() only takes the ones it
 		// has not registered yet in this request (Registrar::pending()).
 		if ( $created && class_exists( '\EstrategiaWeb\ContentTypes\Registrar' ) ) {
 			\EstrategiaWeb\ContentTypes\Registrar::register();

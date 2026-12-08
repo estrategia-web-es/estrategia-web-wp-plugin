@@ -28,7 +28,7 @@
  * link built in PHP by the theme (wp_footer, a shortcode) is not seen: same
  * fix, or it reads as «not linked».
  *
- * Real case: the Llar d'Estels audit (25-26/11/2026) — legal pages are the
+ * Real case: a client site audit (25-26/11/2026) — legal pages are the
  * first thing checked before a site goes live, and the easiest to lose in a
  * redesign (a new footer without the links).
  *

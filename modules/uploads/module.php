@@ -17,7 +17,7 @@
  * Why it ships on: it replaces what the site using it (a client site) ALREADY
  * did, and changes nothing visible on the front end. When deployed to a site
  * that already had its module list saved, it switches itself on (edge case in
- * includes/class-modules.php). WHEN IT IS PUBLISHED ON LAVANDERÍA, THE
+ * includes/class-modules.php). WHEN IT IS PUBLISHED ON A CLIENT SITE, THE
  * DEPLOYER DELETES THE MU-PLUGIN: both at once break nothing (the limit stays
  * at the lower one and the original is already gone when the second one
  * runs), but it is the same work done twice and two places to look when

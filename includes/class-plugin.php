@@ -158,11 +158,11 @@ final class Plugin {
 	 * language, a request in another language would build links that the
 	 * stored rules do not know. Measured in a local client site with real WPML
 	 * on 15-10-2026: /en/ registered `locations`, the rules said `sedes`, and
-	 * every English location permalink (/en/locations/son-oms-en/) was a 404.
+	 * every English location permalink (/en/locations/main-office-en/) was a 404.
 	 * And whoever flushes the rules from /en/ (or from an admin with the user
 	 * language in English) breaks the Spanish ones. So:
 	 * - The slug is the site language's: a client site (Spanish by default)
-	 *   /sedes/ and /en/sedes/…; Gastronòmicament (Catalan by default, four
+	 *   /sedes/ and /en/sedes/…; another client site (Catalan by default, four
 	 *   languages) the Catalan one in all four: /seus/ (languages/
 	 *   estrategia-web-ca.po, tests/catalan.test.mjs). Changing a Catalan
 	 *   slug changes their URLs, see tools/i18n.mjs.

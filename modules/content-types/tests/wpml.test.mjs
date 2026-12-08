@@ -52,8 +52,8 @@ test("relation and image with copy: WPML copies the ID of the TRANSLATED post (p
 
 test("types and taxonomies: translate=1, display-as-translated=1+1 (never 2: WPML's XSD); a referenced taxonomy is not declared twice", () => {
   assert.deepEqual(cfg["custom-types"]["custom-type"], [
+    { value: "demo_esquela", attr: { translate: "1", "display-as-translated": "1" } },
     { value: "demo_restaurant", attr: { translate: "1" } },
-    { value: "llest_esquela", attr: { translate: "1", "display-as-translated": "1" } },
     { value: "demo_wine", attr: { translate: "1", "display-as-translated": "1" } },
     { value: "eweb_content_type", attr: { translate: "0" } },
   ], "and the definitions' own post type (class-store.php), never translated");
@@ -79,8 +79,8 @@ test("no copy: «translate» fields, writes in the translation, other types", ()
   assert.deepEqual(wpml.page_same_key, [], "a page with the same key is not ours");
 });
 
-test("repeater (llest_esquela's acts): «translate» for WPML, and its subfields that are not text copied by us, row by row", () => {
-  assert.deepEqual(field("llest_actes"), [{ value: "llest_actes", attr: { action: "translate" } }], "a repeater with a text subfield is translate");
+test("repeater (demo_esquela's acts): «translate» for WPML, and its subfields that are not text copied by us, row by row", () => {
+  assert.deepEqual(field("demo_actes"), [{ value: "demo_actes", attr: { action: "translate" } }], "a repeater with a text subfield is translate");
   assert.deepEqual(wpml.acts_syncs, [], "not WPML's copy: ours (WPML would overwrite the translated texts)");
   assert.deepEqual(JSON.parse(wpml.acts_in_translation), [
     { tipus: "Funeral", dia: "2026-11-25", hora: "18:00", lloc: "Parroquia de San Miguel" },

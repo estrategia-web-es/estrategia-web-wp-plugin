@@ -12,7 +12,7 @@
  * Seen red (16-10-2026, bindings): with format() returning the stored meta as
  * it is. Seen red (29-10-2026) with the price label in the canvas and the
  * stored alcohol expected otherwise; restored, green.
- * The repeater (24-11-2026): an esquela (examples/llest_esquela.json) in the
+ * The repeater (24-11-2026): an esquela (examples/demo_esquela.json) in the
  * sidebar panel and a winery's visits in the classic meta box. Seen red with
  * the panel's Move up leaving the row where it was (the scenario's wait for
  * «Vetlla» first never held); and, for real on its first run, the box's
@@ -85,7 +85,7 @@ test( 'no JavaScript errors in the editor', () => {
 	assert.deepEqual( errors, [], errors.join( '\n' ) );
 } );
 
-// The repeater (24-11-2026): llest_esquela's acts (examples/) in the sidebar panel, and demo_winery's
+// The repeater (24-11-2026): demo_esquela's acts (examples/) in the sidebar panel, and demo_winery's
 // visits (tests/fixtures/valid/) in the classic screen's meta box. The site speaks es_ES.
 test( 'repeater in the sidebar panel: a row per act with its labelled subfields, Add / Move up / Move down / Remove with the row in their names, focus following the row', () => {
 	const empty = v( 'repeater-empty' );

@@ -134,8 +134,8 @@ test("field rules: select, relation, number, date, boolean, image, duplicates, w
 });
 
 test("repeater and time (24-11-2026): the Llar d'Estels example is valid, and what a repeater may not say", () => {
-  const esquela = JSON.parse(fs.readFileSync(path.join(MODULE, "examples", "llest_esquela.json"), "utf8"));
-  assert.deepEqual(errors(esquela), [], "examples/llest_esquela.json");
+  const esquela = JSON.parse(fs.readFileSync(path.join(MODULE, "examples", "demo_esquela.json"), "utf8"));
+  assert.deepEqual(errors(esquela), [], "examples/demo_esquela.json");
   const acts = () => structuredClone(esquela.fields[0]);
   const withField = (f) => ({ ...base(), fields: [f] });
   const cases = [
@@ -162,7 +162,7 @@ test("repeater and time (24-11-2026): the Llar d'Estels example is valid, and wh
     [{ name: "demo_opens", type: "time", label: "Opens", default: "9:00" }, /default must be a time as HH:MM/],
   ];
   for (const [field, re] of cases) {
-    const def = withField(field.name.startsWith("llest_") ? { ...field, name: "demo_actes" } : field);
+    const def = withField(field);
     hasError(def, re);
   }
   assert.deepEqual(errors(withField({ name: "demo_opens", type: "time", label: "Opens", default: "09:00", required: true })), [], "a time field with its default");
@@ -208,7 +208,7 @@ test("normalize: the defaults, WPML per field type, and custom-fields added when
     ["demo_founded", "integer", "copy", 0],
     ["demo_logo", "integer", "copy", 0],
   ]);
-  const esquela = php("normalize", JSON.parse(fs.readFileSync(path.join(MODULE, "examples", "llest_esquela.json"), "utf8")));
+  const esquela = php("normalize", JSON.parse(fs.readFileSync(path.join(MODULE, "examples", "demo_esquela.json"), "utf8")));
   const acts = esquela.fields[0];
   assert.deepEqual([acts.meta_type, acts.wpml, acts.default, acts.max, acts.min], ["string", "translate", "", 10, null], "a repeater: JSON text, translate (it has a text subfield; the rest is copied by Wpml::sync()), no default");
   assert.deepEqual(acts.fields.map((s) => [s.name, s.type, s.required]), [["tipus", "select", true], ["dia", "date", true], ["hora", "time", false], ["fins", "time", false], ["lloc", "text", false]]);

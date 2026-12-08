@@ -28,8 +28,8 @@ defined( 'ABSPATH' ) || exit;
  * location (Location_Pages::url(): its permalink if the type has public
  * pages; otherwise the page whose blocks bind to its slug; otherwise home).
  * It is the `url` of each card's button in a Query of locations, no slug
- * (Llar d'Estels, 26-11-2026: three locations, a non-public type, each card
- * to /funeraria-porreres/, /funeraria-campos/, /funeraria-llucmajor/).
+ * (a client site, 26-11-2026: three locations, a non-public type, each card
+ * to /sede-norte/, /sede-centro/, /sede-sur/).
  * core/post-meta cannot show them: bind them through THIS source.
  * Text and URLs are rendered the same as in the company source
  * (Bindings::format): line breaks to <br> in text, esc_url_raw with

@@ -36,7 +36,7 @@ defined( 'ABSPATH' ) || exit;
  * source: <child theme>/content-types/*.json and any folder added with the
  * filter estrategia_web_content_types_dirs. Why they stay, and what wins when
  * a name is in both: class-loader.php. First site with files:
- * Gastronòmicament (restaurant, recipe, product, winery).
+ * a client site (restaurant, recipe, product, winery).
  *
  * THE SCHEMA, in short (the full list: content-types.schema.json, which is
  * also what the code editor uses for autocomplete — put
@@ -79,9 +79,9 @@ defined( 'ABSPATH' ) || exit;
  *   text: includes/class-hours.php), time (HH:MM), repeater (a list of rows,
  *   each with its subfields — text, textarea, number, date, time, select,
  *   url, email, tel —, JSON text, a list in REST: includes/class-repeater.php,
- *   example examples/llest_esquela.json). Labels, help and option labels are a string or an object
+ *   example examples/demo_esquela.json). Labels, help and option labels are a string or an object
  *   locale → string ({"ca": "…", "es": "…", "en": "…"}).
- *   The REPEATER (24-11-2026, for Llar d'Estels' funeral notices: the acts
+ *   The REPEATER (24-11-2026, for a client site's obituary notices: the acts
  *   of each one) is ONE level: no repeater, image or relation inside a row.
  *   The boundary, with a name: a recipe's ingredients still go as blocks in
  *   the content — a repeater is for rows of DATA a template shows the same
@@ -249,10 +249,10 @@ defined( 'ABSPATH' ) || exit;
  *   · A file with ONE error is not registered at all. Never half a type:
  *     a type without its required field, or with a field typed differently,
  *     would write data that the fixed file then reads wrong.
- *   · The example prefix: «gmt_» was the obvious one for Gastronòmicament
- *     and buscar-colisiones found it in 2,804 plugins (WordPress's own
+ *   · The example prefix: the obvious short abbreviation of a client's
+ *     name (as «gmt_» was) is taken: buscar-colisiones found it in 2,804 plugins (WordPress's own
  *     'gmt_offset' option and friends). «demo_» (David, 15-10-2026): 0.
- *     «gmct_», the first example, also had 0 but did not read as the brand.
+ *     A prefix that is a client's initials also had 0 but did not read as a neutral example.
  *     Check before choosing.
  *   · WPML does not read the config until an admin screen of its list opens
  *     (class-wpml.php): on a fresh test site, open /wp-admin/plugins.php

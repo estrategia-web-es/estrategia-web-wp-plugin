@@ -28,7 +28,7 @@ if ( 'wpml' === ( $argv[1] ?? '' ) ) {
 $GLOBALS['hooks']    = array();
 $GLOBALS['syncs']    = array();
 $GLOBALS['meta']     = array();
-$GLOBALS['posts']    = array( 10 => 'demo_restaurant', 11 => 'demo_restaurant', 40 => 'page', 50 => 'demo_restaurant', 60 => 'llest_esquela', 61 => 'llest_esquela' );
+$GLOBALS['posts']    = array( 10 => 'demo_restaurant', 11 => 'demo_restaurant', 40 => 'page', 50 => 'demo_restaurant', 60 => 'demo_esquela', 61 => 'demo_esquela' );
 $GLOBALS['original'] = array( 11 => 10, 61 => 60 ); // 50: a restaurant not translated yet. 60/61: a funeral notice and its translation (the repeater).
 
 function __( $text, $domain = 'default' ) {
@@ -208,15 +208,15 @@ $out['untranslated']       = syncs( static fn() => update_post_meta( 50, 'demo_p
 $out['phone_deleted']      = syncs( static fn() => delete_post_meta( 10, 'demo_phone' ) );
 $out['phone_ca_deleted']   = isset( $GLOBALS['meta'][11]['demo_phone'] );
 
-// The repeater (llest_esquela's acts): the translation 61 has translated its first place; the original 60
+// The repeater (demo_esquela's acts): the translation 61 has translated its first place; the original 60
 // changes (a second act, a new time, a quote in a place: JSON with a backslash), written slashed as REST does.
-$GLOBALS['meta'][61]['llest_actes'] = '[{"tipus":"Funeral","dia":"2026-11-25","hora":"17:00","lloc":"Parroquia de San Miguel"}]';
+$GLOBALS['meta'][61]['demo_actes'] = '[{"tipus":"Funeral","dia":"2026-11-25","hora":"17:00","lloc":"Parroquia de San Miguel"}]';
 $acts                               = '[{"tipus":"Funeral","dia":"2026-11-25","hora":"18:00","lloc":"Parròquia de Sant Miquel"},{"tipus":"Vetlla","dia":"2026-11-24","lloc":"Tanatori \"Son Valentí\""}]';
-$out['acts_syncs']                  = syncs( static fn() => update_post_meta( 60, 'llest_actes', wp_slash( $acts ) ) );
+$out['acts_syncs']                  = syncs( static fn() => update_post_meta( 60, 'demo_actes', wp_slash( $acts ) ) );
 // As stored (the JSON text, not decoded: «without WPML» checks that every LIST here is empty).
-$out['acts_in_translation']         = $GLOBALS['meta'][61]['llest_actes'] ?? null;
-$out['acts_on_translation']         = syncs( static fn() => update_post_meta( 61, 'llest_actes', '[{"tipus":"Missa","dia":"2026-11-30"}]' ) );
-$out['acts_original_after']         = $GLOBALS['meta'][60]['llest_actes'];
-$out['acts_deleted']                = syncs( static fn() => delete_post_meta( 60, 'llest_actes' ) );
-$out['acts_translation_deleted']    = isset( $GLOBALS['meta'][61]['llest_actes'] );
+$out['acts_in_translation']         = $GLOBALS['meta'][61]['demo_actes'] ?? null;
+$out['acts_on_translation']         = syncs( static fn() => update_post_meta( 61, 'demo_actes', '[{"tipus":"Missa","dia":"2026-11-30"}]' ) );
+$out['acts_original_after']         = $GLOBALS['meta'][60]['demo_actes'];
+$out['acts_deleted']                = syncs( static fn() => delete_post_meta( 60, 'demo_actes' ) );
+$out['acts_translation_deleted']    = isset( $GLOBALS['meta'][61]['demo_actes'] );
 echo json_encode( $out, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );

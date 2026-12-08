@@ -16,7 +16,7 @@
  * flagged by legal-pages only if it is missing altogether; here it is
  * flagged because its list does not follow the registry.
  *
- * Real case: one of the findings of the Llar d'Estels audit (25-26/11/2026):
+ * Real case: one of the findings of a client site audit (25-26/11/2026):
  * a cookie policy is only as complete as the registry behind its table.
  *
  * The trap: the registry is filled by visits (the detector), so a site

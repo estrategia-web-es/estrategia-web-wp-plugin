@@ -5,7 +5,7 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * What of WPML the «idiomas» phase needs, inside WordPress. It is the sites'
- * idiomas.php (semilla/v1/idiomas, the lavanderia-mallorca copy, which is the
+ * idiomas.php (semilla/v1/idiomas, the copy in the first site's repo, which is the
  * union of the four) without the REST route around it: here there is no HTTP,
  * Sembrador calls it directly.
  *

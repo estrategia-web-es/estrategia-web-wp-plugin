@@ -6,9 +6,9 @@ defined( 'ABSPATH' ) || exit;
 /**
  * THE «repeater» FIELD TYPE (24-11-2026, «Llista repetible»): a LIST OF ROWS,
  * each row with the subfields the field declares in «fields». Made for the
- * funeral notices of Llar d'Estels (the acts of a notice: vigil, funeral,
+ * obituary notices of a client site (the acts of a notice: vigil, funeral,
  * rosary… each with its day, time and place); any definition can use it.
- * Example: examples/llest_esquela.json. And the «time» field type (HH:MM),
+ * Example: examples/demo_esquela.json. And the «time» field type (HH:MM),
  * which is also a subfield type: time() below.
  *
  * THE STORED VALUE, the decision: ONE string meta holding a JSON LIST of

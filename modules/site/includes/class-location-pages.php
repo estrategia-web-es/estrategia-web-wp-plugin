@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
  *
  *   url( $location )        the page a visitor goes to for that location:
  *                           - a location type WITH public pages: its own permalink;
- *                           - WITHOUT them (Llar d'Estels, «public»: false): the published
+ *                           - WITHOUT them (a client site, «public»: false): the published
  *                             page TIED to it, the one whose blocks bind to its slug;
  *                           - no tied page: the home URL, never a URL that does not resolve.
  *   tied_to( $post )        the locations a page's content binds to by slug.

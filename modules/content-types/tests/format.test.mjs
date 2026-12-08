@@ -207,8 +207,8 @@ test("time: the site's time format; nothing for an invalid time or a URL", () =>
   ]);
 });
 
-// The funeral notice's acts (examples/llest_esquela.json): select label in the request's language, date and time in the site's format.
-const acts = JSON.parse(fs.readFileSync(path.join(HERE, "..", "examples", "llest_esquela.json"), "utf8")).fields[0];
+// The funeral notice's acts (examples/demo_esquela.json): select label in the request's language, date and time in the site's format.
+const acts = JSON.parse(fs.readFileSync(path.join(HERE, "..", "examples", "demo_esquela.json"), "utf8")).fields[0];
 const rows = JSON.stringify([
   { tipus: "Exèquies", dia: "2026-11-25", hora: "17:00", fins: "18:00", lloc: 'Sant Miquel "Palma" & co' },
   { tipus: "Vetlla", dia: "2026-11-24", hora: "16:00" },
@@ -228,8 +228,8 @@ test("repeater: a <ul> with one <li> per row through its item_format (escaped), 
 });
 
 test("repeater bound to a paragraph: its <p> wrapper becomes a <div> with the same attributes (no <p><ul>); anything else untouched", () => {
-  const ours = { metadata: { bindings: { content: { source: "estrategia-web/content-field", args: { key: "llest_actes" } } } } };
-  const meta = { metadata: { bindings: { content: { source: "core/post-meta", args: { key: "llest_actes" } } } } };
+  const ours = { metadata: { bindings: { content: { source: "estrategia-web/content-field", args: { key: "demo_actes" } } } } };
+  const meta = { metadata: { bindings: { content: { source: "core/post-meta", args: { key: "demo_actes" } } } } };
   const list = '<ul class="estrategia-web-ct-list"><li>Vetlla: a les 16 h</li></ul>';
   const got = run([
     { block: `\n<p class="has-text-align-center x" style="margin-top:0" data-x='a>b'>${list}</p>\n`, attrs: ours },

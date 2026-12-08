@@ -1,7 +1,7 @@
 <?php
 /**
  * WORDPRESS'S OWN LIST TABLE, USED IN FULL (2.5.0, Juan's review of
- * Gastronòmicament, 02-11-2026: «ninguno de los campos tiene filtro para
+ * a client site, 02-11-2026: «ninguno de los campos tiene filtro para
  * ordenarlos… está todo agrupado y es tedioso encontrar uno»).
  * A module's post type list (edit.php?post_type=…) already knows how to sort
  * by a column, filter with dropdowns above the table and show views with

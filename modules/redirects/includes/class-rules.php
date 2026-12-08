@@ -247,7 +247,7 @@ final class Rules {
 	 *
 	 * @param array{source: string, target: string, type: mixed, note?: string, active?: bool} $rule
 	 * @param array<string, array{id?: int, key?: string, target: string, type: int, active: bool}> $others By key, excluding this one.
-	 * @param string $home Site domain («https://lavanderiamallorca.com»): an absolute target to this same site counts as a path for loops.
+	 * @param string $home Site domain («https://example.com»): an absolute target to this same site counts as a path for loops.
 	 * @return array{0: array{source: string, key: string, target: string, type: int, note: string, active: bool}|null, 1: string} [ clean rule or null, error code ]
 	 */
 	public static function validate( array $rule, array $others, string $home = '', string $base = '' ): array {

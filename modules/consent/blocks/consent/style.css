@@ -21,7 +21,7 @@
  */
 /*
  * --estrategia-web-consent-bottom (2.16.0): how much the notice rises from the
- * bottom edge. A theme with a FIXED BAR at the bottom (Llar d'Estels: the
+ * bottom edge. A theme with a FIXED BAR at the bottom (a client site: the
  * «Call now» bar on mobile) sets it to that bar's height, so the notice sits
  * ABOVE the bar and never hides it. Without it, 0: as before. It is a
  * variable and not a fixed rule because only the theme knows its bar.
@@ -163,7 +163,7 @@
 
 /*
  * MOBILE, COMPACT (2.16.0). On a 390 px phone the notice took ~380 px, almost
- * half the screen, and hid what a visitor most needs there: Llar d'Estels'
+ * half the screen, and hid what a visitor most needs there: a client site's
  * «Call now» bar (audit of 25-11-2026, Lighthouse screenshot). Below 600 px:
  * - closer to the edges and less padding;
  * - smaller title and text (the text is NOT cut: the notice has to inform);

@@ -10,8 +10,8 @@ defined( 'ABSPATH' ) || exit;
  * Requires:
  * Category: Media & performance
  *
- * Born on 26-11-2026 with the Llar d'Estels audit: its future hosting (OVH,
- * Apache) sends none of these headers and says «X-Powered-By: PHP/8.5». The
+ * Born on 26-11-2026 with a client site audit: its future hosting (a plain
+ * Apache host) sends none of these headers and says «X-Powered-By: PHP/8.5». The
  * rest of a site's hardening is NOT here on purpose: SiteGround Security does
  * it and works outside SiteGround too (login attempts, XML-RPC, nosniff,
  * system folders, WP version), and page and browser caching is Speed

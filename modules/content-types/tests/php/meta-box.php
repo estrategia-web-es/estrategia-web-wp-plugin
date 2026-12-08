@@ -4,7 +4,7 @@
  * runs Fields_Panel::save_meta_box() — the classic meta box's save, the same
  * for the classic screen and the main-area box — with the real Loader
  * reading examples/ (demo_restaurant: a textarea, a tel, a select and a url;
- * llest_esquela: the repeater). Output JSON on stdout: what was stored.
+ * demo_esquela: the repeater). Output JSON on stdout: what was stored.
  *
  *     php meta-box.php    stdin: {type, post: {field: value, …}}  → {field: stored, …}
  *

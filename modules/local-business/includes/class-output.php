@@ -76,7 +76,7 @@ final class Output {
 		}
 		self::$delivered = true;
 		// 2.15.0: Yoast names its Organization, WebSite and WebPage with the site name as WordPress keeps
-		// it, «'» as &#039; («Llar d&#039;Estels»), and Google reads JSON-LD as text. Decoded here, name only.
+		// it, «'» as &#039; («Cal d&#039;Exemple»), and Google reads JSON-LD as text. Decoded here, name only.
 		foreach ( $graph as $i => $node ) {
 			if ( is_array( $node ) && isset( $node['name'] ) && is_string( $node['name'] ) && str_contains( $node['name'], '&' ) ) {
 				$graph[ $i ]['name'] = html_entity_decode( $node['name'], ENT_QUOTES | ENT_HTML5, 'UTF-8' );

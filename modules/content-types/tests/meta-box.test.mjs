@@ -29,6 +29,6 @@ test("text fields keep their backslashes (textarea, url, select)", () => {
 });
 
 test("the repeater still stores valid JSON with its quotes", () => {
-  const got = save("llest_esquela", { llest_actes: { 0: { tipus: "Vetlla", lloc: 'Tanatori "Son Valentí" C:\\x' } } });
-  assert.deepEqual(JSON.parse(got.llest_actes), [{ tipus: "Vetlla", lloc: 'Tanatori "Son Valentí" C:\\x' }]);
+  const got = save("demo_esquela", { demo_actes: { 0: { tipus: "Vetlla", lloc: 'Tanatori "Son Valentí" C:\\x' } } });
+  assert.deepEqual(JSON.parse(got.demo_actes), [{ tipus: "Vetlla", lloc: 'Tanatori "Son Valentí" C:\\x' }]);
 });

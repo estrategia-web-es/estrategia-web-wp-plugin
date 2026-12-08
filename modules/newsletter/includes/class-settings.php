@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
  *   list_id   audience to copy from. Empty: the last campaign SENT in the
  *             account, whatever its audience.
  *   featured  slug of the category whose posts the screen proposes first
- *             (Gastronòmicament: «inici», its «Portada»; a post is in it
+ *             (a client site: «inici», its «Portada»; a post is in it
  *             while it is on the front page). Empty: only the latest.
  *   email     the whole email, with {{blocks}} where the news go.
  *   block     one news block: {{link}} {{image}} {{title}} {{excerpt}}
