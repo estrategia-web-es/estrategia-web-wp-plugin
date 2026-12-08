@@ -69,6 +69,7 @@ msgid "Not loaded: turn on %s."
 msgstr "No se carga: enciende %s."
 
 #: includes/admin/class-modules-page.php:176
+#: modules/banners/includes/class-board.php:82
 #: modules/banners/includes/class-post-type.php:344
 msgid "Off"
 msgstr "Apagado"
@@ -587,35 +588,93 @@ msgstr "Zona (su slug)"
 msgid "How many at a time (0: all, one under another)"
 msgstr "Cuántos a la vez (0: todos, uno debajo de otro)"
 
-#: modules/banners/includes/class-post-type.php:69
-#: modules/banners/includes/class-post-type.php:343
-msgid "Expired"
-msgstr "Caducado"
+#: modules/banners/includes/class-board.php:44
+#: modules/banners/includes/class-board.php:106
+#: modules/banners/includes/class-post-type.php:127
+msgid "Banners"
+msgstr "Banners"
 
-#: modules/banners/includes/class-post-type.php:69
-#: modules/banners/includes/class-post-type.php:342
-msgid "Scheduled"
-msgstr "Programado"
+#: modules/banners/includes/class-board.php:44
+msgid "By state"
+msgstr "Por estado"
 
+#: modules/banners/includes/class-board.php:48
+#: modules/banners/includes/class-board.php:108
+msgid "All banners"
+msgstr "Todos los banners"
+
+#: modules/banners/includes/class-board.php:79
 #: modules/banners/includes/class-post-type.php:69
 #: modules/banners/includes/class-post-type.php:341
 msgid "Showing"
 msgstr "Se muestra"
 
-#: modules/banners/includes/class-post-type.php:127
-msgid "Banners"
-msgstr "Banners"
+#: modules/banners/includes/class-board.php:80
+#: modules/banners/includes/class-post-type.php:69
+#: modules/banners/includes/class-post-type.php:342
+msgid "Scheduled"
+msgstr "Programado"
+
+#: modules/banners/includes/class-board.php:81
+#: modules/banners/includes/class-post-type.php:69
+#: modules/banners/includes/class-post-type.php:343
+msgid "Expired"
+msgstr "Caducado"
+
+#
+#: modules/banners/includes/class-board.php:107
+#: modules/banners/includes/class-post-type.php:129
+#: modules/banners/includes/class-post-type.php:130
+msgid "Add banner"
+msgstr "Añadir banner"
+
+#
+#: modules/banners/includes/class-board.php:150
+#: modules/banners/includes/class-post-type.php:134
+msgid "No banners found."
+msgstr "No hay banners."
+
+#: modules/banners/includes/class-board.php:154
+#: modules/content-types/includes/admin/class-page.php:415
+msgid "Title"
+msgstr "Título"
+
+#
+#: modules/banners/includes/class-board.php:155
+#: modules/banners/includes/class-post-type.php:316
+msgid "Dates"
+msgstr "Fechas"
+
+#: modules/banners/includes/class-board.php:155
+#: modules/banners/includes/class-post-type.php:164
+msgid "Zones"
+msgstr "Zonas"
+
+#: modules/banners/includes/class-board.php:156
+#: modules/banners/includes/class-post-type.php:278
+#: modules/banners/includes/class-post-type.php:319
+msgid "Clicks"
+msgstr "Clics"
+
+#
+#: modules/banners/includes/class-board.php:156
+#: modules/banners/includes/class-post-type.php:278
+#: modules/banners/includes/class-post-type.php:318
+msgid "Views"
+msgstr "Vistas"
+
+#: modules/banners/includes/class-board.php:162
+msgid "(no title)"
+msgstr "(sin título)"
+
+#: modules/banners/includes/class-board.php:164
+msgid "Code"
+msgstr "Código"
 
 #: modules/banners/includes/class-post-type.php:128
 #: modules/banners/includes/class-post-type.php:219
 msgid "Banner"
 msgstr "Banner"
-
-#
-#: modules/banners/includes/class-post-type.php:129
-#: modules/banners/includes/class-post-type.php:130
-msgid "Add banner"
-msgstr "Añadir banner"
 
 #
 #: modules/banners/includes/class-post-type.php:131
@@ -630,11 +689,6 @@ msgstr "Nuevo banner"
 #: modules/banners/includes/class-post-type.php:133
 msgid "Search banners"
 msgstr "Buscar banners"
-
-#
-#: modules/banners/includes/class-post-type.php:134
-msgid "No banners found."
-msgstr "No hay banners."
 
 #
 #: modules/banners/includes/class-post-type.php:135
@@ -658,10 +712,6 @@ msgstr "Zonas de banners"
 #: modules/banners/includes/class-post-type.php:163
 msgid "Banner zone"
 msgstr "Zona de banners"
-
-#: modules/banners/includes/class-post-type.php:164
-msgid "Zones"
-msgstr "Zonas"
 
 #
 #: modules/banners/includes/class-post-type.php:165
@@ -749,19 +799,8 @@ msgid "No statistics yet."
 msgstr "Todavía no hay estadísticas."
 
 #: modules/banners/includes/class-post-type.php:278
-#: modules/banners/includes/class-post-type.php:319
-msgid "Clicks"
-msgstr "Clics"
-
-#: modules/banners/includes/class-post-type.php:278
 msgid "Day"
 msgstr "Día"
-
-#
-#: modules/banners/includes/class-post-type.php:278
-#: modules/banners/includes/class-post-type.php:318
-msgid "Views"
-msgstr "Vistas"
 
 #: modules/banners/includes/class-post-type.php:282
 msgid ""
@@ -770,11 +809,6 @@ msgid ""
 msgstr ""
 "Últimos 60 días con actividad. Una vista se cuenta cuando el banner está en "
 "pantalla; los banners de código (adservers) cuentan sus clics por su cuenta."
-
-#
-#: modules/banners/includes/class-post-type.php:316
-msgid "Dates"
-msgstr "Fechas"
 
 #
 #: modules/banners/includes/class-post-type.php:317
@@ -1606,13 +1640,13 @@ msgstr ""
 msgid "image %d"
 msgstr "imagen %d"
 
-#: modules/content-types/assets/fields-panel.js:110
 #
+#: modules/content-types/assets/fields-panel.js:110
 msgid "Choose images"
 msgstr "Elegir imágenes"
 
-#: modules/content-types/assets/fields-panel.js:110
 #
+#: modules/content-types/assets/fields-panel.js:110
 msgid "Edit gallery"
 msgstr "Editar galería"
 
@@ -2419,19 +2453,15 @@ msgstr "Hora"
 msgid "Repeating list"
 msgstr "Lista repetible"
 
-#: modules/content-types/includes/admin/class-page.php:411
 #
+#: modules/content-types/includes/admin/class-page.php:411
 msgid "Image gallery"
 msgstr "Galería de imágenes"
 
-#: modules/content-types/includes/admin/class-page.php:412
 #
+#: modules/content-types/includes/admin/class-page.php:412
 msgid "Group of fields"
 msgstr "Grupo de campos"
-
-#: modules/content-types/includes/admin/class-page.php:415
-msgid "Title"
-msgstr "Título"
 
 #: modules/content-types/includes/admin/class-page.php:416
 msgid "Content (block editor)"
@@ -3269,7 +3299,9 @@ msgstr "%s.default tiene que ser el valor de una de las opciones."
 #: modules/content-types/includes/class-schema.php:675
 #, php-format
 msgid "%s: a gallery cannot have a default (it is a list of attachment IDs)."
-msgstr "%s: una galería no puede tener valor por defecto (es una lista de ID de adjuntos)."
+msgstr ""
+"%s: una galería no puede tener valor por defecto (es una lista de ID de "
+"adjuntos)."
 
 #. translators: %s: where in the file
 #: modules/content-types/includes/class-schema.php:679
@@ -3405,7 +3437,9 @@ msgstr "%s.options: dos opciones tienen el mismo valor."
 #, php-format
 msgid ""
 "%s: a group cannot have a default (each subfield is a field of its own)."
-msgstr "%s: un grupo no puede tener valor por defecto (cada subcampo es un campo propio)."
+msgstr ""
+"%s: un grupo no puede tener valor por defecto (cada subcampo es un campo "
+"propio)."
 
 #. translators: %s: where in the file
 #: modules/content-types/includes/class-schema.php:794
@@ -3466,7 +3500,9 @@ msgstr ""
 msgid ""
 "%1$s: the meta key “%2$s” (group_subfield) is longer than %3$d characters: "
 "WordPress would cut it."
-msgstr "%1$s: la clave de meta «%2$s» (grupo_subcampo) pasa de %3$d caracteres: WordPress la cortaría."
+msgstr ""
+"%1$s: la clave de meta «%2$s» (grupo_subcampo) pasa de %3$d caracteres: "
+"WordPress la cortaría."
 
 #. translators: 1: where in the file, 2: a subfield name
 #: modules/content-types/includes/class-schema.php:842
@@ -7362,19 +7398,3 @@ msgstr "Mensaje predefinido de WhatsApp."
 #~ "Bloque selector de idioma para WPML: el idioma actual y enlaces a la "
 #~ "misma página en los demás, en desplegable o en línea. Sin WPML no pinta "
 #~ "nada."
-
-#: modules/banners/includes/class-board.php:44
-msgid "By state"
-msgstr "Por estado"
-
-#: modules/banners/includes/class-board.php:48 modules/banners/includes/class-board.php:108
-msgid "All banners"
-msgstr "Todos los banners"
-
-#: modules/banners/includes/class-board.php:162
-msgid "(no title)"
-msgstr "(sin título)"
-
-#: modules/banners/includes/class-board.php:164
-msgid "Code"
-msgstr "Código"
