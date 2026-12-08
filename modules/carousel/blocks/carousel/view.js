@@ -14,9 +14,9 @@
  * screen and the jump is invisible.
  *
  * What rotates are UNITS: in a single row, each slide; in a multi-row grid
- * filled by rows (Lavandería's two-row clients strip), each COLUMN, and every
- * row rotates alike. The last row may be SHORT (1.4.3: Lavandería's 23
- * clients in rows of 12 are 12 + 11; before, that grid did not rotate and
+ * filled by rows (a client site's two-row logo strip), each COLUMN, and every
+ * row rotates alike. The last row may be SHORT (1.4.3: a client site's 23
+ * logos in rows of 12 are 12 + 11; before, that grid did not rotate and
  * the loop rewound from the last column to the first, which David did not
  * want): then each card is put in its grid cell (grid-area) instead of
  * `order`, which would pack the short row to the left, and the hole moves
@@ -42,7 +42,7 @@
  *   idempotent (if the rotation is already right it touches nothing), and
  *   while our own animation is heading to a slide it does not rotate until
  *   it arrives.
- * - And the grid one (measured on Lavandería on 03-10-2026): rotating `order`
+ * - And the grid one (measured on a client site on 03-10-2026): rotating `order`
  *   slide by slide in a two-row grid moves cards from one row to another.
  *   That is why rows are measured with the natural order (measure()) and the
  *   rotation is by columns.
@@ -55,7 +55,7 @@
  *   columns; 7 slides with 3 in view).
  *
  * Every step SLIDES (0.7.2; David: "the carousel needs an animation, it
- * jumps", measured on 06-10-2026 on Lavandería's home page):
+ * jumps", measured on 06-10-2026 on a client site's home page):
  * - With only ONE extra (3 photos and 2.4 in view) no rotation lets a whole
  *   slide scroll: the row is not long enough. Up to 0.7.1 it rotated and set
  *   scrollLeft to 0 at once: a jump in one frame. Now glide(): it rotates,
@@ -189,7 +189,7 @@ const measure = ( track ) => {
 		rowOf.push( rows - 1 );
 	} );
 	// Columns: as many as the first row has. Every row is full except maybe
-	// the last one (23 clients in rows of 12: 12 + 11, 1.4.3). A short last
+	// the last one (23 logos in rows of 12: 12 + 11, 1.4.3). A short last
 	// row only rotates in a GRID, where each card can be put in its cell
 	// (place); before 1.4.3 it did not rotate and the loop rewound.
 	const cols = rowOf.filter( ( row ) => 0 === row ).length;
@@ -650,7 +650,7 @@ const { state } = store( 'estrategia-web/carousel', {
 				// observe() with the width that init just measured: that first
 				// call only records it (1.1.x). It used to measure everything
 				// twice, and measure() clears and restores `order`, which forces
-				// a layout (trace of Lavandería's home on a phone, 14-10-2026).
+				// a layout (trace of a client site's home on a phone, 14-10-2026).
 				// Width read from the entry, never from the layout.
 				let width = null;
 				const resize = new window.ResizeObserver( ( entries ) => {

@@ -24,7 +24,7 @@
  * whether XML-RPC answers (the xmlrpc_enabled filter), which is the part a
  * plugin like Disable XML-RPC fixes on its own.
  *
- * Real case: one of the findings of the Llar d'Estels audit (25-26/11/2026),
+ * Real case: one of the findings of a client site audit (25-26/11/2026),
  * on a hosting outside SiteGround where nothing came with the server.
  *
  * The trap: is_plugin_active() is not loaded outside wp-admin (the weekly

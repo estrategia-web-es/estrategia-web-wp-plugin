@@ -13,7 +13,7 @@
  *   the estrategia_web_content_types_dirs filter. Off: no folder, so the
  *   other modules' tests never see these types.
  * - estrategia-web-ct-test/v1/setup (POST {on}) turns it on or off, and off
- *   deletes the gment_ posts and terms.
+ *   deletes the demo_ posts and terms.
  * - estrategia-web-ct-test/v1/state (GET): what this request registered,
  *   the errors per file, the hash option, the rewrite rules for the slugs,
  *   and the registered meta of each type.
@@ -86,7 +86,7 @@ add_action(
 				},
 			)
 		);
-		// The constructor (17-10-2026): deletes every stored definition (and its revisions) and every gment_ post. Its tests start and end with it.
+		// The constructor (17-10-2026): deletes every stored definition (and its revisions) and every demo_ post. Its tests start and end with it.
 		register_rest_route(
 			$ns,
 			'/constructor-reset',
@@ -281,7 +281,7 @@ add_action(
 			)
 		);
 		// slugs-wpml.test.mjs (28-10-2026): its whole seed in ONE request (a request to the WPML WordPress costs
-		// ~4-5 s). Deletes the gment_ posts and terms a run that died left (their slugs would be taken), then
+		// ~4-5 s). Deletes the demo_ posts and terms a run that died left (their slugs would be taken), then
 		// creates — as the administrator, through the same REST routes the test used — the restaurant {es},
 		// the cuisine term {term}, and their English translations through the WPML test routes
 		// ({en}, {term_en}). Returns {es, term, en, term_en}. Needs the example switched on in an EARLIER
@@ -304,7 +304,7 @@ add_action(
 						$wpdb->query( "DELETE FROM {$wpdb->term_relationships} WHERE term_taxonomy_id IN ($in)" ); // phpcs:ignore
 						$wpdb->query( "DELETE t FROM {$wpdb->terms} t JOIN {$wpdb->term_taxonomy} x ON x.term_id = t.term_id WHERE x.term_taxonomy_id IN ($in)" ); // phpcs:ignore
 						$wpdb->query( "DELETE FROM {$wpdb->term_taxonomy} WHERE term_taxonomy_id IN ($in)" ); // phpcs:ignore
-						clean_term_cache( array(), 'gment_cuisine' );
+						clean_term_cache( array(), 'demo_cuisine' );
 					}
 					wp_set_current_user( 1 );
 					$call = static function ( string $path, array $body ) {
@@ -317,16 +317,16 @@ add_action(
 						}
 						return $res->get_data();
 					};
-					$es = $call( '/wp/v2/gment_restaurant', (array) $r['es'] );
+					$es = $call( '/wp/v2/demo_restaurant', (array) $r['es'] );
 					if ( is_wp_error( $es ) ) {
 						return $es;
 					}
-					$term = $call( '/wp/v2/gment_cuisine', (array) $r['term'] );
+					$term = $call( '/wp/v2/demo_cuisine', (array) $r['term'] );
 					if ( is_wp_error( $term ) ) {
 						return $term;
 					}
-					$en = $call( '/estrategia-web-wpml-test/v1/translate', array( 'kind' => 'post', 'type' => 'gment_restaurant', 'original' => (int) $es['id'] ) + (array) $r['en'] );
-					$term_en = $call( '/estrategia-web-wpml-test/v1/translate', array( 'kind' => 'term', 'type' => 'gment_cuisine', 'original' => (int) $term['id'] ) + (array) $r['term_en'] );
+					$en = $call( '/estrategia-web-wpml-test/v1/translate', array( 'kind' => 'post', 'type' => 'demo_restaurant', 'original' => (int) $es['id'] ) + (array) $r['en'] );
+					$term_en = $call( '/estrategia-web-wpml-test/v1/translate', array( 'kind' => 'term', 'type' => 'demo_cuisine', 'original' => (int) $term['id'] ) + (array) $r['term_en'] );
 					foreach ( array( $en, $term_en ) as $done ) {
 						if ( is_wp_error( $done ) ) {
 							return $done;
@@ -392,7 +392,7 @@ add_action(
 						// The slugs of the fixtures, in every language they have (the site speaks es_ES: restaurantes, cocina, bodegas).
 						'rules'      => array_values( array_filter( array_keys( $rules ), static fn( $r ) => (bool) preg_match( '#^(restaurant|wines|cuisine|cocina|cuina|bodegas|wineries|cellers)#', $r ) ) ),
 						'meta'       => $meta,
-						'taxonomy'   => taxonomy_exists( 'gment_cuisine' ) ? get_taxonomy( 'gment_cuisine' )->object_type : null,
+						'taxonomy'   => taxonomy_exists( 'demo_cuisine' ) ? get_taxonomy( 'demo_cuisine' )->object_type : null,
 					);
 				},
 			)

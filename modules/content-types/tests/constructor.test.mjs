@@ -2,7 +2,7 @@
 //
 // The site under test speaks es_ES (tests/wp/estrategia-web-site-test.php).
 // It starts with estrategia-web-ct-test/v1/constructor-reset (no
-// definitions, no gment_ posts) and the redirects module's reset, and ends
+// definitions, no demo_ posts) and the redirects module's reset, and ends
 // (after()) with the redirects it created deleted, so the other modules'
 // tests never see them.
 //
@@ -12,7 +12,7 @@
 // see what was written (a type registered, its meta, the modules list: the
 // trap in tests/wp/estrategia-web-content-types-test.php, /batch). And two
 // independent tracks run at once (the test WordPress answers two requests at
-// a time): gment_course and gment_workshop. The export/import test is the
+// a time): demo_course and demo_workshop. The export/import test is the
 // round-trip test (GET is the export); «empty, it can be deleted» is the
 // workshop deleted there; the 409 that asks for confirmation is proven once
 // (protections) and the URL test confirms directly. What a batch skips is
@@ -59,28 +59,28 @@ const save = (definition, extra = {}, path = "") => ({ method: "POST", path: CT 
 const raw = (name, extra = "") => ({ path: `/estrategia-web-ct-test/v1/constructor-raw?name=${name}${extra}` });
 
 const course = () => ({
-  prefix: "gment_",
-  name: "gment_course",
+  prefix: "demo_",
+  name: "demo_course",
   slug: "courses",
   labels: { singular: { es: "Curso", en: "Course" }, plural: { es: "Cursos", en: "Courses" } },
   icon: "dashicons-welcome-learn-more",
   supports: ["title", "editor"],
-  taxonomies: [{ name: "gment_level", labels: { singular: "Nivel", plural: "Niveles" } }],
+  taxonomies: [{ name: "demo_level", labels: { singular: "Nivel", plural: "Niveles" } }],
   fields: [
-    { name: "gment_hours", type: "number", label: { es: "Horas" }, integer: true },
-    { name: "gment_teacher", type: "text", label: { es: "Profesor" } },
+    { name: "demo_hours", type: "number", label: { es: "Horas" }, integer: true },
+    { name: "demo_teacher", type: "text", label: { es: "Profesor" } },
   ],
 });
 const workshop = (slug = "workshops") => ({
   ...course(),
-  name: "gment_workshop",
+  name: "demo_workshop",
   slug,
-  taxonomies: [{ name: "gment_topic", labels: { singular: "Tema", plural: "Temas" } }],
+  taxonomies: [{ name: "demo_topic", labels: { singular: "Tema", plural: "Temas" } }],
   description: 'Taller «práctico» de 2\\3 días <b>& más</b> "comillas"',
 });
 
 before(async () => {
-  // reset() (content-types is on by default), the gment_ posts and the redirects table emptied, at once;
+  // reset() (content-types is on by default), the demo_ posts and the redirects table emptied, at once;
   // the redirects module switched on after reset(), which empties the modules list.
   // ONE request (batch.mjs): the redirects module is switched on after reset() empties the modules list, and is
   // loaded from the next request. The test users (for the author's call) alongside.
@@ -98,7 +98,7 @@ before(async () => {
 after(() => redirects("/reset", { method: "POST" }));
 
 describe("two tracks at once", { concurrency: true }, () => {
-  describe("gment_course", { concurrency: 1 }, () => {
+  describe("demo_course", { concurrency: 1 }, () => {
     let entry;
 
     test("only administrators write; a definition created through REST is stored and registered on the next request, with its taxonomy", async () => {
@@ -109,51 +109,51 @@ describe("two tracks at once", { concurrency: true }, () => {
       assert.equal(created.json.active, true);
       // The next request: registered. Its first entry goes in the same batch, for «protections».
       let type;
-      [type, entry] = await batch({ path: "/wp/v2/types/gment_course" }, { method: "POST", path: "/wp/v2/gment_course", body: { title: "Curso de pan", status: "publish", meta: { gment_teacher: "Joan", gment_hours: 20 } } });
+      [type, entry] = await batch({ path: "/wp/v2/types/demo_course" }, { method: "POST", path: "/wp/v2/demo_course", body: { title: "Curso de pan", status: "publish", meta: { demo_teacher: "Joan", demo_hours: 20 } } });
       assert.equal(type.status, 200, "registered from the database");
       assert.equal(type.json.name, "Cursos", "the es label");
-      assert.ok(type.json.taxonomies.includes("gment_level"));
+      assert.ok(type.json.taxonomies.includes("demo_level"));
       assert.equal(entry.status, 201, entry.text);
     });
 
     test("protections: the internal name is fixed once there are entries; a removed field keeps its data and comes back", async () => {
       const renamed = course();
-      renamed.name = "gment_class";
+      renamed.name = "demo_class";
       const fewer = course();
-      fewer.fields = fewer.fields.filter((f) => f.name !== "gment_teacher");
-      const [r, ask, before, done] = await batch(save(renamed, { confirm: true }, "/gment_course"), save(fewer, {}, "/gment_course"), raw("gment_course"), save(fewer, { confirm: true }, "/gment_course"));
+      fewer.fields = fewer.fields.filter((f) => f.name !== "demo_teacher");
+      const [r, ask, before, done] = await batch(save(renamed, { confirm: true }, "/demo_course"), save(fewer, {}, "/demo_course"), raw("demo_course"), save(fewer, { confirm: true }, "/demo_course"));
       assert.equal(r.status, 400, r.text);
-      assert.match(r.json.data.errors.join(" "), /gment_course/);
+      assert.match(r.json.data.errors.join(" "), /demo_course/);
       assert.equal(ask.status, 409, "a warning needs confirm");
       assert.equal(ask.json.code, "estrategia_web_ct_confirm");
-      assert.match(ask.json.data.warnings.join(" "), /gment_teacher/);
+      assert.match(ask.json.data.warnings.join(" "), /demo_teacher/);
       assert.equal(before.json.row.definition.fields.length, 2, "nothing written before confirming");
       assert.equal(done.status, 200, done.text);
-      // The next request registers the field list without gment_teacher.
-      const [hidden, back] = await batch({ path: `/wp/v2/gment_course/${entry.json.id}?context=edit` }, save(course(), { confirm: true }, "/gment_course"));
-      assert.equal(hidden.json.meta.gment_teacher, undefined, "no longer in REST (the value stays in the database: it comes back below)");
+      // The next request registers the field list without demo_teacher.
+      const [hidden, back] = await batch({ path: `/wp/v2/demo_course/${entry.json.id}?context=edit` }, save(course(), { confirm: true }, "/demo_course"));
+      assert.equal(hidden.json.meta.demo_teacher, undefined, "no longer in REST (the value stays in the database: it comes back below)");
       assert.equal(back.status, 200, back.text);
-      const [again, revisions] = await batch({ path: `/wp/v2/gment_course/${entry.json.id}?context=edit` }, raw("gment_course"));
-      assert.equal(again.json.meta.gment_teacher, "Joan", "added back with the same name: it is there again");
+      const [again, revisions] = await batch({ path: `/wp/v2/demo_course/${entry.json.id}?context=edit` }, raw("demo_course"));
+      assert.equal(again.json.meta.demo_teacher, "Joan", "added back with the same name: it is there again");
       assert.ok(revisions.json.revisions >= 2, "every save keeps a revision of the JSON");
     });
 
     test("deleting a type with entries is refused; switching it off keeps its entries and unregisters it", async () => {
       // «Empty, it can be deleted»: the workshop, in «round-trips».
-      const [del, off] = await batch({ method: "DELETE", path: CT + "/gment_course" }, { method: "POST", path: CT + "/gment_course", body: { active: false } });
+      const [del, off] = await batch({ method: "DELETE", path: CT + "/demo_course" }, { method: "POST", path: CT + "/demo_course", body: { active: false } });
       assert.equal(del.status, 409, del.text);
       assert.equal(del.json.code, "estrategia_web_ct_has_entries");
       assert.equal(off.json.active, false);
-      const [type, stored] = await batch({ path: "/wp/v2/types/gment_course" }, raw("gment_course"));
+      const [type, stored] = await batch({ path: "/wp/v2/types/demo_course" }, raw("demo_course"));
       assert.equal(type.status, 404, "switched off: not registered");
       assert.equal(stored.json.entries, 1, "its entry is still there");
     });
   });
 
-  describe("gment_workshop", { concurrency: 1 }, () => {
+  describe("demo_workshop", { concurrency: 1 }, () => {
     test("a definition round-trips exactly (accents, quotes, a backslash, < and &: slashes and kses); GET is the export and POST takes it back; empty, it is deleted", async () => {
       const def = workshop();
-      const [r, back, stored, del, imported] = await batch(save(def), { path: CT + "/gment_workshop" }, raw("gment_workshop"), { method: "DELETE", path: CT + "/gment_workshop" }, save({ $schema: "../content-types.schema.json", ...def }));
+      const [r, back, stored, del, imported] = await batch(save(def), { path: CT + "/demo_workshop" }, raw("demo_workshop"), { method: "DELETE", path: CT + "/demo_workshop" }, save({ $schema: "../content-types.schema.json", ...def }));
       assert.equal(r.status, 201, r.text);
       assert.deepEqual(back.json.definition, def);
       assert.ok(!stored.json.row.json.includes("<b>"), "nothing that kses could take for a tag is stored raw");
@@ -164,25 +164,25 @@ describe("two tracks at once", { concurrency: true }, () => {
 
     test("errors: 400 with the validator's list and nothing written; a duplicate is 409; a taxonomy already stored is 400", async () => {
       const bad = workshop();
-      bad.name = "gment_bad";
+      bad.name = "demo_bad";
       bad.taxonomies = [];
       bad.fields[0].requird = true;
       const clash = workshop("workshops2");
-      clash.name = "gment_workshop2";
+      clash.name = "demo_workshop2";
       clash.fields = [];
-      const [r, dup, r2, nothing] = await batch(save(bad), save(workshop()), save(clash), raw("gment_bad"));
+      const [r, dup, r2, nothing] = await batch(save(bad), save(workshop()), save(clash), raw("demo_bad"));
       assert.equal(r.status, 400);
       assert.match(r.json.data.errors.join(" | "), /requird/);
-      assert.equal(dup.status, 409, "gment_workshop already exists");
+      assert.equal(dup.status, 409, "demo_workshop already exists");
       assert.equal(r2.status, 400, "the same taxonomy declared twice (check_all against what is stored)");
-      assert.match(r2.json.data.errors.join(" "), /gment_topic/);
+      assert.match(r2.json.data.errors.join(" "), /demo_topic/);
       assert.equal(nothing.json.row, null, "nothing stored");
     });
 
     test("a URL that moves: 301s in the redirects module, and the rules of the new one; with that module off, the warning says so", async () => {
       // That it is warned first (409) is Changes::check(), level 1; the 409 itself, «protections».
       // The entry is published and the slug moved in the same request: the old registration builds the old URLs (Rest's «The trap»).
-      const [entry, done] = await batch({ method: "POST", path: "/wp/v2/gment_workshop", body: { title: "Taller de pan", status: "publish" } }, save(workshop("talleres"), { confirm: true }, "/gment_workshop"));
+      const [entry, done] = await batch({ method: "POST", path: "/wp/v2/demo_workshop", body: { title: "Taller de pan", status: "publish" } }, save(workshop("talleres"), { confirm: true }, "/demo_workshop"));
       assert.equal(entry.status, 201, entry.text);
       assert.equal(done.status, 200, done.text);
       assert.ok(done.json.redirects.created >= 2, "the archive and the post: " + JSON.stringify(done.json.redirects));
@@ -191,7 +191,7 @@ describe("two tracks at once", { concurrency: true }, () => {
       assert.match(old.headers.get("location"), /\/talleres\/taller-de-pan\/$/);
       assert.equal(now.status, 200, "registered with the new slug and the rules flushed");
       await redirects("/setup", { method: "POST", body: { on: false } }); // The modules are loaded at boot: the warning comes in the next request.
-      const [warn] = await batch(save(workshop(), {}, "/gment_workshop"));
+      const [warn] = await batch(save(workshop(), {}, "/demo_workshop"));
       assert.equal(warn.status, 409);
       assert.match(warn.json.data.warnings.join(" "), /Redirecciones|Redirects/);
     });

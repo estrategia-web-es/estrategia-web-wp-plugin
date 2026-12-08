@@ -53,7 +53,7 @@ defined( 'ABSPATH' ) || exit;
  * - Boundary case, with a name: a WPML translation with a «copy» part
  *   still empty (not copied yet). The original's value is read, as
  *   modules/local-business always did. The street is «translate» (an
- *   English «Maioris Shopping Centre»): an empty street in a translation
+ *   English «Example Shopping Centre»): an empty street in a translation
  *   ALSO falls back to the original's, never to nothing.
  * - THE TRAP: the old meta wins ONLY when it is there. A location whose old
  *   address text is "" (never filled in) shows the derived one at once; one

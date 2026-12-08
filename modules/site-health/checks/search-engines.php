@@ -19,7 +19,7 @@
  * site that answers on one and on its domain is the same site, and the test
  * WordPress is one. estrategiaweb.es ITSELF is a real site (no subdomain).
  *
- * Real case: the Llar d'Estels audit (25-26/11/2026) put this first among
+ * Real case: a client site audit (25-26/11/2026) put this first among
  * the checks every site needs before going live.
  *
  * The trap: SiteGround's staging copies keep WP_ENVIRONMENT_TYPE unset

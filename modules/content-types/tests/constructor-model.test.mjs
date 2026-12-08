@@ -82,10 +82,10 @@ test("groupChoices: none, the groups in order, and a key no longer declared is k
 });
 
 test("repeater: becoming one adds a first text subfield (none is refused), keeps the ones it had, and drops a default", () => {
-  const f = { name: "llest_actes", type: "text", label: "Actes", default: "x" };
+  const f = { name: "demo_actes", type: "text", label: "Actes", default: "x" };
   model.toRepeater(f);
-  assert.deepEqual(f, { name: "llest_actes", type: "repeater", label: "Actes", fields: [{ name: "field_1", type: "text", label: "" }] });
-  const back = { name: "llest_actes", type: "text", fields: [{ name: "dia", type: "date", label: "Dia" }] };
+  assert.deepEqual(f, { name: "demo_actes", type: "repeater", label: "Actes", fields: [{ name: "field_1", type: "text", label: "" }] });
+  const back = { name: "demo_actes", type: "text", fields: [{ name: "dia", type: "date", label: "Dia" }] };
   model.toRepeater(back);
   assert.deepEqual(back.fields, [{ name: "dia", type: "date", label: "Dia" }], "the JSON box's subfields are kept");
 });
@@ -120,5 +120,5 @@ test("repeater item_format: the {placeholders} that are not subfields", () => {
 });
 
 test("editUrl: the list's URL plus &type=", () => {
-  assert.equal(model.editUrl("/wp-admin/admin.php?page=estrategia-web-content-types", "gment_course"), "/wp-admin/admin.php?page=estrategia-web-content-types&type=gment_course");
+  assert.equal(model.editUrl("/wp-admin/admin.php?page=estrategia-web-content-types", "demo_course"), "/wp-admin/admin.php?page=estrategia-web-content-types&type=demo_course");
 });

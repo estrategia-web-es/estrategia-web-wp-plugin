@@ -1,4 +1,7 @@
 <?php
+// The guard goes BEFORE the header comment: Plugin Check only looks at the first 50 lines (tests/direct-access.test.mjs).
+defined( 'ABSPATH' ) || exit;
+
 /**
  * estrategia-web/carousel — horizontally scrolling carousel.
  *
@@ -43,11 +46,11 @@
  *   screen reader reads (they would need inert/aria-hidden and their ids
  *   removed), they would load the images again, and above all they would
  *   change the :nth-child of the slides, which child themes rely on
- *   (Lavandería gives each photo of the hero-carousel its aspect ratio via
+ *   (a client site gives each photo of the hero-carousel its aspect ratio via
  *   nth-child(3n+…)). `order` does not change the DOM: not the nth-child, not
  *   the reading order, not the tab order, which stay logical (1, 2, 3…).
  * - Grid: if the child theme makes the track a multi-row grid filled by rows
- *   (Lavandería: the clients strip, two rows of 12), what rotates are the
+ *   (a client site: a logo strip, two rows of 12), what rotates are the
  *   COLUMNS, every row alike; rotating card by card moved cards from one row
  *   to another. Rows are measured with the natural order on load and on width
  *   change. ANY number of cards (1.4.3): the last row may be short (23
@@ -86,7 +89,7 @@
  * carousel is the first thing on the page), the rest loading="lazy", and all
  * of them a sizes equal to the slide width, or the one from the imageSizes
  * attribute. All of it in modules/carousel/includes/carousel-images.php, with its edge case
- * (Lavandería) and its traps. Test: tests/carousel.test.mjs (./images.mjs).
+ * (a client site) and its traps. Test: tests/carousel.test.mjs (./images.mjs).
  *
  * Decisions:
  * - Without JavaScript it is a row scrollable by finger, wheel or arrow keys:
@@ -127,8 +130,6 @@
  * @var string   $content    Inner blocks HTML.
  * @var WP_Block $block      Block instance.
  */
-
-defined( 'ABSPATH' ) || exit;
 
 /*
  * Slides: each direct inner block, EXCEPT a core/query, which contributes one

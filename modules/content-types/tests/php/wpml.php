@@ -28,7 +28,7 @@ if ( 'wpml' === ( $argv[1] ?? '' ) ) {
 $GLOBALS['hooks']    = array();
 $GLOBALS['syncs']    = array();
 $GLOBALS['meta']     = array();
-$GLOBALS['posts']    = array( 10 => 'gment_restaurant', 11 => 'gment_restaurant', 40 => 'page', 50 => 'gment_restaurant', 60 => 'llest_esquela', 61 => 'llest_esquela' );
+$GLOBALS['posts']    = array( 10 => 'demo_restaurant', 11 => 'demo_restaurant', 40 => 'page', 50 => 'demo_restaurant', 60 => 'demo_esquela', 61 => 'demo_esquela' );
 $GLOBALS['original'] = array( 11 => 10, 61 => 60 ); // 50: a restaurant not translated yet. 60/61: a funeral notice and its translation (the repeater).
 
 function __( $text, $domain = 'default' ) {
@@ -152,15 +152,15 @@ if ( 'config' === ( $argv[1] ?? '' ) ) {
 		),
 	);
 	$types              = Loader::types();
-	$types['gment_wine'] = array(
-		'name'       => 'gment_wine',
+	$types['demo_wine'] = array(
+		'name'       => 'demo_wine',
 		'wpml'       => 'display-as-translated',
-		'taxonomies' => array( 'gment_cuisine' ),
+		'taxonomies' => array( 'demo_cuisine' ),
 		'fields'     => array(
-			array( 'name' => 'gment_winery', 'type' => 'relation', 'wpml' => 'copy', 'post_type' => array( 'gment_restaurant' ) ),
-			array( 'name' => 'gment_label', 'type' => 'image', 'wpml' => 'copy', 'post_type' => array() ),
-			array( 'name' => 'gment_pairs', 'type' => 'relation', 'wpml' => 'translate', 'post_type' => array( 'post', 'page' ) ),
-			array( 'name' => 'gment_phone', 'type' => 'tel', 'wpml' => 'ignore', 'post_type' => array() ),
+			array( 'name' => 'demo_winery', 'type' => 'relation', 'wpml' => 'copy', 'post_type' => array( 'demo_restaurant' ) ),
+			array( 'name' => 'demo_label', 'type' => 'image', 'wpml' => 'copy', 'post_type' => array() ),
+			array( 'name' => 'demo_pairs', 'type' => 'relation', 'wpml' => 'translate', 'post_type' => array( 'post', 'page' ) ),
+			array( 'name' => 'demo_phone', 'type' => 'tel', 'wpml' => 'ignore', 'post_type' => array() ),
 		),
 	);
 	echo json_encode(
@@ -179,11 +179,11 @@ if ( 'slugs' === ( $argv[1] ?? '' ) ) {
 	// (Catalan by default, four languages), Lavandería (Spanish, two), a
 	// type registered by someone else (not ours), and wpml ignore.
 	$types                        = Loader::types();
-	$types['gment_wine']          = array( 'slug' => array( 'es' => 'vinos', 'en_GB' => 'wines' ), 'wpml' => 'display-as-translated', 'taxonomies' => array( 'gment_cuisine' ) );
-	$types['gment_plain']         = array( 'slug' => 'plain', 'wpml' => 'translate', 'taxonomies' => array() );
-	$types['gment_ignored']       = array( 'slug' => array( 'es' => 'ignorado', 'en' => 'ignored' ), 'wpml' => 'ignore', 'taxonomies' => array() );
-	$types['gment_someone_else']  = array( 'slug' => array( 'es' => 'otro', 'en' => 'other' ), 'wpml' => 'translate', 'taxonomies' => array() );
-	$ours                         = array( 'gment_restaurant', 'gment_cuisine', 'gment_wine', 'gment_plain', 'gment_ignored' );
+	$types['demo_wine']          = array( 'slug' => array( 'es' => 'vinos', 'en_GB' => 'wines' ), 'wpml' => 'display-as-translated', 'taxonomies' => array( 'demo_cuisine' ) );
+	$types['demo_plain']         = array( 'slug' => 'plain', 'wpml' => 'translate', 'taxonomies' => array() );
+	$types['demo_ignored']       = array( 'slug' => array( 'es' => 'ignorado', 'en' => 'ignored' ), 'wpml' => 'ignore', 'taxonomies' => array() );
+	$types['demo_someone_else']  = array( 'slug' => array( 'es' => 'otro', 'en' => 'other' ), 'wpml' => 'translate', 'taxonomies' => array() );
+	$ours                         = array( 'demo_restaurant', 'demo_cuisine', 'demo_wine', 'demo_plain', 'demo_ignored' );
 	echo json_encode(
 		array(
 			'ca' => Wpml::slug_plan( $types, $ours, 'ca', array( 'ca' => 'ca', 'es' => 'es_ES', 'en' => 'en_US', 'de' => 'de_DE' ) ),
@@ -195,28 +195,28 @@ if ( 'slugs' === ( $argv[1] ?? '' ) ) {
 }
 
 $out                       = array();
-$out['phone_new']         = syncs( static fn() => update_post_meta( 10, 'gment_phone', '971 00 00 01' ) );
-$out['phone_changed']      = syncs( static fn() => update_post_meta( 10, 'gment_phone', '971 00 00 02' ) );
-$out['phone_in_ca']        = $GLOBALS['meta'][11]['gment_phone'] ?? null;
-$out['price']              = syncs( static fn() => update_post_meta( 10, 'gment_price_range', '€€€' ) );
-$out['website']            = syncs( static fn() => update_post_meta( 10, 'gment_website', 'https://example.test' ) );
-$out['address_translate']  = syncs( static fn() => update_post_meta( 10, 'gment_address', 'Carrer Major 1' ) );
-$out['on_translation']     = syncs( static fn() => update_post_meta( 11, 'gment_phone', '000' ) );
-$out['phone_after_trans']  = $GLOBALS['meta'][10]['gment_phone'] ?? null;
-$out['page_same_key']      = syncs( static fn() => update_post_meta( 40, 'gment_phone', '1' ) );
-$out['untranslated']       = syncs( static fn() => update_post_meta( 50, 'gment_phone', '1' ) );
-$out['phone_deleted']      = syncs( static fn() => delete_post_meta( 10, 'gment_phone' ) );
-$out['phone_ca_deleted']   = isset( $GLOBALS['meta'][11]['gment_phone'] );
+$out['phone_new']         = syncs( static fn() => update_post_meta( 10, 'demo_phone', '971 00 00 01' ) );
+$out['phone_changed']      = syncs( static fn() => update_post_meta( 10, 'demo_phone', '971 00 00 02' ) );
+$out['phone_in_ca']        = $GLOBALS['meta'][11]['demo_phone'] ?? null;
+$out['price']              = syncs( static fn() => update_post_meta( 10, 'demo_price_range', '€€€' ) );
+$out['website']            = syncs( static fn() => update_post_meta( 10, 'demo_website', 'https://example.test' ) );
+$out['address_translate']  = syncs( static fn() => update_post_meta( 10, 'demo_address', 'Carrer Major 1' ) );
+$out['on_translation']     = syncs( static fn() => update_post_meta( 11, 'demo_phone', '000' ) );
+$out['phone_after_trans']  = $GLOBALS['meta'][10]['demo_phone'] ?? null;
+$out['page_same_key']      = syncs( static fn() => update_post_meta( 40, 'demo_phone', '1' ) );
+$out['untranslated']       = syncs( static fn() => update_post_meta( 50, 'demo_phone', '1' ) );
+$out['phone_deleted']      = syncs( static fn() => delete_post_meta( 10, 'demo_phone' ) );
+$out['phone_ca_deleted']   = isset( $GLOBALS['meta'][11]['demo_phone'] );
 
-// The repeater (llest_esquela's acts): the translation 61 has translated its first place; the original 60
+// The repeater (demo_esquela's acts): the translation 61 has translated its first place; the original 60
 // changes (a second act, a new time, a quote in a place: JSON with a backslash), written slashed as REST does.
-$GLOBALS['meta'][61]['llest_actes'] = '[{"tipus":"Funeral","dia":"2026-11-25","hora":"17:00","lloc":"Parroquia de San Miguel"}]';
+$GLOBALS['meta'][61]['demo_actes'] = '[{"tipus":"Funeral","dia":"2026-11-25","hora":"17:00","lloc":"Parroquia de San Miguel"}]';
 $acts                               = '[{"tipus":"Funeral","dia":"2026-11-25","hora":"18:00","lloc":"Parròquia de Sant Miquel"},{"tipus":"Vetlla","dia":"2026-11-24","lloc":"Tanatori \"Son Valentí\""}]';
-$out['acts_syncs']                  = syncs( static fn() => update_post_meta( 60, 'llest_actes', wp_slash( $acts ) ) );
+$out['acts_syncs']                  = syncs( static fn() => update_post_meta( 60, 'demo_actes', wp_slash( $acts ) ) );
 // As stored (the JSON text, not decoded: «without WPML» checks that every LIST here is empty).
-$out['acts_in_translation']         = $GLOBALS['meta'][61]['llest_actes'] ?? null;
-$out['acts_on_translation']         = syncs( static fn() => update_post_meta( 61, 'llest_actes', '[{"tipus":"Missa","dia":"2026-11-30"}]' ) );
-$out['acts_original_after']         = $GLOBALS['meta'][60]['llest_actes'];
-$out['acts_deleted']                = syncs( static fn() => delete_post_meta( 60, 'llest_actes' ) );
-$out['acts_translation_deleted']    = isset( $GLOBALS['meta'][61]['llest_actes'] );
+$out['acts_in_translation']         = $GLOBALS['meta'][61]['demo_actes'] ?? null;
+$out['acts_on_translation']         = syncs( static fn() => update_post_meta( 61, 'demo_actes', '[{"tipus":"Missa","dia":"2026-11-30"}]' ) );
+$out['acts_original_after']         = $GLOBALS['meta'][60]['demo_actes'];
+$out['acts_deleted']                = syncs( static fn() => delete_post_meta( 60, 'demo_actes' ) );
+$out['acts_translation_deleted']    = isset( $GLOBALS['meta'][61]['demo_actes'] );
 echo json_encode( $out, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );

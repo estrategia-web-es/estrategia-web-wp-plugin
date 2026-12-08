@@ -6,7 +6,7 @@
  * typed: it is a <datalist> on the input (the browser's own list, no
  * library), in the meta box and in the block editor's panel.
  *
- * Why (David, 25-11-2026, Llar d'Estels' funeral notices): the place of each
+ * Why (David, 25-11-2026, a client site's obituary notices): the place of each
  * act and the relationship of each group of relatives were typed by hand. In
  * the 68 notices there are 31 places for 87 acts (13 used only once) and 50
  * relationships for 159 uses: a closed list would not do, and typing «Parròquia

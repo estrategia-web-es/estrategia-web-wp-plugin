@@ -21,7 +21,7 @@
  */
 /*
  * --estrategia-web-consent-bottom (2.16.0): how much the notice rises from the
- * bottom edge. A theme with a FIXED BAR at the bottom (Llar d'Estels: the
+ * bottom edge. A theme with a FIXED BAR at the bottom (a client site: the
  * «Call now» bar on mobile) sets it to that bar's height, so the notice sits
  * ABOVE the bar and never hides it. Without it, 0: as before. It is a
  * variable and not a fixed rule because only the theme knows its bar.
@@ -53,12 +53,12 @@
  * The margins of the title, the text and the «Powered by» use TWO classes on
  * purpose (0.5.1). With just one they tied in specificity with what a block
  * theme's theme.json emits, «:root :where(p) { margin: 0 }» (:root counts as
- * a class), and that sheet loads AFTER: in Lavandería the text ended up stuck
+ * a class), and that sheet loads AFTER: in a client site the text ended up stuck
  * to the buttons (0.6 px; measured on 06-10-2026).
  * The text → buttons gap is 24 (1.5rem) and not 16: a theme's button may
- * carry a shadow offset upwards (Lavandería, 3 px) and with 16 it almost
+ * carry a shadow offset upwards (a client site, 3 px) and with 16 it almost
  * touched the policy link. tests/consent-browser.test.mjs requires at least
- * 16 px, with the Lavandería rule applied.
+ * 16 px, with the client-site rule applied.
  */
 .estrategia-web-consent .estrategia-web-consent__title {
 	margin: 0 0 var(--wp--preset--spacing--8, 0.5rem);
@@ -119,7 +119,7 @@
 
 .estrategia-web-consent__powered a {
 	/* 0.5.1: touch target at least 24 px tall (WCAG 2.5.8; Lighthouse
-	   target-size flagged it as too small in the Lavandería audit). */
+	   target-size flagged it as too small in the client-site audit). */
 	display: inline-block;
 	padding-block: 0.25rem;
 	color: inherit;
@@ -127,7 +127,7 @@
 }
 
 /* 0.5.1: the link inside the text, underlined. By colour alone it cannot be
-   told apart from the paragraph (WCAG 1.4.1; Lavandería audit). */
+   told apart from the paragraph (WCAG 1.4.1; a client site audit). */
 .estrategia-web-consent .estrategia-web-consent__text a {
 	text-decoration: underline;
 }
@@ -163,7 +163,7 @@
 
 /*
  * MOBILE, COMPACT (2.16.0). On a 390 px phone the notice took ~380 px, almost
- * half the screen, and hid what a visitor most needs there: Llar d'Estels'
+ * half the screen, and hid what a visitor most needs there: a client site's
  * «Call now» bar (audit of 25-11-2026, Lighthouse screenshot). Below 600 px:
  * - closer to the edges and less padding;
  * - smaller title and text (the text is NOT cut: the notice has to inform);

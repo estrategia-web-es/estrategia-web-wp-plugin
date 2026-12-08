@@ -1,7 +1,7 @@
 <?php
 /**
  * WORDPRESS'S OWN LIST TABLE, USED IN FULL (2.5.0, Juan's review of
- * Gastronòmicament, 02-11-2026: «ninguno de los campos tiene filtro para
+ * a client site, 02-11-2026: «ninguno de los campos tiene filtro para
  * ordenarlos… está todo agrupado y es tedioso encontrar uno»).
  * A module's post type list (edit.php?post_type=…) already knows how to sort
  * by a column, filter with dropdowns above the table and show views with
@@ -30,7 +30,7 @@
  * - Edge case, by name: a view whose condition is «no end date». The meta
  *   is 0 or missing, so the meta_query needs NOT EXISTS as well as = 0, or
  *   the old banners without the field disappear from «Showing».
- * - Edge case, by name (2.8.0): gment_cuisine, ONE taxonomy shared by
+ * - Edge case, by name (2.8.0): demo_cuisine, ONE taxonomy shared by
  *   restaurants and wines. A term's count is of every type, so «Italian (5)»
  *   on the wines list would count restaurants: the dropdown shows counts
  *   only when the taxonomy belongs to that type alone.

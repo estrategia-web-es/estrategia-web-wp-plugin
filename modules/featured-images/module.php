@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
  * Requires:
  * Category: Content
  *
- * Born with the client cards on Lavandería's home page (14-10-2026): a
+ * Born with the client cards on a client site's home page (14-10-2026): a
  * core/post-featured-image inside a Query, at 82×54 px, served a 300×224
  * image with sizes="auto, (max-width:1384px) 100vw, 1384px" (PageSpeed:
  * improperly sized images) and its alt repeated the client name the card
@@ -38,7 +38,7 @@ defined( 'ABSPATH' ) || exit;
  *    never if the image is a LINK (isLink): without alt, the link would have
  *    no name.
  *
- * Why it ships on: Lavandería, already deployed, uses it, and it changes
+ * Why it ships on: a client site, already deployed, uses it, and it changes
  * nothing visible (the alt is only heard by a screen reader, and there it
  * stops repeating). It switches itself on when deployed.
  *

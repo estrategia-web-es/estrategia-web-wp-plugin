@@ -8,7 +8,7 @@ defined( 'ABSPATH' ) || exit;
  * duplicados se separan»). Up to 1.7.0 a location kept the same thing twice
  * — the address as a text AND by parts, the hours as a text AND day by day,
  * the map as a link AND as an embed URL, the static map as a URL AND as a
- * media ID — and the copies drifted apart (Lavandería: «Local 12» was in
+ * media ID — and the copies drifted apart (a client site: «Local 12» was in
  * one and not in the other). Now each datum is stored ONCE and the rest is
  * DERIVED here, when the page is rendered:
  *
@@ -21,7 +21,7 @@ defined( 'ABSPATH' ) || exit;
  *   static_map_id (media library)          its URL (WordPress side: Location_Fields)
  *
  * PURE PHP (no WordPress), so the level 1 test (tests/location-data.test.mjs,
- * through tests/php/location-data.php) checks every rule with Lavandería's
+ * through tests/php/location-data.php) checks every rule with a client site's
  * real strings. The WordPress side — which post, which language, the old
  * meta while a site has not migrated — is class-location-fields.php.
  *
@@ -29,9 +29,9 @@ defined( 'ABSPATH' ) || exit;
  * estrategia_web_location_formats, Location_Fields::formats()):
  *   address    "{street}\n{postal_code} {locality}, {region}" — placeholders
  *              {street} {postal_code} {locality} {region} {country}. A part
- *              left empty takes its separator with it («07609 Llucmajor»
+ *              left empty takes its separator with it («07000 Ciudad»
  *              with no region), and an empty line disappears.
- *   hours      ONE set of hours for every open day (Lavandería) → two lines:
+ *   hours      ONE set of hours for every open day (a client site) → two lines:
  *              «open» with the days, then the times:
  *                «Abierto todos los días» / «De 8:00 a 23:00»
  *                «Open Monday to Saturday» / «8:00am – 4:00pm»
@@ -50,16 +50,16 @@ defined( 'ABSPATH' ) || exit;
  *   entry, with a case in the level 1 test (the defaults are what a new site
  *   shows without touching anything). A site that wants another wording
  *   uses the filter, never an edit here.
- * - Boundary case, with a name: Lavandería's two locations ARE the defaults
+ * - Boundary case, with a name: a client site's two locations ARE the defaults
  *   of es and en — «Abierto todos los días\nDe 8:00 a 23:00», «Open Monday
  *   to Saturday\n8:00am – 4:00pm» — and the level 1 test holds that, so a
- *   change to the defaults that would change what Lavandería says fails
+ *   change to the defaults that would change what a client site says fails
  *   there first.
  * - Another: a day closed in the middle of a run (mo-tu + th-fr). It is two
  *   runs of two, so the days come out as a list («lunes, martes, jueves y
  *   viernes»), not as two ranges: a range is three days or more.
  * - THE TRAP: urlencode() and not rawurlencode() for the map query — Google's
- *   own links (and the ones Lavandería stored) carry «+» for spaces, and the
+ *   own links (and the ones a client site stored) carry «+» for spaces, and the
  *   migration compares the URL it derives with the one stored. And «!» MUST
  *   be encoded in the embed: it is the separator of Google's «pb» parameter
  *   (urlencode does it: %21).
@@ -255,7 +255,7 @@ final class Location_Data {
 
 	/**
 	 * MIGRATION ONLY. An old address text → its parts: the LAST line that
-	 * starts with a postal code («07609 Llucmajor, Islas Baleares») gives
+	 * starts with a postal code («07000 Ciudad, Provincia») gives
 	 * postal code, locality and region; the lines before it are the street.
 	 * A line after it is read as the country if it names Spain; anything
 	 * else there, or no postal-code line at all: null (not parsed).

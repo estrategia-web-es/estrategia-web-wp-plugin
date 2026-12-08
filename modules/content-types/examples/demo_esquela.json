@@ -1,7 +1,7 @@
 {
   "$schema": "../content-types.schema.json",
-  "prefix": "llest_",
-  "name": "llest_esquela",
+  "prefix": "demo_",
+  "name": "demo_esquela",
   "slug": { "ca": "esqueles", "es": "esquelas" },
   "labels": {
     "singular": { "ca": "Esquela", "es": "Esquela" },
@@ -11,7 +11,7 @@
   "supports": ["title", "editor", "thumbnail", "revisions"],
   "fields": [
     {
-      "name": "llest_actes",
+      "name": "demo_actes",
       "type": "repeater",
       "label": { "ca": "Actes", "es": "Actos" },
       "help": { "ca": "Un acte per fila: vetlla, funeral, rosari…", "es": "Un acto por fila: velatorio, funeral, rosario…" },
@@ -40,7 +40,7 @@
       ]
     },
     {
-      "name": "llest_correu_familia",
+      "name": "demo_correu_familia",
       "type": "email",
       "private": true,
       "label": { "ca": "Correu de la família", "es": "Correo de la familia" },

@@ -24,7 +24,7 @@
  * is listed too; the fix there is nothing, and the line says «if it is a
  * FAQ». A details block alone (one question) is never listed.
  *
- * Real case: one of the findings of the Llar d'Estels audit (25-26/11/2026):
+ * Real case: one of the findings of a client site audit (25-26/11/2026):
  * questions on the site that faq-schema, switched on, could not read.
  *
  * The trap: «<!-- wp:accordion» also matches accordion-item, -heading and

@@ -20,8 +20,8 @@
  * staging, a hosting that blocks a site calling itself) is «could not
  * check», never «missing»: WordPress' own loopback test says why.
  *
- * Real case: the Llar d'Estels audit (25-26/11/2026): its future hosting
- * (OVH, Apache) sends none of these headers and says «X-Powered-By: PHP/8.5»
+ * Real case: a client site audit (25-26/11/2026): its future hosting
+ * (a plain Apache host) sends none of these headers and says «X-Powered-By: PHP/8.5»
  * — the case that also made the security-headers module.
  *
  * The trap: a page cache can serve headers that were true when the page was

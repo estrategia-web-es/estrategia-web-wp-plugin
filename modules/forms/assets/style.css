@@ -13,7 +13,7 @@
  *
  * The dropdown arrow is the browser's NATIVE one, and appearance:none is not
  * set here (tests/pure.test.mjs guards it). Decided on 03-10-2026 with the
- * Lavandería review («the select shows up as a plain box»): the plain box
+ * a client site review («the select shows up as a plain box»): the plain box
  * was caused by the theme, which removed the native arrow to draw its own
  * and then erased it with the «background» shorthand from a more specific
  * rule. If the plugin set its own chevron, a minor version would change the

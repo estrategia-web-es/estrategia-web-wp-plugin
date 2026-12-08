@@ -1,4 +1,7 @@
 <?php
+// The guard goes BEFORE the header comment: Plugin Check only looks at the first 50 lines (tests/direct-access.test.mjs).
+defined( 'ABSPATH' ) || exit;
+
 /**
  * estrategia-web/language-switcher — language switcher (0.7.6).
  *
@@ -21,7 +24,7 @@
  *   switching language is navigating, and a link with hreflang and lang is
  *   what a screen reader and a search engine understand. And not <details>:
  *   its <summary> doesn't announce «expanded/collapsed» in every screen
- *   reader, which is why Lavandería's child theme had one and it was
+ *   reader, which is why a client site's child theme had one and it was
  *   replaced by this.
  * - Interactivity API (view.js), like the parent's other blocks: opens and
  *   closes, closes with Escape (and focus returns to the button) and on
@@ -33,14 +36,14 @@
  *   front page. Better to land on the English front page than not to be able
  *   to switch.
  * - No brand styles: the stylesheet only positions the list. The child sets
- *   the look on .estrategia-web-language (Lavandería: theme/assets/css/header.css),
+ *   the look on .estrategia-web-language (a client site: theme/assets/css/header.css),
  *   the arrow included (.estrategia-web-language__toggle::after).
  *
  * How to maintain:
  * - Who: whoever touches the header of a site with WPML. When: adding a
  *   language needs no change (it comes from WPML); when changing the markup,
  *   in the same commit, the module's tests/language-switcher*.test.mjs (and
- *   the header selector of a child theme that styles it, like Lavandería's
+ *   the header selector of a child theme that styles it, like a client site's
  *   tests/language-switcher-html.test.mjs).
  * - Edge case: the code shown is WPML's in upper case («ES»); if a site wants
  *   «Español», attribute display: name. Flags NO: they are countries, not
@@ -52,8 +55,6 @@
  *
  * @package estrategia-web
  */
-
-defined( 'ABSPATH' ) || exit;
 
 $estrategia_web_languages = apply_filters( 'wpml_active_languages', null, array( 'skip_missing' => 0 ) );
 if ( ! is_array( $estrategia_web_languages ) || count( $estrategia_web_languages ) < 2 ) {

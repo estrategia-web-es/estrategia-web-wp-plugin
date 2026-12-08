@@ -63,7 +63,7 @@ defined( 'ABSPATH' ) || exit;
  * - The trap of banner(): wp_kses() normalizes the entities of the WHOLE text,
  *   inside <script> too, so inline JavaScript with «&&» comes out as
  *   «&amp;&amp;» and stops running; a «<» in it is cut as if it opened a tag.
- *   Measured on 09-11-2026: none of the six code banners of Gastronòmicament
+ *   Measured on 09-11-2026: none of the six code banners of a client site
  *   has either. losses() catches it, and the meta box shows it.
  * - Edge case of banner(): a new ad network whose code needs a tag or an
  *   attribute that is not in BANNER. The meta box lists what is lost; add it

@@ -30,7 +30,7 @@
  *   switched off.
  * - Edge case: an .svgz (compressed). NOT accepted: it would have to be
  *   decompressed to sanitise it, and no logo needs it.
- * - The trap: the old Lavandería child theme allowed SVG with upload_mimes
+ * - The trap: the old child theme of a client site allowed SVG with upload_mimes
  *   alone, unsanitised and for anyone with upload_files. Do not copy that into
  *   any theme: with this plugin active it is unnecessary, and if a theme adds
  *   svg to upload_mimes on its own, this prefilter keeps sanitising and keeps

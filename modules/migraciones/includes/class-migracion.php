@@ -46,7 +46,7 @@ abstract class Migracion {
 	 */
 	protected function exigir( $condicion, string $esperado ): void {
 		if ( ! $condicion ) {
-			throw new \RuntimeException( 'Objetivo no conseguido: ' . $esperado ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
+			throw new \RuntimeException( esc_html( 'Objetivo no conseguido: ' . $esperado ) );
 		}
 	}
 

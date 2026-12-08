@@ -2,8 +2,8 @@
 //
 // If there is no `php` on the PATH the test FAILS (it is not skipped).
 //
-// The field of the cases is the real one: llest_esquela's «actes»
-// (examples/llest_esquela.json), plus ALL, one subfield of each type.
+// The field of the cases is the real one: demo_esquela's «actes»
+// (examples/demo_esquela.json), plus ALL, one subfield of each type.
 //
 // Seen red (24-11-2026), each by breaking the code on purpose and putting it
 // back: with rows() keeping an empty row, «sanitize: … empty rows dropped»
@@ -24,7 +24,7 @@ const run = (cases) => {
 };
 const one = (fn, ...args) => run([{ fn, args }])[0];
 
-const ACTES = JSON.parse(fs.readFileSync(path.join(HERE, "..", "examples", "llest_esquela.json"), "utf8")).fields[0];
+const ACTES = JSON.parse(fs.readFileSync(path.join(HERE, "..", "examples", "demo_esquela.json"), "utf8")).fields[0];
 const ALL = {
   name: "x_all",
   type: "repeater",
@@ -104,7 +104,7 @@ test("merge: a translation keeps its texts, takes the rest and the rows from the
 test("suggestions (2.15.0): most used first, then A→Z; capitals and spaces are one value shown as its most used spelling; empties out", () => {
   const used = ["Tanatori de Campos", "Parròquia de Santanyí", " tanatori de  campos ", "Tanatori de Campos", "", "Església de Porreres", "Parròquia de Santanyí"];
   assert.deepEqual(one("rank", used), ["Tanatori de Campos", "Parròquia de Santanyí", "Església de Porreres"]);
-  const field = { name: "llest_actes", type: "repeater", label: "Actes", fields: [{ name: "lloc", type: "text", label: "Lloc", suggest: "used" }] };
+  const field = { name: "demo_actes", type: "repeater", label: "Actes", fields: [{ name: "lloc", type: "text", label: "Lloc", suggest: "used" }] };
   assert.equal(one("suggest", field), "used", "the subfield keeps «suggest» through normalize_field()");
 });
 

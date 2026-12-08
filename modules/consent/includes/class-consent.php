@@ -59,7 +59,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * FOCUS ORDER (0.5.1, WCAG 2.4.3). In the footer it was the last thing on the
  * page: with a keyboard it took 30-35 Tab presses to reach Accept / Reject
- * (Lavandería audit, 06-10-2026). Now it is the first in the DOM and the
+ * (a client site audit, 06-10-2026). Now it is the first in the DOM and the
  * first Tab lands on it, even though it shows at the bottom (it is
  * position: fixed). Decisions:
  * - First in the DOM and do NOT move focus on open: stealing focus on page
@@ -137,7 +137,7 @@ defined( 'ABSPATH' ) || exit;
  * site unless whoever uses the plugin enables it. It is switched on with the
  * FILTER estrategia_web_site_consent_powered_by (not with an option: it is
  * the signature of whoever builds the site, not something the client touches
- * in their dashboard). Lavandería switches it on in its child theme.
+ * in their dashboard). A client site switches it on in its child theme.
  *
  *     // Switch it on:
  *     add_filter( 'estrategia_web_site_consent_powered_by', '__return_true' );

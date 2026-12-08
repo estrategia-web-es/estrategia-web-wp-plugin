@@ -28,8 +28,8 @@
  * plugin gets the warning. The cure is the same as anywhere: Speed
  * Optimizer, which every SiteGround site has anyway.
  *
- * Real case: one of the findings of the Llar d'Estels audit (25-26/11/2026):
- * the site moves to OVH, where nothing caches pages unless a plugin does.
+ * Real case: one of the findings of a client site audit (25-26/11/2026):
+ * the site moves to a host where nothing caches pages unless a plugin does.
  *
  * The trap: the option is «1»/«0» as a string; and Speed Optimizer active
  * with the file cache OFF is the common state of a site that has just left

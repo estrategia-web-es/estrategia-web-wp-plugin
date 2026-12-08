@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
  * semilla_huellas, the four groups), on purpose: a site loaded with cargar.mjs
  * moves to «wp estrategia sembrar» and its stored fingerprints keep working.
  * The computation is NOT always the same, and the pilot of
- * lacasadelossmith-web (03-12-2026) showed it: its idiomas.php does not
+ * a client site's repo (03-12-2026) showed it: its idiomas.php does not
  * normalise option values (casar() accepts both forms), and its old load left
  * some entries without a fingerprint (decidir() adopts them when the seed
  * would not change them). The fingerprint is computed on what is STORED,
@@ -25,11 +25,11 @@ defined( 'ABSPATH' ) || exit;
  * What goes in an entry's: title, content, excerpt, status, order, parent,
  * its estrategia_web_* meta, template, featured image and terms.
  *
- * The trap (llardestels-web, 25-11-2026): option scalars go in as TEXT. A
+ * The trap (a client site's repo, 25-11-2026): option scalars go in as TEXT. A
  * value just written stays in the request's cache as an integer (40) and is
  * read back from the database as text («40»): same option, other fingerprint,
  * and the front page showed as «edited in the admin» with nobody touching it.
- * A site whose stored fingerprint was made without this (lacasadelossmith-web
+ * A site whose stored fingerprint was made without this (a client site's repo
  * until it moves) used to get false conflicts on «ajustes» and «portada» the
  * first time; since 2.23.1 casar() takes that old form as untouched.
  */
@@ -93,9 +93,9 @@ final class Huellas {
 	 * The current fingerprint of option values, to compare with the stored one:
 	 * computed BOTH ways, and the one the stored fingerprint matches wins.
 	 *
-	 * Why both (lacasadelossmith-web, 03-12-2026): its idiomas.php fingerprints
+	 * Why both (a client site's repo, 03-12-2026): its idiomas.php fingerprints
 	 * the values as get_option() gives them, without semilla_huella_normalizar()
-	 * (Lavandería's has it). They differ wherever a value is not text — the
+	 * (a client site's has it). They differ wherever a value is not text — the
 	 * booleans of estrategia_web_site («ajustes»), an option that does not
 	 * exist (false, e.g. site_icon, in «portada») — so a site loaded with that
 	 * copy showed «edited in the admin» with nobody touching it. Accepting the
@@ -158,7 +158,7 @@ final class Huellas {
 	 * WordPress (there the seed made it) or with --pisar; otherwise it counts
 	 * as made by hand.
 	 *
-	 * Adopting (2.23.1, lacasadelossmith-web): its old load left the forms
+	 * Adopting (2.23.1, a client site's repo): its old load left the forms
 	 * without a fingerprint, and the first seeding asked --pisar for forms
 	 * nobody had touched. Only WITHOUT a fingerprint: one that exists and
 	 * differs stays a CONFLICTO even if the seed's fields are equal, because

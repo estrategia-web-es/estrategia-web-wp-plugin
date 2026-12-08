@@ -42,7 +42,7 @@ const CT = "/estrategia-web/v1/content-types";
 const company = (enabled_types) => ({ method: "POST", path: "/wp/v2/settings", body: { estrategia_web_site: { enabled_types } } });
 
 before(async () => {
-  // Independent of each other: reset() deletes definitions and options, constructor-reset the gment_ posts.
+  // Independent of each other: reset() deletes definitions and options, constructor-reset the demo_ posts.
   await Promise.all([reset(), credentials(), ct("/constructor-reset", { method: "POST" })]);
 });
 
@@ -90,33 +90,33 @@ describe("two tracks at once", { concurrency: true }, () => {
   describe("a type of the site's own, and a theme file", { concurrency: 1 }, () => {
     test("the embed and local_image field types: the URL out of an iframe; an image of this site, never another domain's", async () => {
       // The location template used them up to 1.7.0; since 2.0.0 they are derived there, so they are measured on a type of the site's own.
-      const place = { prefix: "gment_", name: "gment_place", labels: { singular: "Lugar", plural: "Lugares" }, fields: [{ name: "gment_embed", type: "embed", label: "Mapa" }, { name: "gment_picture", type: "local_image", label: "Imagen" }] };
+      const place = { prefix: "demo_", name: "demo_place", labels: { singular: "Lugar", plural: "Lugares" }, fields: [{ name: "demo_embed", type: "embed", label: "Mapa" }, { name: "demo_picture", type: "local_image", label: "Imagen" }] };
       const [saved] = await batch({ method: "POST", path: CT, body: { definition: place } });
       assert.equal(saved.status, 201, saved.text);
       const iframe = '<iframe src="https://www.google.com/maps/embed?pb=!1m18&amp;x=1" width="600"></iframe>';
-      const sede = (meta) => ({ method: "POST", path: "/wp/v2/gment_place", body: { title: "Sede", status: "publish", meta } });
-      const [loc, theme] = await batch(sede({ gment_embed: iframe, gment_picture: "https://otro.test/mapa.webp" }), sede({ gment_picture: "./assets/maps/sede.webp" })); // Registered on this request.
+      const sede = (meta) => ({ method: "POST", path: "/wp/v2/demo_place", body: { title: "Sede", status: "publish", meta } });
+      const [loc, theme] = await batch(sede({ demo_embed: iframe, demo_picture: "https://otro.test/mapa.webp" }), sede({ demo_picture: "./assets/maps/sede.webp" })); // Registered on this request.
       assert.equal(loc.status, 201, loc.text);
-      assert.equal(loc.json.meta.gment_embed, "https://www.google.com/maps/embed?pb=!1m18&x=1");
-      assert.equal(loc.json.meta.gment_picture, "", "another domain: refused");
-      assert.equal(theme.json.meta.gment_picture, "assets/maps/sede.webp");
+      assert.equal(loc.json.meta.demo_embed, "https://www.google.com/maps/embed?pb=!1m18&x=1");
+      assert.equal(loc.json.meta.demo_picture, "", "another domain: refused");
+      assert.equal(theme.json.meta.demo_picture, "assets/maps/sede.webp");
     });
 
     test("a type defined in a file and in the database: the database wins and the file is listed as ignored", async () => {
       await ct("/setup", { method: "POST", body: { on: true } });
-      const def = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "fixtures", "valid", "gment_wine.json"), "utf8"));
+      const def = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "fixtures", "valid", "demo_wine.json"), "utf8"));
       def.labels.plural = "Vinos de la casa";
       const [r] = await batch({ method: "POST", path: CT, body: { definition: def } });
       assert.equal(r.status, 201, r.text);
-      const [type, state] = await batch({ path: "/wp/v2/types/gment_wine" }, { path: "/estrategia-web-ct-test/v1/state" });
+      const [type, state] = await batch({ path: "/wp/v2/types/demo_wine" }, { path: "/estrategia-web-ct-test/v1/state" });
       assert.equal(type.json.name, "Vinos de la casa", "registered from the database");
-      assert.match((state.json.errors["gment_wine.json"] || []).join(" "), /base de datos|database/);
+      assert.match((state.json.errors["demo_wine.json"] || []).join(" "), /base de datos|database/);
     });
   });
 });
 
 test("the migration of a 1.4.x site: its enabled types and the ones with entries, with the URLs it serves today; once", async () => {
-  // The legacy route deletes every definition first; switching the theme files off deletes the gment_ posts (and leaves nothing of them to the next file).
+  // The legacy route deletes every definition first; switching the theme files off deletes the demo_ posts (and leaves nothing of them to the next file).
   const [legacy] = await Promise.all([
     ct("/constructor-legacy", { method: "POST", body: { option: { enabled_types: ["client", "location"], rewrite_slugs: { location: "centros" } }, testimonials: 2 } }),
     ct("/setup", { method: "POST", body: { on: false } }),

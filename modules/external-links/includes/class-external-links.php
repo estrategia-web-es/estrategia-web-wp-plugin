@@ -5,7 +5,7 @@
  * «(opens in a new tab)» for screen readers.
  *
  * Why: David asked for it on 2026-10-06 with a real case, «Hablar con un
- * asesor» on Lavandería's /hosteleria/, a button to wa.me that took the
+ * asesor» on a client site's services page, a button to wa.me that took the
  * visitor away from the site. Same for Google Maps, Facebook or a content
  * link to another domain. It lives in the plugin and not in the theme because
  * it serves any site and cannot depend on each block marking it by hand.
@@ -28,7 +28,7 @@
  * - a host different from home_url()'s, comparing WITHOUT «www.» on both sides
  *   and accepting subdomains of the site's: with the site on x.es, www.x.es
  *   and tienda.x.es are internal. No public suffix list, on purpose: on the
- *   staging server (lavanderamallorca.sg-host.com) otro.sg-host.com has to
+ *   staging server (x.staging-host.example) otro.staging-host.example has to
  *   come out external, and «the registrable domain» would make it internal.
  *
  * What is NOT touched:
@@ -61,7 +61,7 @@
  *   tests/pure.test.mjs; whatever depends on rendering the page goes in
  *   tests/external-links.test.mjs (level 2).
  * - THE EDGE CASE: a link to the client's OLD site on another domain
- *   (lavanderiamallorca.com from lavanderamallorca.sg-host.com, or the other
+ *   (old-site.example from x.staging-host.example, or the other
  *   way round after the domain switch) IS EXTERNAL: what decides is
  *   home_url()'s host, not who owns the site. If a site really has two own
  *   domains, put target="_self" on those links; do not add a list of «in-house»
@@ -224,7 +224,7 @@ final class External_Links {
 	public const DOCUMENTS = array( 'pdf', 'doc', 'docx', 'odt', 'rtf', 'xls', 'xlsx', 'ods', 'ppt', 'pptx', 'odp', 'zip' );
 
 	/**
-	 * Whether the link is a document (2.15.0, David on Llar d'Estels: «descargas en pestaña nueva»,
+	 * Whether the link is a document (2.15.0, David on a client site: «descargas en pestaña nueva»,
 	 * the «Carta de Serveis ↓» PDF), by the extension of its PATH, internal or not. PURE:
 	 * tests/php/pure.php. Edge case: «/carta.pdf?v=2#page=3» is a document; «/pdf/» (a page) is not.
 	 */

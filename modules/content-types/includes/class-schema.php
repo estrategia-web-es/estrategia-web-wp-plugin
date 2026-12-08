@@ -21,6 +21,8 @@ namespace EstrategiaWeb\ContentTypes;
 defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/class-hours.php'; // check_type_rules() validates an «hours» default with it (also in the level 1 tests, which load this file alone).
+require_once __DIR__ . '/class-gallery.php'; // The «gallery» type (class-gallery.php).
+require_once __DIR__ . '/class-group.php'; // The «group» type: normalize() expands it (class-group.php).
 require_once __DIR__ . '/class-repeater.php'; // The subfield types and keys of a «repeater», and the «time» rule.
 
 final class Schema {
@@ -36,7 +38,7 @@ final class Schema {
 
 	public const TYPE_KEYS = array( '$schema', 'template', 'prefix', 'adopt', 'name', 'slug', 'labels', 'description', 'icon', 'supports', 'public', 'has_archive', 'show_in_rest', 'hierarchical', 'menu_position', 'wpml', 'fields_box', 'groups', 'taxonomies', 'fields' );
 	public const TAXONOMY_KEYS = array( 'adopt', 'name', 'slug', 'labels', 'hierarchical', 'public', 'show_in_rest', 'show_admin_column', 'wpml' );
-	public const FIELD_KEYS = array( 'adopt', 'name', 'type', 'label', 'help', 'required', 'private', 'suggest', 'default', 'wpml', 'group', 'options', 'post_type', 'min', 'max', 'integer', 'true_label', 'false_label', 'fields', 'item_format', 'item_label' );
+	public const FIELD_KEYS = array( 'adopt', 'name', 'type', 'label', 'help', 'required', 'private', 'suggest', 'default', 'wpml', 'group', 'options', 'post_type', 'min', 'max', 'integer', 'true_label', 'false_label', 'fields', 'item_format', 'item_label', 'storage' );
 
 	/**
 	 * WHERE THE FIELDS ARE EDITED (2.0.0, David: «una página vacía y todos
@@ -64,7 +66,7 @@ final class Schema {
 	public const LABEL_KEYS = array( 'singular', 'plural' );
 	/**
 	 * Optional, a TYPE's labels only (17-10-2026, for the plugin's templates:
-	 * Lavandería's admin had to read the same after the move). details: the
+	 * a client site's admin had to read the same after the move). details: the
 	 * title of the fields panel (default «<Singular> details»);
 	 * featured_image / set_featured_image: what WordPress calls the featured
 	 * image of this type («Static map image» on a location).
@@ -82,7 +84,14 @@ final class Schema {
 	 * rows with the subfields declared in its «fields», stored as JSON text
 	 * (class-repeater.php, which says why and how it is maintained).
 	 */
-	public const FIELD_TYPES = array( 'text', 'textarea', 'number', 'url', 'email', 'tel', 'image', 'date', 'select', 'relation', 'boolean', 'rating', 'embed', 'local_image', 'hours', 'time', 'repeater' );
+	public const FIELD_TYPES = array( 'text', 'textarea', 'number', 'url', 'email', 'tel', 'image', 'date', 'select', 'relation', 'boolean', 'rating', 'embed', 'local_image', 'hours', 'time', 'repeater', 'gallery', 'group' );
+
+	/**
+	 * How a «date» is stored: «Y-m-d» (the default, the module's own) or «Ymd»
+	 * (20261126: the «return format» of ACF's date picker; issue #36). Editors,
+	 * REST and the formatter always see Y-m-d: date_iso() and date_store() convert.
+	 */
+	public const DATE_STORAGE = array( 'Y-m-d', 'Ymd' );
 	public const SUPPORTS = array( 'title', 'editor', 'author', 'thumbnail', 'excerpt', 'trackbacks', 'custom-fields', 'comments', 'revisions', 'page-attributes', 'post-formats' );
 	public const FIELD_WPML = array( 'copy', 'translate', 'ignore' );
 	public const TYPE_WPML = array( 'translate', 'display-as-translated', 'ignore' );
@@ -129,7 +138,7 @@ final class Schema {
 		try {
 			$prefix = $def['prefix'] ?? null;
 			if ( ! is_string( $prefix ) || ! preg_match( '/^[a-z][a-z0-9]{1,8}_$/', $prefix ) ) {
-				$errors[] = __( '“prefix” must be 2 to 9 lowercase letters or digits followed by “_” (e.g. “gment_”).', 'estrategiaweb-toolkit' );
+				$errors[] = __( '“prefix” must be 2 to 9 lowercase letters or digits followed by “_” (e.g. “demo_”).', 'estrategiaweb-toolkit' );
 				$prefix   = null;
 			} elseif ( in_array( $prefix, self::RESERVED_PREFIXES, true ) && ! ( $template && ( $template['prefix'] ?? null ) === $prefix ) ) {
 				/* translators: %s: a prefix such as eweb_ */
@@ -378,6 +387,13 @@ final class Schema {
 	public static function normalize( array $def ): array {
 		$fields   = array();
 		foreach ( $def['fields'] ?? array() as $field ) {
+			if ( 'group' === $field['type'] ) {
+				// A group is not a field of its own: each subfield is one, stored as «<group>_<subfield>» (class-group.php).
+				foreach ( Group::expand( $field ) as $sub ) {
+					$fields[] = self::normalize_field( $sub );
+				}
+				continue;
+			}
 			$fields[] = self::normalize_field( $field );
 		}
 		$supports = $def['supports'] ?? array( 'title', 'editor', 'thumbnail', 'excerpt', 'revisions' );
@@ -429,12 +445,14 @@ final class Schema {
 			'number'           => ! empty( $field['integer'] ) ? 'integer' : 'number',
 			'image', 'relation', 'rating' => 'integer',
 			'boolean'          => 'boolean',
+			'gallery'          => 'array',
 			default            => 'string',
 		};
 		$empty   = match ( $meta ) {
 			'integer' => 0,
 			'number'  => 0,
 			'boolean' => false,
+			'array'   => array(),
 			default   => '',
 		};
 		$options = self::normalize_options( $field['options'] ?? array() );
@@ -464,8 +482,12 @@ final class Schema {
 			'private'   => (bool) ( $field['private'] ?? false ),
 			// 2.15.0: «used» = the text box suggests what other entries of the type already say (class-suggestions.php).
 			'suggest'   => 'used' === ( $field['suggest'] ?? '' ) ? 'used' : '',
-			'default'   => $field['default'] ?? $empty,
-			'wpml'      => $field['wpml'] ?? ( in_array( $type, array( 'text', 'textarea' ), true ) || $texts ? 'translate' : 'copy' ),
+			// A date stored as Ymd keeps its default as stored too (the file says YYYY-MM-DD).
+			'default'   => 'date' === $type && isset( $field['default'] ) ? self::date_store( $field['default'], $field['storage'] ?? 'Y-m-d' ) : ( $field['default'] ?? $empty ),
+			// date: how it is stored (DATE_STORAGE). A group's subfield carries its group's name in «parent» (class-group.php).
+			'storage'   => 'date' === $type && 'Ymd' === ( $field['storage'] ?? '' ) ? 'Ymd' : 'Y-m-d',
+			'parent'    => $field['parent'] ?? '',
+			'wpml'     => $field['wpml'] ?? ( in_array( $type, array( 'text', 'textarea' ), true ) || $texts ? 'translate' : 'copy' ),
 			'group'     => $field['group'] ?? '',
 			'options'   => $options,
 			'post_type' => (array) ( $field['post_type'] ?? array() ),
@@ -617,12 +639,17 @@ final class Schema {
 				$errors[] = sprintf( __( '%1$s.group “%2$s” is not one of the definition’s «groups».', 'estrategiaweb-toolkit' ), $where, self::show( $field['group'] ) );
 			}
 			// Keys that only make sense for one type: a typo there would be silently ignored.
-			$only = array( 'options' => 'select', 'post_type' => 'relation', 'min' => 'number, repeater', 'max' => 'number, repeater', 'integer' => 'number', 'true_label' => 'boolean', 'false_label' => 'boolean', 'fields' => 'repeater', 'item_format' => 'repeater', 'item_label' => 'repeater' );
+			$only = array( 'options' => 'select', 'post_type' => 'relation', 'min' => 'number, repeater', 'max' => 'number, repeater', 'integer' => 'number', 'true_label' => 'boolean', 'false_label' => 'boolean', 'fields' => 'repeater', 'item_format' => 'repeater', 'item_label' => 'repeater', 'storage' => 'date' );
 			foreach ( $only as $key => $for ) {
-				if ( array_key_exists( $key, $field ) && ! in_array( $type, explode( ', ', $for ), true ) ) {
+				// «fields» is also a group's (its subfields).
+				if ( array_key_exists( $key, $field ) && ! in_array( $type, explode( ', ', $for ), true ) && ! ( 'fields' === $key && 'group' === $type ) ) {
 					/* translators: 1: where in the file, 2: a key, 3: a field type (or several, separated by commas) */
 					$errors[] = sprintf( __( '%1$s.%2$s is only for fields of type “%3$s”.', 'estrategiaweb-toolkit' ), $where, $key, $for );
 				}
+			}
+			if ( isset( $field['storage'] ) && ! in_array( $field['storage'], self::DATE_STORAGE, true ) ) {
+				/* translators: 1: where in the file, 2: allowed values */
+				$errors[] = sprintf( __( '%1$s.storage must be one of: %2$s.', 'estrategiaweb-toolkit' ), $where, implode( ', ', self::DATE_STORAGE ) );
 			}
 			$errors = array_merge( $errors, self::check_type_rules( $field, $type, $where ) );
 		}
@@ -640,8 +667,13 @@ final class Schema {
 				/* translators: %s: where in the file */
 				$errors[] = sprintf( __( '%s.default must be the value of one of the options.', 'estrategiaweb-toolkit' ), $where );
 			}
-		} elseif ( 'repeater' === $type ) {
-			$errors = array_merge( $errors, self::check_repeater( $field, $where ) );
+		} elseif ( 'repeater' === $type || 'group' === $type ) {
+			$errors = array_merge( $errors, self::check_repeater( $field, $where, 'group' === $type ) );
+		} elseif ( 'gallery' === $type ) {
+			if ( $has ) {
+				/* translators: %s: where in the file */
+				$errors[] = sprintf( __( '%s: a gallery cannot have a default (it is a list of attachment IDs).', 'estrategiaweb-toolkit' ), $where );
+			}
 		} elseif ( 'time' === $type && $has && ( ! is_string( $def ) || Repeater::time( $def ) !== $def ) ) {
 			/* translators: %s: where in the file */
 			$errors[] = sprintf( __( '%s.default must be a time as HH:MM (24 hours).', 'estrategiaweb-toolkit' ), $where );
@@ -752,11 +784,14 @@ final class Schema {
 	 * subfield names; «item_label», a text. No default: a list of rows is
 	 * typed by a person, not preset.
 	 */
-	private static function check_repeater( array $field, string $where ): array {
+	private static function check_repeater( array $field, string $where, bool $group = false ): array {
 		$errors = array();
 		if ( array_key_exists( 'default', $field ) ) {
-			/* translators: %s: where in the file */
-			$errors[] = sprintf( __( '%s: a repeater cannot have a default.', 'estrategiaweb-toolkit' ), $where );
+			$errors[] = $group
+				/* translators: %s: where in the file */
+				? sprintf( __( '%s: a group cannot have a default (each subfield is a field of its own).', 'estrategiaweb-toolkit' ), $where )
+				/* translators: %s: where in the file */
+				: sprintf( __( '%s: a repeater cannot have a default.', 'estrategiaweb-toolkit' ), $where );
 		}
 		foreach ( array( 'min', 'max' ) as $key ) {
 			if ( isset( $field[ $key ] ) && ( ! is_int( $field[ $key ] ) || $field[ $key ] < 0 ) ) {
@@ -778,8 +813,11 @@ final class Schema {
 		}
 		$subs = $field['fields'] ?? null;
 		if ( ! is_array( $subs ) || ! array_is_list( $subs ) || ! $subs ) {
-			/* translators: %s: where in the file */
-			$errors[] = sprintf( __( '%s: a repeater needs “fields”, a non-empty list of subfields.', 'estrategiaweb-toolkit' ), $where );
+			$errors[] = $group
+				/* translators: %s: where in the file */
+				? sprintf( __( '%s: a group needs “fields”, a non-empty list of subfields.', 'estrategiaweb-toolkit' ), $where )
+				/* translators: %s: where in the file */
+				: sprintf( __( '%s: a repeater needs “fields”, a non-empty list of subfields.', 'estrategiaweb-toolkit' ), $where );
 			return $errors;
 		}
 		$names = array();
@@ -791,11 +829,14 @@ final class Schema {
 				$errors[] = sprintf( __( '%s: must be an object.', 'estrategiaweb-toolkit' ), $at );
 				continue;
 			}
-			$errors = array_merge( $errors, self::unknown_keys( $sub, Repeater::SUBFIELD_KEYS, $at . '.' ) );
+			$errors = array_merge( $errors, self::unknown_keys( $sub, $group ? array_merge( Repeater::SUBFIELD_KEYS, array( 'storage' ) ) : Repeater::SUBFIELD_KEYS, $at . '.' ) );
 			$name   = $sub['name'] ?? null;
 			if ( ! is_string( $name ) || ! preg_match( '/^[a-z][a-z0-9_]*$/', $name ) || strlen( $name ) > Repeater::MAX_SUBFIELD ) {
 				/* translators: 1: where in the file, 2: max length */
 				$errors[] = sprintf( __( '%1$s.name must be lowercase letters, digits and “_”, starting with a letter, at most %2$d characters.', 'estrategiaweb-toolkit' ), $at, Repeater::MAX_SUBFIELD );
+			} elseif ( $group && strlen( (string) ( $field['name'] ?? '' ) ) + 1 + strlen( $name ) > self::MAX_FIELD ) {
+				/* translators: 1: where in the file, 2: the meta key, 3: max length */
+				$errors[] = sprintf( __( '%1$s: the meta key “%2$s” (group_subfield) is longer than %3$d characters: WordPress would cut it.', 'estrategiaweb-toolkit' ), $at, ( $field['name'] ?? '' ) . '_' . $name, self::MAX_FIELD );
 			} elseif ( in_array( $name, $names, true ) ) {
 				/* translators: 1: where in the file, 2: a subfield name */
 				$errors[] = sprintf( __( '%1$s: the subfield “%2$s” is declared twice.', 'estrategiaweb-toolkit' ), $where, $name );
@@ -806,6 +847,10 @@ final class Schema {
 			if ( ! in_array( $type, Repeater::SUBFIELD_TYPES, true ) ) {
 				/* translators: 1: where in the file, 2: allowed values */
 				$errors[] = sprintf( __( '%1$s.type must be one of: %2$s.', 'estrategiaweb-toolkit' ), $at, implode( ', ', Repeater::SUBFIELD_TYPES ) );
+			}
+			if ( isset( $sub['storage'] ) && ( 'date' !== $type || ! in_array( $sub['storage'], self::DATE_STORAGE, true ) ) ) {
+				/* translators: 1: where in the file, 2: allowed values */
+				$errors[] = sprintf( __( '%1$s.storage is only for dates, and must be one of: %2$s.', 'estrategiaweb-toolkit' ), $at, implode( ', ', self::DATE_STORAGE ) );
 			}
 			if ( ! isset( $sub['label'] ) || ! self::is_text( $sub['label'] ) ) {
 				/* translators: %s: where in the file */
@@ -826,7 +871,7 @@ final class Schema {
 				$errors[] = sprintf( __( '%1$s.%2$s is only for fields of type “%3$s”.', 'estrategiaweb-toolkit' ), $at, 'options', 'select' );
 			}
 		}
-		if ( isset( $field['item_format'] ) ) {
+		if ( isset( $field['item_format'] ) && ! $group ) {
 			if ( ! self::is_text( $field['item_format'] ) ) {
 				/* translators: %s: where in the file */
 				$errors[] = sprintf( __( '%s.item_format must be a string or an object of locale → string.', 'estrategiaweb-toolkit' ), $where );
@@ -840,6 +885,26 @@ final class Schema {
 			}
 		}
 		return $errors;
+	}
+
+	/**
+	 * A date as people and REST see it (YYYY-MM-DD) from what is stored; ""
+	 * if it is not a real day. Reads BOTH shapes whatever the storage says
+	 * (20261126 and 2026-11-26): a value written before the storage was
+	 * declared, or by hand, is not lost.
+	 */
+	public static function date_iso( $value ): string {
+		$text = is_scalar( $value ) ? trim( (string) $value ) : '';
+		if ( preg_match( '/^(\d{4})(\d{2})(\d{2})$/', $text, $m ) ) {
+			$text = $m[1] . '-' . $m[2] . '-' . $m[3];
+		}
+		return self::is_date( $text ) ? $text : '';
+	}
+
+	/** A date as it is STORED in $storage (DATE_STORAGE); "" if $value (either shape) is not a real day. */
+	public static function date_store( $value, string $storage = 'Y-m-d' ): string {
+		$iso = self::date_iso( $value );
+		return 'Ymd' === $storage ? str_replace( '-', '', $iso ) : $iso;
 	}
 
 	/** A real calendar date as YYYY-MM-DD (also used by the sanitizer). */

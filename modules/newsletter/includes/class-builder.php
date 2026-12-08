@@ -10,7 +10,7 @@
  *                         what «Copy the code» copies and what goes to Mailchimp: ONE function
  *
  * The label of a block («Actualitat – Llegeix-ne més»): for a post, its
- * first category by name that is not the featured one (Gastronòmicament's
+ * first category by name that is not the featured one (a client site's
  * posts are always Actualitat, Portada and «Reportatges i novetats», so
  * «Actualitat»); for any other type (a restaurant or recipe sheet), the
  * type's singular name. Filter estrategia_web_newsletter_label( label, post ).

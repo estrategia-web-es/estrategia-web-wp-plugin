@@ -13,8 +13,8 @@ defined( 'ABSPATH' ) || exit;
  *
  *     define( 'ESTRATEGIA_WEB_PAYMENTS_FAKE', true );
  *
- * Why it is needed (docs/payment-gateway.md in España Coopera): in Lolo
- * Pamanes the bank's test environment failed and the flow was only ever
+ * Why it is needed (docs/payment-gateway.md in a client's repo): on
+ * another site the bank's test environment failed and the flow was only ever
  * checked with a real charge. With this, the form, the states, the «paid»
  * notifications and the return messages are checked with no account at all.
  *

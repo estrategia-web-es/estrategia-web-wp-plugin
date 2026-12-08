@@ -23,7 +23,7 @@
  *
  * Not migrated: wp_adrotate_tracker (AdRotate's throttle against counting a
  * visitor twice, not statistics), the groups' display settings, geotargeting
- * and the device flags (Gastronòmicament uses none of them).
+ * and the device flags (a client site uses none of them).
  *
  * The trap that bit: an image whose URL is not in the media library (moved,
  * or on another domain, like AdRotate's demo ads) cannot be a featured

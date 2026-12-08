@@ -9,11 +9,11 @@ defined( 'ABSPATH' ) || exit;
  *
  * Two ways of saying which location, through the binding args:
  *
- *   {"slug": "maioris", "key": "estrategia_web_location_phone"}   that location, from any page
+ *   {"slug": "centro", "key": "estrategia_web_location_phone"}   that location, from any page
  *   {"key": "estrategia_web_location_address"}                    the location in CONTEXT: inside
  *                                                  a Query of locations, the one of each row
  *
- *   <!-- wp:paragraph {"metadata":{"bindings":{"content":{"source":"estrategia-web-site/location","args":{"slug":"maioris","key":"estrategia_web_location_address"}}}}} -->
+ *   <!-- wp:paragraph {"metadata":{"bindings":{"content":{"source":"estrategia-web-site/location","args":{"slug":"centro","key":"estrategia_web_location_address"}}}}} -->
  *   <p></p>
  *   <!-- /wp:paragraph -->
  *
@@ -28,15 +28,15 @@ defined( 'ABSPATH' ) || exit;
  * location (Location_Pages::url(): its permalink if the type has public
  * pages; otherwise the page whose blocks bind to its slug; otherwise home).
  * It is the `url` of each card's button in a Query of locations, no slug
- * (Llar d'Estels, 26-11-2026: three locations, a non-public type, each card
- * to /funeraria-porreres/, /funeraria-campos/, /funeraria-llucmajor/).
+ * (a client site, 26-11-2026: three locations, a non-public type, each card
+ * to /sede-norte/, /sede-centro/, /sede-sur/).
  * core/post-meta cannot show them: bind them through THIS source.
  * Text and URLs are rendered the same as in the company source
  * (Bindings::format): line breaks to <br> in text, esc_url_raw with
  * tel/mailto/http(s) in url/href.
  *
  * Why it exists: a page shows the phone and map of ONE specific location (the
- * Maioris one on the Self-service page). Before, that could only be done with
+ * mall one on the shop page). Before, that could only be done with
  * a Query searching by title, which breaks when the location is renamed.
  *
  * How to maintain:
