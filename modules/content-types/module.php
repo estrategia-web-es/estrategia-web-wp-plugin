@@ -87,6 +87,16 @@ defined( 'ABSPATH' ) || exit;
  *   the content — a repeater is for rows of DATA a template shows the same
  *   way every time (an act's day, time and place), not for text a person
  *   lays out. Example: examples/gment_restaurant.json.
+ *   gallery and group (issue #36) READ AND WRITE what ACF Pro stored,
+ *   without migrating it. gallery: several images in order, an array of ID
+ *   strings in ONE meta (includes/class-gallery.php). group: subfields shown
+ *   together, each in its own meta «<group>_<subfield>»
+ *   (includes/class-group.php); a date subfield or field may say
+ *   "storage": "Ymd" (20261126). Data that already exists under its own name
+ *   is declared with "adopt": true (see ADOPT).
+ *   NOT supported yet: ACF's repeater layout (a count in the meta, one meta
+ *   per row and subfield): the repeater stores ONE meta with JSON
+ *   (class-repeater.php says what supporting it would take).
  *
  * ADOPT (2.22.0, issue #35): the prefix rule exists so a new name never
  * collides. It gets in the way of a site whose types, taxonomies and meta

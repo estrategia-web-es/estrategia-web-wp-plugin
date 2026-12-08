@@ -103,7 +103,7 @@ test("field rules: select, relation, number, date, boolean, image, duplicates, w
     [(d) => d.fields.push({ name: "gment_logo", type: "image", label: "Logo", default: 5 }), /an image cannot have a default/],
     [(d) => d.fields.push({ name: "gment_phone", type: "text", label: "Again" }), /declared twice/],
     [(d) => (d.fields[0].wpml = "duplicate"), /wpml must be one of: copy, translate, ignore/],
-    [(d) => (d.fields[0].type = "gallery"), /type must be one of/],
+    [(d) => (d.fields[0].type = "video"), /type must be one of/],
     [(d) => (d.fields[0].options = ["a"]), /options is only for fields of type “select”/],
     [(d) => (d.fields[0].label = { catalan: "Telèfon" }), /label is required/],
     [(d) => (d.labels = { singular: "Restaurant" }), /labels\.plural is required/],
