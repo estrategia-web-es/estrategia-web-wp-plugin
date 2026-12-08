@@ -1,4 +1,7 @@
 <?php
+// The guard goes BEFORE the header comment: Plugin Check only looks at the first 50 lines (tests/direct-access.test.mjs).
+defined( 'ABSPATH' ) || exit;
+
 /**
  * estrategia-web/map — "two-click" map.
  *
@@ -106,8 +109,6 @@
  *
  * @var array $attributes Block attributes.
  */
-
-defined( 'ABSPATH' ) || exit;
 
 if ( ! function_exists( 'estrategia_web_map_embed_url' ) ) {
 	/**

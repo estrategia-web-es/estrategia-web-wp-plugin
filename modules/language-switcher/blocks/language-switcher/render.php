@@ -1,4 +1,7 @@
 <?php
+// The guard goes BEFORE the header comment: Plugin Check only looks at the first 50 lines (tests/direct-access.test.mjs).
+defined( 'ABSPATH' ) || exit;
+
 /**
  * estrategia-web/language-switcher — language switcher (0.7.6).
  *
@@ -52,8 +55,6 @@
  *
  * @package estrategia-web
  */
-
-defined( 'ABSPATH' ) || exit;
 
 $estrategia_web_languages = apply_filters( 'wpml_active_languages', null, array( 'skip_missing' => 0 ) );
 if ( ! is_array( $estrategia_web_languages ) || count( $estrategia_web_languages ) < 2 ) {
