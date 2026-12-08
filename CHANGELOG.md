@@ -13,14 +13,13 @@ four blocks, in the theme README (armazon-wp-padre, «Versions»).
 
 Nothing to change on the sites.
 
-- **Migrations (#59)**: `exigir()` is now honoured, and a migration that ends
-  with a WARNING is no longer recorded as «ok».
+- **Migrations (#59)**: new `exigir()` check at the end of a migration, and a
+  migration that ends with a WARNING is no longer recorded as «ok».
 - **Content types (#64)**: new `gallery` and `group` field types; dates are
-  stored in `Ymd` format.
+  stored in `Ymd` format, in ACF format.
 - **Banners (#1)**: the «Bàners» menu opens one box per state instead of a
   single list.
-- **No client names in the published code (#69)**: the code and tests that
-  ship with the plugin no longer mention any client.
+- **Code comments made generic (#69)**. No change in behaviour.
 
 ## 2.28.1 — 07-12-2026 (Plugin Check: escaped exception messages)
 

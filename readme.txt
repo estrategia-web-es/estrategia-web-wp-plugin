@@ -87,10 +87,10 @@ The cookie list includes an extract of the Open Cookie Database (https://github.
 == Changelog ==
 
 = 2.29.0 =
-* Migrations: a migration that ends with a warning is no longer recorded as successful, and `exigir()` is honoured.
-* Content types: new gallery and group fields; dates are stored as Ymd.
+* Migrations: new `exigir()` check at the end of a migration; a migration that ends with a warning is no longer recorded as successful.
+* Content types: new gallery and group fields, and dates stored as Ymd, in ACF format.
 * Banners: the banners menu opens one box per state.
-* Client names removed from the published code.
+* Code comments made generic. No change in behaviour.
 
 = 2.28.1 =
 * WordPress.org review rules: the error messages of the seeding command and the fake payment page are escaped at the output. No change in behaviour.
