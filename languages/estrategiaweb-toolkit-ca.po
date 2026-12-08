@@ -62,6 +62,7 @@ msgid "Not loaded: turn on %s."
 msgstr "No es carrega: activa %s."
 
 #: includes/admin/class-modules-page.php:176
+#: modules/banners/includes/class-board.php:82
 #: modules/banners/includes/class-post-type.php:344
 msgid "Off"
 msgstr "Desactivat"
@@ -581,35 +582,93 @@ msgstr "Zona (el seu slug)"
 msgid "How many at a time (0: all, one under another)"
 msgstr "Quants alhora (0: tots, un davall l'altre)"
 
-#: modules/banners/includes/class-post-type.php:69
-#: modules/banners/includes/class-post-type.php:343
-msgid "Expired"
-msgstr "Caducat"
+#: modules/banners/includes/class-board.php:44
+#: modules/banners/includes/class-board.php:106
+#: modules/banners/includes/class-post-type.php:127
+msgid "Banners"
+msgstr "Bàners"
 
-#: modules/banners/includes/class-post-type.php:69
-#: modules/banners/includes/class-post-type.php:342
-msgid "Scheduled"
-msgstr "Programat"
+#: modules/banners/includes/class-board.php:44
+msgid "By state"
+msgstr "Per estat"
 
+#: modules/banners/includes/class-board.php:48
+#: modules/banners/includes/class-board.php:108
+msgid "All banners"
+msgstr "Tots els bàners"
+
+#: modules/banners/includes/class-board.php:79
 #: modules/banners/includes/class-post-type.php:69
 #: modules/banners/includes/class-post-type.php:341
 msgid "Showing"
 msgstr "Es mostra"
 
-#: modules/banners/includes/class-post-type.php:127
-msgid "Banners"
-msgstr "Bàners"
+#: modules/banners/includes/class-board.php:80
+#: modules/banners/includes/class-post-type.php:69
+#: modules/banners/includes/class-post-type.php:342
+msgid "Scheduled"
+msgstr "Programat"
+
+#: modules/banners/includes/class-board.php:81
+#: modules/banners/includes/class-post-type.php:69
+#: modules/banners/includes/class-post-type.php:343
+msgid "Expired"
+msgstr "Caducat"
+
+#
+#: modules/banners/includes/class-board.php:107
+#: modules/banners/includes/class-post-type.php:129
+#: modules/banners/includes/class-post-type.php:130
+msgid "Add banner"
+msgstr "Afegeix un bàner"
+
+#
+#: modules/banners/includes/class-board.php:150
+#: modules/banners/includes/class-post-type.php:134
+msgid "No banners found."
+msgstr "No s'ha trobat cap bàner."
+
+#: modules/banners/includes/class-board.php:154
+#: modules/content-types/includes/admin/class-page.php:415
+msgid "Title"
+msgstr "Títol"
+
+#
+#: modules/banners/includes/class-board.php:155
+#: modules/banners/includes/class-post-type.php:316
+msgid "Dates"
+msgstr "Dates"
+
+#: modules/banners/includes/class-board.php:155
+#: modules/banners/includes/class-post-type.php:164
+msgid "Zones"
+msgstr "Zones"
+
+#: modules/banners/includes/class-board.php:156
+#: modules/banners/includes/class-post-type.php:278
+#: modules/banners/includes/class-post-type.php:319
+msgid "Clicks"
+msgstr "Clics"
+
+#
+#: modules/banners/includes/class-board.php:156
+#: modules/banners/includes/class-post-type.php:278
+#: modules/banners/includes/class-post-type.php:318
+msgid "Views"
+msgstr "Vistes"
+
+#: modules/banners/includes/class-board.php:162
+msgid "(no title)"
+msgstr "(sense títol)"
+
+#: modules/banners/includes/class-board.php:164
+msgid "Code"
+msgstr "Codi"
 
 #: modules/banners/includes/class-post-type.php:128
 #: modules/banners/includes/class-post-type.php:219
 msgid "Banner"
 msgstr "Bàner"
-
-#
-#: modules/banners/includes/class-post-type.php:129
-#: modules/banners/includes/class-post-type.php:130
-msgid "Add banner"
-msgstr "Afegeix un bàner"
 
 #
 #: modules/banners/includes/class-post-type.php:131
@@ -624,11 +683,6 @@ msgstr "Bàner nou"
 #: modules/banners/includes/class-post-type.php:133
 msgid "Search banners"
 msgstr "Cerca bàners"
-
-#
-#: modules/banners/includes/class-post-type.php:134
-msgid "No banners found."
-msgstr "No s'ha trobat cap bàner."
 
 #
 #: modules/banners/includes/class-post-type.php:135
@@ -652,10 +706,6 @@ msgstr "Zones de bàners"
 #: modules/banners/includes/class-post-type.php:163
 msgid "Banner zone"
 msgstr "Zona de bàners"
-
-#: modules/banners/includes/class-post-type.php:164
-msgid "Zones"
-msgstr "Zones"
 
 #
 #: modules/banners/includes/class-post-type.php:165
@@ -743,19 +793,8 @@ msgid "No statistics yet."
 msgstr "Encara no hi ha estadístiques."
 
 #: modules/banners/includes/class-post-type.php:278
-#: modules/banners/includes/class-post-type.php:319
-msgid "Clicks"
-msgstr "Clics"
-
-#: modules/banners/includes/class-post-type.php:278
 msgid "Day"
 msgstr "Dia"
-
-#
-#: modules/banners/includes/class-post-type.php:278
-#: modules/banners/includes/class-post-type.php:318
-msgid "Views"
-msgstr "Vistes"
 
 #: modules/banners/includes/class-post-type.php:282
 msgid ""
@@ -764,11 +803,6 @@ msgid ""
 msgstr ""
 "Darrers 60 dies amb activitat. Una vista es compta quan el bàner és a la "
 "pantalla; els bàners de codi (adservers) compten els clics pel seu compte."
-
-#
-#: modules/banners/includes/class-post-type.php:316
-msgid "Dates"
-msgstr "Dates"
 
 #
 #: modules/banners/includes/class-post-type.php:317
@@ -1604,13 +1638,13 @@ msgstr ""
 msgid "image %d"
 msgstr "imatge %d"
 
-#: modules/content-types/assets/fields-panel.js:110
 #
+#: modules/content-types/assets/fields-panel.js:110
 msgid "Choose images"
 msgstr "Tria imatges"
 
-#: modules/content-types/assets/fields-panel.js:110
 #
+#: modules/content-types/assets/fields-panel.js:110
 msgid "Edit gallery"
 msgstr "Edita la galeria"
 
@@ -1870,8 +1904,8 @@ msgid ""
 "The site’s own, 2 to 9 letters or digits and “_” (e.g. “demo_”). Every "
 "internal name starts with it."
 msgstr ""
-"El propi del web, de 2 a 9 lletres o xifres i «_» (p. ex. «demo_»). Tots "
-"els noms interns hi comencen."
+"El propi del web, de 2 a 9 lletres o xifres i «_» (p. ex. «demo_»). Tots els "
+"noms interns hi comencen."
 
 #: modules/content-types/includes/admin/class-page.php:279
 #: modules/content-types/includes/admin/class-types-table.php:57
@@ -2417,19 +2451,15 @@ msgstr "Hora"
 msgid "Repeating list"
 msgstr "Llista repetible"
 
-#: modules/content-types/includes/admin/class-page.php:411
 #
+#: modules/content-types/includes/admin/class-page.php:411
 msgid "Image gallery"
 msgstr "Galeria d'imatges"
 
-#: modules/content-types/includes/admin/class-page.php:412
 #
+#: modules/content-types/includes/admin/class-page.php:412
 msgid "Group of fields"
 msgstr "Grup de camps"
-
-#: modules/content-types/includes/admin/class-page.php:415
-msgid "Title"
-msgstr "Títol"
 
 #: modules/content-types/includes/admin/class-page.php:416
 msgid "Content (block editor)"
@@ -3269,7 +3299,9 @@ msgstr "%s.default ha de ser el valor d'una de les opcions."
 #: modules/content-types/includes/class-schema.php:675
 #, php-format
 msgid "%s: a gallery cannot have a default (it is a list of attachment IDs)."
-msgstr "%s: una galeria no pot tenir valor per defecte (és una llista d'ID d'adjunts)."
+msgstr ""
+"%s: una galeria no pot tenir valor per defecte (és una llista d'ID "
+"d'adjunts)."
 
 #. translators: %s: where in the file
 #: modules/content-types/includes/class-schema.php:679
@@ -3401,7 +3433,8 @@ msgstr "%s.options: dues opcions tenen el mateix valor."
 #, php-format
 msgid ""
 "%s: a group cannot have a default (each subfield is a field of its own)."
-msgstr "%s: un grup no pot tenir valor per defecte (cada subcamp és un camp propi)."
+msgstr ""
+"%s: un grup no pot tenir valor per defecte (cada subcamp és un camp propi)."
 
 #. translators: %s: where in the file
 #: modules/content-types/includes/class-schema.php:794
@@ -3462,7 +3495,9 @@ msgstr ""
 msgid ""
 "%1$s: the meta key “%2$s” (group_subfield) is longer than %3$d characters: "
 "WordPress would cut it."
-msgstr "%1$s: la clau de meta «%2$s» (grup_subcamp) passa de %3$d caràcters: WordPress la tallaria."
+msgstr ""
+"%1$s: la clau de meta «%2$s» (grup_subcamp) passa de %3$d caràcters: "
+"WordPress la tallaria."
 
 #. translators: 1: where in the file, 2: a subfield name
 #: modules/content-types/includes/class-schema.php:842
