@@ -1600,23 +1600,19 @@ msgstr ""
 "Estrategia Web → Galetes i sortiran aquí."
 
 #: modules/content-types/assets/fields-panel.js:76
-#, fuzzy, javascript-format
-#| msgid "Image"
+#, javascript-format
 msgid "image %d"
-msgstr "Imatge"
+msgstr "imatge %d"
 
 #: modules/content-types/assets/fields-panel.js:110
-#, fuzzy
-#| msgid "Choose image"
+#
 msgid "Choose images"
-msgstr "Tria una imatge"
+msgstr "Tria imatges"
 
 #: modules/content-types/assets/fields-panel.js:110
-#, fuzzy
-#| msgctxt "block keyword"
-#| msgid "gallery"
+#
 msgid "Edit gallery"
-msgstr "galeria"
+msgstr "Edita la galeria"
 
 #: modules/content-types/assets/fields-panel.js:151
 msgid "Incomplete: this range will not be saved."
@@ -2422,18 +2418,14 @@ msgid "Repeating list"
 msgstr "Llista repetible"
 
 #: modules/content-types/includes/admin/class-page.php:411
-#, fuzzy
-#| msgctxt "block keyword"
-#| msgid "gallery"
+#
 msgid "Image gallery"
-msgstr "galeria"
+msgstr "Galeria d'imatges"
 
 #: modules/content-types/includes/admin/class-page.php:412
-#, fuzzy
-#| msgctxt "block title"
-#| msgid "Dropdown field"
+#
 msgid "Group of fields"
-msgstr "Camp desplegable"
+msgstr "Grup de camps"
 
 #: modules/content-types/includes/admin/class-page.php:415
 msgid "Title"
@@ -3263,10 +3255,9 @@ msgstr "%1$s.%2$s només val per a camps de tipus «%3$s»."
 
 #. translators: 1: where in the file, 2: allowed values
 #: modules/content-types/includes/class-schema.php:652
-#, fuzzy, php-format
-#| msgid "%1$s.type must be one of: %2$s."
+#, php-format
 msgid "%1$s.storage must be one of: %2$s."
-msgstr "%1$s.type ha de ser un d'aquests: %2$s."
+msgstr "%1$s.storage ha de ser un d'aquests: %2$s."
 
 #. translators: %s: where in the file
 #: modules/content-types/includes/class-schema.php:668
@@ -3276,10 +3267,9 @@ msgstr "%s.default ha de ser el valor d'una de les opcions."
 
 #. translators: %s: where in the file
 #: modules/content-types/includes/class-schema.php:675
-#, fuzzy, php-format
-#| msgid "%s: an image cannot have a default (it is the ID of an attachment)."
+#, php-format
 msgid "%s: a gallery cannot have a default (it is a list of attachment IDs)."
-msgstr "%s: una imatge no pot tenir valor per defecte (és l'ID d'un adjunt)."
+msgstr "%s: una galeria no pot tenir valor per defecte (és una llista d'ID d'adjunts)."
 
 #. translators: %s: where in the file
 #: modules/content-types/includes/class-schema.php:679
@@ -3408,12 +3398,10 @@ msgstr "%s.options: dues opcions tenen el mateix valor."
 
 #. translators: %s: where in the file
 #: modules/content-types/includes/class-schema.php:792
-#, fuzzy, php-format
-#| msgid "%s: a relation cannot have a default (it is the ID of a post)."
+#, php-format
 msgid ""
 "%s: a group cannot have a default (each subfield is a field of its own)."
-msgstr ""
-"%s: una relació no pot tenir valor per defecte (és l'ID d'una entrada)."
+msgstr "%s: un grup no pot tenir valor per defecte (cada subcamp és un camp propi)."
 
 #. translators: %s: where in the file
 #: modules/content-types/includes/class-schema.php:794
@@ -3441,11 +3429,9 @@ msgstr "%s.item_label ha de ser un text o un objecte idioma → text."
 
 #. translators: %s: where in the file
 #: modules/content-types/includes/class-schema.php:818
-#, fuzzy, php-format
-#| msgid "%s: a repeater needs “fields”, a non-empty list of subfields."
+#, php-format
 msgid "%s: a group needs “fields”, a non-empty list of subfields."
-msgstr ""
-"%s: una llista repetible necessita «fields», una llista no buida de subcamps."
+msgstr "%s: un grup necessita «fields», una llista no buida de subcamps."
 
 #. translators: %s: where in the file
 #: modules/content-types/includes/class-schema.php:820
@@ -3472,13 +3458,11 @@ msgstr ""
 
 #. translators: 1: where in the file, 2: the meta key, 3: max length
 #: modules/content-types/includes/class-schema.php:839
-#, fuzzy, php-format
-#| msgid ""
-#| "%1$s “%2$s” is longer than %3$d characters (%4$d): WordPress would cut it."
+#, php-format
 msgid ""
 "%1$s: the meta key “%2$s” (group_subfield) is longer than %3$d characters: "
 "WordPress would cut it."
-msgstr "%1$s «%2$s» passa de %3$d caràcters (%4$d): WordPress el tallaria."
+msgstr "%1$s: la clau de meta «%2$s» (grup_subcamp) passa de %3$d caràcters: WordPress la tallaria."
 
 #. translators: 1: where in the file, 2: a subfield name
 #: modules/content-types/includes/class-schema.php:842
@@ -3488,10 +3472,9 @@ msgstr "%1$s: el subcamp «%2$s» està declarat dues vegades."
 
 #. translators: 1: where in the file, 2: allowed values
 #: modules/content-types/includes/class-schema.php:853
-#, fuzzy, php-format
-#| msgid "%1$s.type must be one of: %2$s."
+#, php-format
 msgid "%1$s.storage is only for dates, and must be one of: %2$s."
-msgstr "%1$s.type ha de ser un d'aquests: %2$s."
+msgstr "%1$s.storage és només per a dates, i ha de ser un d'aquests: %2$s."
 
 #. translators: %s: where in the file
 #: modules/content-types/includes/class-schema.php:877
