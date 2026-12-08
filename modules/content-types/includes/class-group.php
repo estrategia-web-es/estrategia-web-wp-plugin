@@ -11,19 +11,19 @@ defined( 'ABSPATH' ) || exit;
  * SUBFIELD named «<group>_<subfield>», each holding the subfield's value on
  * its own:
  *
- *     home_date_home_begin_date = 20261126
- *     home_date_home_end_date   = 20261210
+ *     event_dates_start_date = 20261126
+ *     event_dates_end_date   = 20261210
  *
- * (ACF also keeps «_home_date» = «field_xxxx», its internal reference: not
+ * (ACF also keeps «_event_dates»= «field_xxxx», its internal reference: not
  * needed, not written, not deleted.)
  *
  * HOW IT WORKS, the decision: a group is NOT a field the registrar knows. When
  * the definition is normalized (Schema::normalize()), expand() turns each
  * group into ordinary fields, one per subfield, whose name is the meta key
- * («home_date_home_begin_date»). From there everything the module does for a
+ * («event_dates_start_date»). From there everything the module does for a
  * field — register_post_meta with its sanitizer and REST, the editor panel,
  * the meta box, «required», WPML, the content-field binding (the field a
- * template binds is «home_date_home_begin_date») — works without a line that
+ * template binds is «event_dates_start_date») — works without a line that
  * knows about groups. What the group adds is the NAME and the order in the
  * definition, and a «parent» key in the normalized field (the group's name)
  * for whoever wants to show them together.

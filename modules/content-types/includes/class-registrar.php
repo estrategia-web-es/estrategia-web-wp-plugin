@@ -400,7 +400,7 @@ final class Registrar {
 			return 'hours' === $field['type'] ? map_deep( wp_unslash( $_POST['estrategia_web_ct'][ $name ] ), 'sanitize_text_field' ) : null;
 		}
 		return match ( $field['type'] ) {
-			'gallery'  => sanitize_text_field( wp_unslash( $_POST['estrategia_web_ct'][ $name ] ) ), // «120026, 120030»: Gallery::ids() reads it.
+			'gallery'  => sanitize_text_field( wp_unslash( $_POST['estrategia_web_ct'][ $name ] ) ), // «101, 102»: Gallery::ids() reads it.
 			'textarea' => sanitize_textarea_field( wp_unslash( $_POST['estrategia_web_ct'][ $name ] ) ),
 			'url'      => esc_url_raw( wp_unslash( $_POST['estrategia_web_ct'][ $name ] ) ),
 			'email'    => sanitize_email( wp_unslash( $_POST['estrategia_web_ct'][ $name ] ) ),

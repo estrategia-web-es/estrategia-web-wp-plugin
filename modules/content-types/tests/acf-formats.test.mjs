@@ -3,9 +3,9 @@
 // If there is no `php` on the PATH the test FAILS (it is not skipped).
 //
 // THE THREE FORMATS (generic names):
-//   gallery                    = a:2:{i:0;s:6:"120026";i:1;s:6:"120030";}
+//   gallery                    = a:2:{i:0;s:3:"101";i:1;s:3:"102";}
 //   event_dates_start_date     = 20261126   (and …_end_date = 20261210)
-//   related_entry              = 2, related_entry_0_related_item = 10000, …_1_… = 87387
+//   related_entry              = 2, related_entry_0_related_item = 201, …_1_… = 202
 // The third is NOT supported by the module's repeater: the last test says so
 // with the data in hand (see the header of class-repeater.php and the PR).
 import { test } from "node:test";
@@ -22,7 +22,7 @@ const run = (cases) => {
 const one = (fn, ...args) => run([{ fn, args }])[0];
 
 const GALLERY = { name: "gallery", type: "gallery", label: "Gallery", adopt: true };
-const ACF_GALLERY_TEXT = 'a:2:{i:0;s:6:"120026";i:1;s:6:"120030";}';
+const ACF_GALLERY_TEXT = 'a:2:{i:0;s:3:"101";i:1;s:3:"102";}';
 const BEGIN = { name: "event_dates_start_date", type: "date", label: "Start", storage: "Ymd" };
 const DEF = {
   prefix: "demo_",
@@ -46,34 +46,34 @@ const DEF = {
 
 test("gallery: the stored value is ACF's (an array of ID strings, serialized once)", () => {
   // get_post_meta() on ACF's row returns the unserialized array; saving the same IDs writes the same bytes.
-  assert.equal(one("serialized", GALLERY, ["120026", "120030"]), ACF_GALLERY_TEXT);
-  assert.deepEqual(one("sanitize", GALLERY, ["120026", "120030"]), ["120026", "120030"]);
+  assert.equal(one("serialized", GALLERY, ["101", "102"]), ACF_GALLERY_TEXT);
+  assert.deepEqual(one("sanitize", GALLERY, ["101", "102"]), ["101", "102"]);
 });
 
 test("gallery: from the panel (REST integers), the classic box (a «1, 2» text) or ACF's text: the same stored array, in order", () => {
-  for (const sent of [[120026, 120030], "120026, 120030", ACF_GALLERY_TEXT]) {
-    assert.deepEqual(one("sanitize", GALLERY, sent), ["120026", "120030"], JSON.stringify(sent));
+  for (const sent of [[101, 102], "101, 102", ACF_GALLERY_TEXT]) {
+    assert.deepEqual(one("sanitize", GALLERY, sent), ["101", "102"], JSON.stringify(sent));
   }
-  assert.deepEqual(one("sanitize", GALLERY, [120030, 120026]), ["120030", "120026"], "the order the editor chose is kept");
+  assert.deepEqual(one("sanitize", GALLERY, [102, 101]), ["102", "101"],"the order the editor chose is kept");
 });
 
 test("gallery: what is not an image, a repeat or not an ID is dropped; empty is an empty array", () => {
-  assert.deepEqual(one("sanitize", GALLERY, ["120026", "999", "120026", "abc", "-5", 0, "120030"]), ["120026", "120030"]);
+  assert.deepEqual(one("sanitize", GALLERY, ["101", "999", "101", "abc", "-5", 0, "102"]), ["101", "102"]);
   assert.deepEqual(one("sanitize", GALLERY, ""), []);
   assert.deepEqual(one("sanitize", GALLERY, null), []);
 });
 
 test("gallery: REST shows a list of integers, whatever is stored (array, ACF's text, an emptied \"\")", () => {
-  assert.deepEqual(one("rest", GALLERY, ["120026", "120030"]), [120026, 120030]);
-  assert.deepEqual(one("rest", GALLERY, ACF_GALLERY_TEXT), [120026, 120030]);
+  assert.deepEqual(one("rest", GALLERY, ["101", "102"]), [101, 102]);
+  assert.deepEqual(one("rest", GALLERY, ACF_GALLERY_TEXT), [101, 102]);
   assert.deepEqual(one("rest", GALLERY, ""), []);
-  assert.deepEqual(one("ids", ACF_GALLERY_TEXT), [120026, 120030]);
+  assert.deepEqual(one("ids", ACF_GALLERY_TEXT), [101, 102]);
 });
 
 test("gallery: the binding gives the IDs («id») and the first image's URL (url), nothing as text", () => {
-  const stored = ["120026", "120030"];
-  assert.equal(one("format", GALLERY, stored, "id"), "120026,120030");
-  assert.equal(one("format", GALLERY, stored, "url", { size: "medium" }), "https://example.test/120026-medium.jpg");
+  const stored = ["101", "102"];
+  assert.equal(one("format", GALLERY, stored, "id"), "101,102");
+  assert.equal(one("format", GALLERY, stored, "url", { size: "medium" }), "https://example.test/101-medium.jpg");
   assert.equal(one("format", GALLERY, stored, "content"), "");
   assert.equal(one("format", GALLERY, [], "id"), "");
 });
@@ -150,5 +150,5 @@ test("repeater, ACF's layout: NOT supported by the module's repeater (count + on
   // meta with JSON. So: no rows. Supporting it is another change (see class-repeater.php).
   assert.deepEqual(one("repeater_rows", entry, "2"), []);
   assert.deepEqual(one("repeater_rows", entry, 2), []);
-  assert.deepEqual(one("repeater_rows", entry, '[{"related_item":"10000"},{"related_item":"87387"}]'), [{ related_item: "10000" }, { related_item: "87387" }], "its own JSON is read");
+  assert.deepEqual(one("repeater_rows", entry, '[{"related_item":"201"},{"related_item":"202"}]'), [{ related_item: "201" }, { related_item: "202" }], "its own JSON is read");
 });

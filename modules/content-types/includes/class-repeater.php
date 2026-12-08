@@ -49,7 +49,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * ACF'S LAYOUT IS NOT SUPPORTED (issue #36, checked): ACF stores a
  * repeater as a COUNT in the field's own meta and one meta per row and
- * subfield («list» = 2, «list_0_item» = 10000, «list_1_item» = 87387).
+ * subfield («list» = 2, «list_0_item» = 201, «list_1_item» = 202).
  * This class reads and writes ONE meta with JSON, so with ACF's data it sees
  * no rows (a «2» is not a list: rows() gives []), and saving would overwrite
  * the count with JSON and leave the row metas orphaned. Also missing: a

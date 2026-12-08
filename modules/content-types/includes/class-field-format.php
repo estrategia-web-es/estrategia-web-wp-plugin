@@ -227,7 +227,7 @@ final class Field_Format {
 				return $e( (string) call_user_func( $env['date'], $ymd, $format ) );
 
 			case 'gallery':
-				// The IDs, in order, as «120026,120030» (attribute «id»), and the first image's URL (url / href).
+				// The IDs, in order, as «101,102» (attribute «id»), and the first image's URL (url / href).
 				$ids = Gallery::ids( $raw );
 				if ( 'id' === $kind ) {
 					return implode( ',', $ids );

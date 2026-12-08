@@ -383,7 +383,7 @@ final class Fields_Panel {
 					break;
 				case 'gallery':
 					// The IDs of the images, in order, separated by commas (Media › an image › its ID); the block editor's panel has the picker.
-					printf( '<input type="text" class="large-text" id="%s" name="%s" value="%s" placeholder="120026, 120030"%s>', esc_attr( $id ), esc_attr( $name ), esc_attr( (string) $value ), wp_kses_data( $attrs ) );
+					printf( '<input type="text" class="large-text" id="%s" name="%s" value="%s" placeholder="101, 102"%s>', esc_attr( $id ), esc_attr( $name ), esc_attr( (string) $value ), wp_kses_data( $attrs ) );
 					break;
 				default:
 					$html_type = array( 'url' => 'url', 'email' => 'email', 'tel' => 'tel', 'date' => 'date', 'time' => 'time', 'number' => 'number' )[ $field['kind'] ] ?? 'text';

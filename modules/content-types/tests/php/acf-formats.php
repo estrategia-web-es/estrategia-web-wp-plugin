@@ -25,7 +25,7 @@
 
 define( 'ABSPATH', __DIR__ . '/' );
 
-const IMAGES = array( 120026, 120030, 120031 );
+const IMAGES = array( 101, 102, 103 );
 
 function __( $text, $domain = 'default' ) {
 	return $text;

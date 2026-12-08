@@ -13,13 +13,13 @@ defined( 'ABSPATH' ) || exit;
  * ARRAY of attachment IDs AS STRINGS. WordPress serializes the array when it
  * saves it, so the database holds
  *
- *     gallery = a:2:{i:0;s:6:"120026";i:1;s:6:"120030";}
+ *     gallery = a:2:{i:0;s:3:"101";i:1;s:3:"102";}
  *
- * and get_post_meta( $id, 'gallery', true ) returns array( '120026', '120030' ).
+ * and get_post_meta( $id, 'gallery', true ) returns array( '101', '102' ).
  * Writing an ARRAY (never the serialized text: update_post_meta() would
  * serialize that text a second time) gives the same bytes ACF wrote, so ACF
  * and this module can read each other's value. The IDs are strings on
- * purpose (s:6:"120026", not i:120026): that is how ACF keeps them.
+ * purpose (s:3:"101", not i:101): that is how ACF keeps them.
  *
  *   - sanitize(): whatever comes in (the array, ACF's serialized text, a
  *     comma list «1,2» from the classic form, REST's list of integers) →
