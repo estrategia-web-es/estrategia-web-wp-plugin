@@ -27,6 +27,9 @@ function delete_option( $k ) {
 function do_action( $h, ...$a ) {
 	$GLOBALS['actions'][] = $h . ':' . $a[0] . ':' . $a[1];
 }
+function esc_html( $s ) {
+	return htmlspecialchars( (string) $s, ENT_QUOTES, 'UTF-8' );
+}
 function sg_cachepress_purge_cache() {
 	$GLOBALS['actions'][] = 'sg';
 }
