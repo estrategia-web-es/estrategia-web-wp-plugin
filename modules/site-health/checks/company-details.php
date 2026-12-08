@@ -16,7 +16,7 @@
  * to these fields, still gets the warning — on purpose: the schema and any
  * future bound block read the fields, not the page.
  *
- * Real case: one of the findings of the Llar d'Estels audit (25-26/11/2026).
+ * Real case: one of the findings of a client site audit (25-26/11/2026).
  *
  * The trap: company_name is NOT required here: the site's title stands in
  * for it everywhere; the legal NAME (with «S.L.») is the one the law asks.

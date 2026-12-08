@@ -107,8 +107,8 @@ defined( 'ABSPATH' ) || exit;
  *
  * EDGE CASE, by name: a NEW module arrives at a site that had already saved
  * its list. Real example that is going to happen: «uploads» (image uploads,
- * today an MU-plugin on Lavandería) with Default: on, deployed to
- * Lavandería, which already has estrategia_web_modules saved without it.
+ * today an MU-plugin on a client site) with Default: on, deployed to
+ * a client site, which already has estrategia_web_modules saved without it.
  *   - If the slug is NOT in _known (the site has never seen it), its
  *     Default applies: with «on» it turns itself on when deployed. That is
  *     what is wanted for something that replaces what the site already did.

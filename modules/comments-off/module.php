@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
  * Requires:
  * Category: Content
  *
- * For business sites without a blog (Lavandería: comments had already been
+ * For business sites without a blog (a client site: comments had already been
  * closed by hand with WP-CLI). Everything happens on the fly, with filters:
  * it writes NOTHING to the database. Switching the module off returns each
  * post to its usual comment_status, and any existing comments are still there.

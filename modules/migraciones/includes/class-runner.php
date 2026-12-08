@@ -59,7 +59,7 @@ final class Runner {
 	}
 
 	/**
-	 * What is stored: name => array( fecha, resultado ok|error, detalle ).
+	 * What is stored: name => array( fecha, resultado ok|error|aviso, detalle ).
 	 */
 	public static function done(): array {
 		return (array) get_option( self::OPT_DONE, array() );
@@ -123,7 +123,8 @@ final class Runner {
 			if ( false === $detail ) {
 				throw new \RuntimeException( 'aplicar() returned false.' );
 			}
-			$result = array( 'ok', (string) $detail );
+			// Safety net: a detail that says AVISO is bad news, not a success.
+			$result = array( false !== strpos( (string) $detail, 'AVISO' ) ? 'aviso' : 'ok', (string) $detail );
 		} catch ( \Throwable $e ) {
 			$result = array( 'error', $e->getMessage() );
 		}

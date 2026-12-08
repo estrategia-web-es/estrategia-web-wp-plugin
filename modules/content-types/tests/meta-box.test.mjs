@@ -18,17 +18,17 @@ const save = (type, post) => {
 };
 
 test("text fields keep their backslashes (textarea, url, select)", () => {
-  const got = save("gment_restaurant", {
-    gment_address: 'Carrer "Major" 1\\2\nC:\\x',
-    gment_website: "https://example.test/a\\b",
-    gment_price_range: "€€",
+  const got = save("demo_restaurant", {
+    demo_address: 'Carrer "Major" 1\\2\nC:\\x',
+    demo_website: "https://example.test/a\\b",
+    demo_price_range: "€€",
   });
-  assert.equal(got.gment_address, 'Carrer "Major" 1\\2\nC:\\x');
-  assert.equal(got.gment_website, "https://example.test/a\\b");
-  assert.equal(got.gment_price_range, "€€");
+  assert.equal(got.demo_address, 'Carrer "Major" 1\\2\nC:\\x');
+  assert.equal(got.demo_website, "https://example.test/a\\b");
+  assert.equal(got.demo_price_range, "€€");
 });
 
 test("the repeater still stores valid JSON with its quotes", () => {
-  const got = save("llest_esquela", { llest_actes: { 0: { tipus: "Vetlla", lloc: 'Tanatori "Son Valentí" C:\\x' } } });
-  assert.deepEqual(JSON.parse(got.llest_actes), [{ tipus: "Vetlla", lloc: 'Tanatori "Son Valentí" C:\\x' }]);
+  const got = save("demo_esquela", { demo_actes: { 0: { tipus: "Vetlla", lloc: 'Tanatori "Son Valentí" C:\\x' } } });
+  assert.deepEqual(JSON.parse(got.demo_actes), [{ tipus: "Vetlla", lloc: 'Tanatori "Son Valentí" C:\\x' }]);
 });

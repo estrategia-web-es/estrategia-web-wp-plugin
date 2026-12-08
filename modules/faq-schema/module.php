@@ -29,7 +29,7 @@
  * - Criterion: only accordions that LOOK like a FAQ on the page count. A
  *   plain accordion (a menu, a list of services) is not a FAQ, so it is left
  *   out on purpose.
- * - Edge case, with a name: Lavandería's «faq» (cards) counts too. Switching
+ * - Edge case, with a name: a client site's «faq» (cards) counts too. Switching
  *   this module on there publishes its Autoservicio questions: that is
  *   intended, but it is a change to decide per site.
  * - The trap: the answer keeps only the HTML Google accepts in Answer.text

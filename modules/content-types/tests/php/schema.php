@@ -46,7 +46,7 @@ $out = match ( $argv[1] ?? '' ) {
 		'max_taxonomy'  => Schema::MAX_TAXONOMY,
 		'max_field'     => Schema::MAX_FIELD,
 		// A repeater's subfields (class-repeater.php).
-		'subfield_keys'  => \EstrategiaWeb\ContentTypes\Repeater::SUBFIELD_KEYS,
+		'subfield_keys'  => array_merge( \EstrategiaWeb\ContentTypes\Repeater::SUBFIELD_KEYS, array( 'storage' ) ), // «storage»: only a group's subfields (the JSON schema lists it).
 		'subfield_types' => \EstrategiaWeb\ContentTypes\Repeater::SUBFIELD_TYPES,
 		'max_subfield'   => \EstrategiaWeb\ContentTypes\Repeater::MAX_SUBFIELD,
 	),

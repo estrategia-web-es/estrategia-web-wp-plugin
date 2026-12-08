@@ -476,7 +476,7 @@ final class Sembrador {
 
 	/**
 	 * slug => [ {id, url, idioma, origen}, … ] of EVERY attachment, read with
-	 * SQL: no WPML filter (Lavandería, 06-10-2026). With WPML, each one's
+	 * SQL: no WPML filter (a client site, 06-10-2026). With WPML, each one's
 	 * language and source language (Plan::medio() needs them to tell the
 	 * original from WPML's copies).
 	 */
@@ -670,7 +670,7 @@ final class Sembrador {
 		}
 		// A type created now is registered now: the content-types module did it at
 		// init, so on an empty WordPress «colecciones» found no type and stopped
-		// (lacasadelossmith-web, 03-12-2026). Its register() only takes the ones it
+		// (a client site's repo, 03-12-2026). Its register() only takes the ones it
 		// has not registered yet in this request (Registrar::pending()).
 		if ( $created && class_exists( '\EstrategiaWeb\ContentTypes\Registrar' ) ) {
 			\EstrategiaWeb\ContentTypes\Registrar::register();

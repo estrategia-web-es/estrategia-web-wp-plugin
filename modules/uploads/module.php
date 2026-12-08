@@ -6,7 +6,7 @@
  * Requires:
  * Category: Media & performance
  *
- * Replaces Lavandería's MU-plugin wp-content/mu-plugins/estrategia-web-subidas.php
+ * Replaces a client site's MU-plugin wp-content/mu-plugins/estrategia-web-subidas.php
  * (12-10-2026), with the same defaults: 20 MB upload limit, 2560 px
  * scale-down threshold (WordPress' big_image_size_threshold) and deleting the
  * huge original once WordPress has scaled it down. The three values are
@@ -14,10 +14,10 @@
  * of WordPress's Settings → Media). What each one does, and its
  * pitfalls, in includes/class-uploads.php.
  *
- * Why it ships on: it replaces what the site using it (Lavandería) ALREADY
+ * Why it ships on: it replaces what the site using it (a client site) ALREADY
  * did, and changes nothing visible on the front end. When deployed to a site
  * that already had its module list saved, it switches itself on (edge case in
- * includes/class-modules.php). WHEN IT IS PUBLISHED ON LAVANDERÍA, THE
+ * includes/class-modules.php). WHEN IT IS PUBLISHED ON A CLIENT SITE, THE
  * DEPLOYER DELETES THE MU-PLUGIN: both at once break nothing (the limit stays
  * at the lower one and the original is already gone when the second one
  * runs), but it is the same work done twice and two places to look when

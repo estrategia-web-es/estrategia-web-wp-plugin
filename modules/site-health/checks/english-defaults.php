@@ -30,7 +30,7 @@
  * UTC is only reported when timezone_string is empty or «UTC» AND gmt_offset
  * is 0: «Europe/London» or «Atlantic/Canary» are real choices.
  *
- * Real case: the Llar d'Estels audit (25-26/11/2026): Yoast's title templates
+ * Real case: a client site audit (25-26/11/2026): Yoast's title templates
  * still in English on a site that is not.
  *
  * The trap: with WPML these templates are translated through String

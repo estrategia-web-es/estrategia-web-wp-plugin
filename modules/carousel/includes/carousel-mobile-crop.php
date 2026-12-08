@@ -6,7 +6,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * estrategia-web/carousel — mobile crop of the images (1.1.x).
  *
- * What it solves (Lavandería mobile PageSpeed, 14-10-2026): on mobile the
+ * What it solves (a client site mobile PageSpeed, 14-10-2026): on mobile the
  * hero slide box is VERTICAL (370/460, child theme CSS) and the image is
  * horizontal; with object-fit: cover a central strip is shown, but the
  * browser downloads the whole image at 1536 px (163 KB of possible savings,
@@ -21,7 +21,7 @@ defined( 'ABSPATH' ) || exit;
  * ONLY IF ASKED FOR: the plugin does not know what shape the theme gives the
  * box on mobile. It is requested with the block attribute mobileRatio
  * ("370/460", "4/5", "0.8") or, for a theme style that is not in the content
- * (Lavandería's case: the shape comes from the is-style-hero-carousel CSS),
+ * (a client site's case: the shape comes from the is-style-hero-carousel CSS),
  * with the filter estrategia_web_carousel_mobile_crop( $crop, $attributes ),
  * which receives null or the array below and returns the same.
  *     $crop = array(
@@ -35,7 +35,7 @@ defined( 'ABSPATH' ) || exit;
  * the real box: on mobile it measures 340-400 CSS px. 720 is Lighthouse's
  * Moto G (379 px at 1.75x = 663); with 600 / 900 it picked the 900 one and
  * Lighthouse still flagged 45 KB too many on the LCP (measured on local
- * Lavandería, 14-10-2026). 960 covers 2x and 1200 3x; never more than the
+ * a client site, 14-10-2026). 960 covers 2x and 1200 3x; never more than the
  * largest crop the image allows (no upscaling).
  *
  * FOCAL POINT: the crop is centred where the slide already says:
@@ -44,7 +44,7 @@ defined( 'ABSPATH' ) || exit;
  * (50 % 50 %), which is what object-fit: cover does without object-position.
  * The filter estrategia_web_carousel_mobile_focal( [x, y] (0-1), $attachment_id, $img )
  * changes it. CAREFUL: an object-position set by theme CSS (by nth-child,
- * like Lavandería's desktop one) is NOT visible from here; its mobile one is
+ * like a client site's desktop one) is NOT visible from here; its mobile one is
  * 50 % 50 %, the centre, so it matches.
  *
  * WHERE IT IS STORED: the crop is generated with wp_get_image_editor the

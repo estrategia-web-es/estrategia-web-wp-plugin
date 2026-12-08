@@ -54,13 +54,13 @@ defined( 'ABSPATH' ) || exit;
  * - Who and when: whoever retires another duplicated datum adds its step
  *   here and its case in tests/location-migration.test.mjs. It is removed
  *   in 2.0.0 with Schema::RETIRED_FIELDS and Location_Fields::LEGACY, once
- *   every site has run it (27-10-2026: none yet; Lavandería is the first).
- * - Boundary case, with a name: Lavandería's Son Oms. Its text says «Calle
- *   Camp Franc, 11 Nave 14 / Polígono Son Oms» and its street for Google
- *   said «Calle Camp Franc, 11, Nave 14, Polígono Son Oms». The TEXT wins
+ *   every site has run it (27-10-2026: none yet; a client site is the first).
+ * - Boundary case: a client site's industrial-estate location. Its text says «Calle
+ *   Camino Real, 11 Nave 14 / Polígono Norte» and its street for Google
+ *   said «Calle Camino Real, 11, Nave 14, Polígono Norte». The TEXT wins
  *   (it is what the page showed, line breaks included) and the report lists
- *   the street as a change; Google gets «Calle Camp Franc, 11 Nave 14,
- *   Polígono Son Oms» from then on.
+ *   the street as a change; Google gets «Calle Camino Real, 11 Nave 14,
+ *   Polígono Norte» from then on.
  * - Another: an old text that cannot be read and a new field already filled
  *   in by hand → the old one is removed (backup), and listed as a
  *   DIFFERENCE. That is the way out of «not_parsed».
@@ -457,7 +457,7 @@ final class Location_Migration {
 	 * (seen in the level 2 test's first run): the request that migrates
 	 * registered the location's meta from the OLD definition, where the street
 	 * is a one-line «text» — sanitize_text_field() turned «Centro Comercial
-	 * Maioris\nCalle Imperial…» into one line. The values here are already
+	 * Centro Ejemplo\nCalle Mayor…» into one line. The values here are already
 	 * clean (they come from the parsers, the Hours sanitizer, or the stored
 	 * meta); the street gets sanitize_textarea_field(), as 2.0.0 registers it.
 	 */

@@ -5,7 +5,7 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * What of WPML the «idiomas» phase needs, inside WordPress. It is the sites'
- * idiomas.php (semilla/v1/idiomas, the lavanderia-mallorca copy, which is the
+ * idiomas.php (semilla/v1/idiomas, the copy in the first site's repo, which is the
  * union of the four) without the REST route around it: here there is no HTTP,
  * Sembrador calls it directly.
  *
@@ -18,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
  * - enlazar():  puts the translation in its language with the trid of the
  *               original, and marks it «edited by hand» (a_mano()).
  * - a_mano():   that mark on EVERY translation the seed wrote (it has a
- *               fingerprint). Why (Lavandería, 17-10-2026): once WPML has
+ *               fingerprint). Why (a client site, 17-10-2026): once WPML has
  *               read its block configuration, saving the original REWRITES a
  *               «complete» translation with the original's content; only one
  *               marked as written by hand is spared. So it is called before
@@ -29,7 +29,7 @@ defined( 'ABSPATH' ) || exit;
  *               = 1, the mark of the wizard's STEP 1 that finish_installation()
  *               does not set. Without it WPML does not hook its public filters:
  *               the front page is not translated and /ca/ redirects to
- *               /ca/<front page slug>/ (Lavandería, production, until
+ *               /ca/<front page slug>/ (a client site, production, until
  *               24-10-2026; web-nueva.md §5). Idempotent.
  *
  * How to maintain: whoever touches the «idiomas» phase. The traps:

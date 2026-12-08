@@ -34,40 +34,40 @@ test( 'then «Restaurantes» with three fields: tabs, rows that open, keyboard a
 	assert.equal( v( 'error' ).general, 'true' );
 	assert.equal( v( 'tabs' ).urls, 'true', 'ArrowRight selects the next tab' );
 	assert.equal( v( 'tabs' ).generalHidden, true );
-	assert.equal( v( 'named' ).name, 'gment_restaurante', 'the internal name is suggested' );
+	assert.equal( v( 'named' ).name, 'demo_restaurante', 'the internal name is suggested' );
 	assert.equal( v( 'new-field' ).expanded, 'true', 'a new field opens' );
 	assert.equal( v( 'new-field' ).focusInside, true, 'focus inside it' );
-	assert.match( v( 'three-fields' ).head, /Terraza.*gment_terraza/, 'the row\'s head follows its settings' );
+	assert.match( v( 'three-fields' ).head, /Terraza.*demo_terraza/, 'the row\'s head follows its settings' );
 	assert.deepEqual( v( 'three-fields' ).unlabelled, [] );
 	assert.equal( v( 'collapsed' ).openBodies, 0, 'all collapsed' );
 	assert.equal( v( 'one-open' ).open, true );
-	assert.deepEqual( v( 'keyboard' ).order, [ 'gment_telefono', 'gment_terraza', 'gment_precio' ] );
+	assert.deepEqual( v( 'keyboard' ).order, [ 'demo_telefono', 'demo_terraza', 'demo_precio' ] );
 	assert.equal( v( 'keyboard' ).focusField, '1', 'the focus follows the field' );
-	assert.deepEqual( v( 'dragged' ).order, [ 'gment_telefono', 'gment_precio', 'gment_terraza' ], 'dragged back to the end' );
+	assert.deepEqual( v( 'dragged' ).order, [ 'demo_telefono', 'demo_precio', 'demo_terraza' ], 'dragged back to the end' );
 	assert.equal( v( 'group' ).key, 'mas_datos', 'the key follows the title' );
 	const saved = answer( 'saved', /\/estrategia-web\/v1\/content-types(\?|$)/ );
 	assert.equal( saved?.status, 201 );
-	assert.match( v( 'saved' ).url, /&type=gment_restaurante$/, 'the screen stays on the type, at its own URL' );
+	assert.match( v( 'saved' ).url, /&type=demo_restaurante$/, 'the screen stays on the type, at its own URL' );
 	assert.equal( v( 'saved' ).focusNotice, true, 'focus on the notice' );
 	const def = saved.response.definition;
-	assert.deepEqual( def.fields.map( ( f ) => [ f.name, f.type ] ), [ [ 'gment_telefono', 'tel' ], [ 'gment_precio', 'select' ], [ 'gment_terraza', 'boolean' ] ] );
+	assert.deepEqual( def.fields.map( ( f ) => [ f.name, f.type ] ), [ [ 'demo_telefono', 'tel' ], [ 'demo_precio', 'select' ], [ 'demo_terraza', 'boolean' ] ] );
 	assert.deepEqual( def.fields[ 1 ].options, [ { value: 'barato', label: { es: 'Barato' } }, { value: 'caro', label: { es: 'Caro' } } ] );
 	assert.deepEqual( def.groups, [ { key: 'mas_datos', label: { es: 'Más datos' }, collapsed: true } ] );
 	assert.equal( def.fields[ 2 ].group, 'mas_datos' );
 } );
 
 test( 'then a change that moves published things asks first; «Save anyway» saves it; the type, its menu and its fields appear', () => {
-	assert.equal( v( 'entry' ).entry?.type, 'gment_restaurante', `the published entry was not made: ${ JSON.stringify( v( 'entry' ).entry ) }` );
+	assert.equal( v( 'entry' ).entry?.type, 'demo_restaurante', `the published entry was not made: ${ JSON.stringify( v( 'entry' ).entry ) }` );
 	assert.equal( v( 'removed' ).focusField, '1', 'focus to the row that is now last' );
-	assert.match( v( 'asks' ).alert, /gment_terraza/ );
-	const def = answer( 'confirmed', /content-types\/gment_restaurante(\?|$)/ ).response.definition;
+	assert.match( v( 'asks' ).alert, /demo_terraza/ );
+	const def = answer( 'confirmed', /content-types\/demo_restaurante(\?|$)/ ).response.definition;
 	assert.equal( def.fields.length, 2 );
 	assert.equal( def.fields_box, 'main' );
 	assert.equal( v( 'confirmed' ).advanced, 'true', 'the tab stays where it was' );
 	const entry = v( 'new-entry' );
 	assert.ok( entry.menu > 0, 'in the menu' );
 	assert.equal( entry.boxes, 1, 'the fields in a meta box in the main area' );
-	assert.deepEqual( entry.keys, [ 'gment_telefono', 'gment_precio' ], 'the two fields left, in their order' );
+	assert.deepEqual( entry.keys, [ 'demo_telefono', 'demo_precio' ], 'the two fields left, in their order' );
 } );
 
 test( '«Add from template»: a menu that Escape closes; a template is added and opens its edit screen; no errors', () => {

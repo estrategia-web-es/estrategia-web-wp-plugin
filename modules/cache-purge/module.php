@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
  * Requires:
  * Category: Media & performance
  *
- * Why (23-11-2026, Gastronòmicament): the photo gallery of post 119974 was
+ * Why (23-11-2026, a client site): the photo gallery of post 119974 was
  * written with update_post_meta() from WP-CLI and David did not see it. Cache
  * plugins empty a post's page when it is SAVED (save_post); a field written on
  * its own saves nothing, so the cached page stayed old. Everything happens in
@@ -36,7 +36,7 @@ defined( 'ABSPATH' ) || exit;
  *   with the URL plus a trailing slash says «purged» and purges NOTHING,
  *   because the site's URLs have no trailing slash. Always the URL exactly as
  *   get_permalink() returns it.
- * - Only SiteGround has been tried on a real site (Gastronòmicament). The other
+ * - Only SiteGround has been tried on a real site (a client site). The other
  *   four adapters follow each plugin's public documentation: the first site
  *   that uses one, checks it with a curl without parameters after a change,
  *   and writes the date here.

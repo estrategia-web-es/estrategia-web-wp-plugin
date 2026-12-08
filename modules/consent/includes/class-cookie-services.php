@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
  * Why: the detector only sees document.cookie on the site's own domain. The
  * cookies Google sets on google.com from the map iframe, or on
  * doubleclick.net from the Ads tag, never reach it, and before this every
- * site had to add them by hand (Lavandería kept hand-written policy tables
+ * site had to add them by hand (a client site kept hand-written policy tables
  * for that reason).
  *
  * How it works:

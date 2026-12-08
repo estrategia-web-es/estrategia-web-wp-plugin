@@ -13,7 +13,7 @@
  * is exactly one link wrapping one image (that is what AdRotate's own image
  * ads are). Anything else —an iframe, a script, two links, text— stays as
  * CODE, as it was. The named edge case: AdRotate's demo ads (ids 1 and 2 on
- * Gastronòmicament) are a link and an image, but the image is on ajdg.solutions,
+ * a client site) are a link and an image, but the image is on ajdg.solutions,
  * not in the media library: the CLI keeps those as code (it cannot attach a
  * file that is not on the site).
  *

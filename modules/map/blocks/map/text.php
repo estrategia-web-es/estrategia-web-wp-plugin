@@ -8,7 +8,7 @@
  * escape. Edge case, with a name: the location source of 2.0.0 derives the
  * address as «line<br>\nline»; the «\n» after the «<br>» must go with it, or
  * every break doubles (blank lines in the address box and «, ,» in the static
- * map's alt — seen on Lavandería's migrated data, 28-10-2026). Test:
+ * map's alt — seen on a client site's migrated data, 28-10-2026). Test:
  * modules/map/tests/text.test.mjs (level 1, machine PHP). The trap:
  * wp_strip_all_tags() and html_entity_decode() exist only inside WordPress;
  * the test defines stand-ins with the same behaviour for these inputs.

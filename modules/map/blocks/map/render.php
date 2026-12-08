@@ -63,7 +63,7 @@
  * - NO DETAILS (0.6.0, showDetails attribute, default YES): with
  *   showDetails:false the block does not render its data box (nor the
  *   address under a photo). For when the location card already shows them
- *   alongside: on Lavandería the address appeared twice, in the card and
+ *   alongside: on a client site the address appeared twice, in the card and
  *   inside the map. What remains: with a static map or photo, ONLY the image,
  *   and below it "Show map" and "Open in Google Maps"; without an image, only
  *   the buttons (the frame is not rendered until there is a map: an empty

@@ -11,7 +11,7 @@
  * The fakes (what the assertions in the .mjs rely on):
  *   date    "D:<ymd>|<format>"            number  "N:<n>|<decimals>"
  *   post    7 → {id: 70, title "Ca n'Andreu & Co", url https://x.test/ca/restaurants/ca-nandreu/}
- *           (70 = «the translation»); 8 → null (a draft); with types ≠ gment_restaurant, null
+ *           (70 = «the translation»); 8 → null (a draft); with types ≠ demo_restaurant, null
  *   image   5 → {id: 5, url https://x.test/photo-<size>.jpg, alt 'Façana "nova"', title "Foto"}; else null
  *   yes / no "Sí" / "No"
  *   theme_file  "assets/x.webp" → https://x.test/theme/assets/x.webp
@@ -75,7 +75,7 @@ foreach ( $cases as $case ) {
 		'no'     => 'No',
 		'date'   => static fn( $ymd, $format ) => "D:$ymd|$format",
 		'number' => static fn( $n, $decimals ) => "N:$n|$decimals",
-		'post'   => static fn( $id, $types ) => 7 === $id && in_array( 'gment_restaurant', $types, true ) ? array( 'id' => 70, 'title' => "Ca n'Andreu & Co", 'url' => 'https://x.test/ca/restaurants/ca-nandreu/' ) : null,
+		'post'   => static fn( $id, $types ) => 7 === $id && in_array( 'demo_restaurant', $types, true ) ? array( 'id' => 70, 'title' => "Ca n'Andreu & Co", 'url' => 'https://x.test/ca/restaurants/ca-nandreu/' ) : null,
 		'image'  => static fn( $id, $size ) => 5 === $id ? array( 'id' => 5, 'url' => "https://x.test/photo-$size.jpg", 'alt' => 'Façana "nova"', 'title' => 'Foto' ) : null,
 		'theme_file' => static fn( $path ) => "https://x.test/theme/$path",
 		'days'   => array( 'dl.', 'dt.', 'dc.', 'dj.', 'dv.', 'ds.', 'dg.' ),

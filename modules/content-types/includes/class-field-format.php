@@ -26,6 +26,9 @@ defined( 'ABSPATH' ) || exit;
  *   number    number_format_i18n, decimals as stored       —                       —
  *             (integer: 0; "decimals" arg overrides)
  *   date      the site's date format ("format" arg overrides)  —                   —
+ *             (stored as Y-m-d or as 20261126: either is read)
+ *   gallery   —                                            the FIRST image's URL   the IDs, in order,
+ *             ("size" arg as image)                                                joined by «,»
  *   select    the option's LABEL in the request locale     —                       —
  *             (a value no option has: the value itself)
  *   boolean   true_label / false_label of the definition,  —                       —
@@ -215,11 +218,22 @@ final class Field_Format {
 				return $e( (string) call_user_func( $env['number'], (float) $str, self::decimals( $field, $str, $args ) ) );
 
 			case 'date':
-				if ( 'text' !== $kind || ! Schema::is_date( $str ) ) {
+				// Stored as Y-m-d or as 20261126 (the field's «storage»): either is read.
+				$ymd = Schema::date_iso( $str );
+				if ( 'text' !== $kind || '' === $ymd ) {
 					return '';
 				}
 				$format = isset( $args['format'] ) && is_string( $args['format'] ) ? $args['format'] : '';
-				return $e( (string) call_user_func( $env['date'], $str, $format ) );
+				return $e( (string) call_user_func( $env['date'], $ymd, $format ) );
+
+			case 'gallery':
+				// The IDs, in order, as «101,102» (attribute «id»), and the first image's URL (url / href).
+				$ids = Gallery::ids( $raw );
+				if ( 'id' === $kind ) {
+					return implode( ',', $ids );
+				}
+				$first = 'url' === $kind && $ids ? call_user_func( $env['image'], $ids[0], isset( $args['size'] ) && is_string( $args['size'] ) && '' !== $args['size'] ? $args['size'] : 'full' ) : null;
+				return $first ? esc_url_raw( $first['url'] ) : '';
 
 			case 'select':
 				if ( 'text' !== $kind || '' === $str ) {

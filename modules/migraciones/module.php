@@ -28,6 +28,11 @@ defined( 'ABSPATH' ) || exit;
  *         public function deshacer(): string { ... }   // optional
  *     };
  *
+ * A migration ENDS BY CHECKING ITS EFFECT, it does not report it: finish with
+ * $this->exigir( $condition, 'what was expected' ), which throws if the goal
+ * was not met. Safety net: a returned detail containing «AVISO» is stored as
+ * result «aviso», the run fails (deploy red) and it is NOT marked as applied.
+ *
  * Each one is applied ONCE: it is written in the option
  * estrategia_web_migraciones (date, result, what it did). If one fails
  * (exception or false), it stops there and the rest do not run; a failed one

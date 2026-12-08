@@ -157,7 +157,7 @@ final class Registrar {
 	 * Why (2.23.1): register() runs at init, so a type CREATED later in the
 	 * same request (the «tipos» phase of «wp estrategia sembrar», through the
 	 * REST route) did not exist until the next request, and on an empty
-	 * WordPress the «colecciones» phase stopped (lacasadelossmith-web,
+	 * WordPress the «colecciones» phase stopped (a client site's repo,
 	 * 03-12-2026). Sembrador calls register() again after creating them; this
 	 * keeps it from taking its own earlier types for «registered by other
 	 * code». The trap: a definition CHANGED in the same request is not
@@ -260,11 +260,7 @@ final class Registrar {
 						'description'       => Schema::text( $field['help'], $locale ),
 						'single'            => true,
 						'default'           => $field['default'],
-						// A repeater is stored as JSON text and shown in REST as its list of rows (class-repeater.php).
-						'show_in_rest'      => 'repeater' === $field['type'] ? array(
-							'schema'           => Repeater::rest_schema( $field ),
-							'prepare_callback' => static fn( $value ) => Repeater::rows( $value, $field ),
-						) : true,
+						'show_in_rest'      => self::rest( $field ),
 						'sanitize_callback' => self::sanitizer( $field ),
 						'auth_callback'     => static fn( $allowed, $meta_key, $post_id ) => current_user_can( 'edit_post', $post_id ),
 					)
@@ -404,12 +400,47 @@ final class Registrar {
 			return 'hours' === $field['type'] ? map_deep( wp_unslash( $_POST['estrategia_web_ct'][ $name ] ), 'sanitize_text_field' ) : null;
 		}
 		return match ( $field['type'] ) {
+			'gallery'  => sanitize_text_field( wp_unslash( $_POST['estrategia_web_ct'][ $name ] ) ), // «101, 102»: Gallery::ids() reads it.
 			'textarea' => sanitize_textarea_field( wp_unslash( $_POST['estrategia_web_ct'][ $name ] ) ),
 			'url'      => esc_url_raw( wp_unslash( $_POST['estrategia_web_ct'][ $name ] ) ),
 			'email'    => sanitize_email( wp_unslash( $_POST['estrategia_web_ct'][ $name ] ) ),
 			'embed'    => wp_kses( wp_unslash( $_POST['estrategia_web_ct'][ $name ] ), array( 'iframe' => array( 'src' => true ) ) ),
 			default    => sanitize_text_field( wp_unslash( $_POST['estrategia_web_ct'][ $name ] ) ),
 		};
+	}
+
+	/**
+	 * The show_in_rest of a field's meta. A repeater is stored as JSON text and shown as its list of rows
+	 * (class-repeater.php); a gallery is stored as ACF's array of ID strings and shown as a list of integers
+	 * (class-gallery.php); a date stored as «Ymd» is shown as Y-m-d, which is what the panel's date input and
+	 * the sanitizer speak (Schema::date_iso(), class-group.php). The rest: plain true.
+	 *
+	 * @return bool|array
+	 */
+	public static function rest( array $field ) {
+		if ( 'repeater' === $field['type'] ) {
+			return array(
+				'schema'           => Repeater::rest_schema( $field ),
+				'prepare_callback' => static fn( $value ) => Repeater::rows( $value, $field ),
+			);
+		}
+		if ( 'gallery' === $field['type'] ) {
+			return array(
+				'schema'           => array(
+					'type'    => 'array',
+					'default' => array(),
+					'items'   => array( 'type' => 'integer' ),
+				),
+				'prepare_callback' => static fn( $value ) => Gallery::rest_value( $value ),
+			);
+		}
+		if ( 'date' === $field['type'] && 'Ymd' === $field['storage'] ) {
+			return array(
+				'schema'           => array( 'type' => 'string' ),
+				'prepare_callback' => static fn( $value ) => Schema::date_iso( $value ),
+			);
+		}
+		return true;
 	}
 
 	/**
@@ -426,7 +457,9 @@ final class Registrar {
 			'email'    => static fn( $v ) => is_email( trim( (string) $v ) ) ? sanitize_email( (string) $v ) : '',
 			// Digits, spaces and + ( ) - . only: what people type in a phone number.
 			'tel'      => static fn( $v ) => trim( (string) preg_replace( '/[^0-9+()\s.\-]/', '', sanitize_text_field( (string) $v ) ) ),
-			'date'     => static fn( $v ) => Schema::is_date( trim( (string) $v ) ) ? trim( (string) $v ) : '',
+			// Y-m-d comes from the editors; a value already as stored (20261126) is accepted too, so saving twice is stable.
+			'date'     => static fn( $v ) => Schema::date_store( $v, $field['storage'] ),
+			'gallery'  => static fn( $v ) => Gallery::sanitize( $v, 'wp_attachment_is_image' ),
 			'image'    => static fn( $v ) => ( (int) $v > 0 && wp_attachment_is_image( (int) $v ) ) ? (int) $v : 0,
 			'relation' => static fn( $v ) => ( (int) $v > 0 && in_array( get_post_type( (int) $v ), $field['post_type'], true ) ) ? (int) $v : 0,
 			'select'   => static fn( $v ) => in_array( (string) $v, array_column( $field['options'], 'value' ), true ) ? (string) $v : (string) $default,
@@ -496,6 +529,14 @@ final class Registrar {
 				// Not only when required: a row without a required subfield, or fewer rows than «min», stops a publish too (class-repeater.php).
 				$value = $sent ? $incoming[ $field['name'] ] : ( $post_id ? get_post_meta( $post_id, $field['name'], true ) : '' );
 				if ( Repeater::incomplete( $value, $field ) ) {
+					$out[ $field['name'] ] = Schema::text( $field['label'], $locale );
+				}
+				continue;
+			}
+			if ( 'gallery' === $field['type'] && $field['required'] ) {
+				// Stored value as it is (ACF's array or text), or what comes in: either way, any valid ID makes it filled.
+				$value = $sent ? $incoming[ $field['name'] ] : ( $post_id ? get_post_meta( $post_id, $field['name'], true ) : '' );
+				if ( ! Gallery::ids( $value ) ) {
 					$out[ $field['name'] ] = Schema::text( $field['label'], $locale );
 				}
 				continue;

@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
  *    errors. If there is a return, only it counts: not even the page's value
  *    is applied if the visitor left the field empty.
  * 2. The URL parameter af_<field name> (?af_servicio=2 or
- *    ?af_servicio=lavanderia-para-barcos-y-yates): for linking from another
+ *    ?af_servicio=servicio-de-ejemplo): for linking from another
  *    page. Prefixed on purpose: a field called «name», «p» or «s» would
  *    clash with WordPress query vars and change the page being served.
  * 3. The «content» of the synced block that contains the form

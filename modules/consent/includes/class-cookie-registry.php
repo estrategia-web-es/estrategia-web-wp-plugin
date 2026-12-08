@@ -52,7 +52,7 @@ defined( 'ABSPATH' ) || exit;
  *   that site on its screen.
  * - Named edge case: wp-wpml_current_language. The external database lists it
  *   as Functional (and we map it to necessary); even so it is in base()
- *   because its real duration is 1 DAY (wpml_cookies in the Lavandería HTML,
+ *   because its real duration is 1 DAY (wpml_cookies in the client-site HTML,
  *   14-10-2026) and the database says «session». And because it is set before
  *   the choice: if one day it fell into another category, the site would be
  *   setting a non-necessary cookie without consent.

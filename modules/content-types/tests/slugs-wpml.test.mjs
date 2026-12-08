@@ -7,18 +7,18 @@
 //
 // PER-LANGUAGE SLUG OF THE content-types TYPES (17-10-2026). With the
 // Gastronòmicament example of this module switched on (examples/
-// gment_restaurant.json: slug {"es": "restaurantes", "en": "restaurants", …},
-// taxonomy gment_cuisine {"es": "cocina", "en": "cuisine", …}; the
+// demo_restaurant.json: slug {"es": "restaurantes", "en": "restaurants", …},
+// taxonomy demo_cuisine {"es": "cocina", "en": "cuisine", …}; the
 // estrategia_web_ct_test option) and WPML with es by default and en:
-//  1. what the module leaves in WPML: the strings «URL slug: gment_restaurant»
-//     and «URL gment_cuisine tax slug» (original es, translation en,
+//  1. what the module leaves in WPML: the strings «URL slug: demo_restaurant»
+//     and «URL demo_cuisine tax slug» (original es, translation en,
 //     complete) and the slug translation switches on;
 //  2. a restaurant in Spanish and its translation: /restaurantes/<slug>/ and
 //     /en/restaurants/<slug>/ answer 200 and each points to the other in its
 //     hreflang alternate (what WPML's switchers use), and the Spanish slug
 //     does not serve in /en/;
 //  3. the taxonomy: /cocina/… points to /en/cuisine/….
-// The example is switched off at the end (that deletes the gment_ posts and
+// The example is switched off at the end (that deletes the demo_ posts and
 // terms); a restaurant left by a run that died, which would take the slug
 // «ca-nandreu», is deleted by the seed route.
 //
@@ -85,32 +85,32 @@ before(async () => {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      es: { title: "Ca n’Andreu", slug: "ca-nandreu", status: "publish", meta: { gment_address: "Carrer Major, 1" } },
+      es: { title: "Ca n’Andreu", slug: "ca-nandreu", status: "publish", meta: { demo_address: "Carrer Major, 1" } },
       term: { name: "Mallorquina", slug: "mallorquina" },
-      en: { title: "Andreu’s", slug: "andreus", meta: { gment_address: "Carrer Major, 1" } },
+      en: { title: "Andreu’s", slug: "andreus", meta: { demo_address: "Carrer Major, 1" } },
       term_en: { name: "Majorcan", slug: "majorcan" },
     }),
   }).then(async (res) => assert.equal(res.status, 200, await res.text()));
-  [state] = await Promise.all([wpml("/slugs", { type: "gment_restaurant", like: "gment" }), seed]);
+  [state] = await Promise.all([wpml("/slugs", { type: "demo_restaurant", like: "gment" }), seed]);
 });
 
 after(() => ct(false));
 
 test("1. what the module leaves in WPML: the slug strings translated and the switches on", () => {
-  assert.equal(state.translated, true, "WPML does not have gment_restaurant as translatable (did it not re-read its config?)");
+  assert.equal(state.translated, true, "WPML does not have demo_restaurant as translatable (did it not re-read its config?)");
   assert.equal(state.registered, "restaurantes", `registered slug: ${state.registered} (it must be the default language's, es)`);
   const row = (name, lang) => state.strings.find((c) => c.name === name && (c.lang ?? null) === lang);
-  const type = row("URL slug: gment_restaurant", "en");
-  assert.ok(type, `no en translation of «URL slug: gment_restaurant»: ${JSON.stringify(state.strings)}`);
+  const type = row("URL slug: demo_restaurant", "en");
+  assert.ok(type, `no en translation of «URL slug: demo_restaurant»: ${JSON.stringify(state.strings)}`);
   assert.equal(type.value, "restaurantes", "the original is the registered slug");
   assert.equal(type.language, "es", "and it is in the default language");
   assert.equal(type.translation, "restaurants", `translation: ${type.translation}`);
   assert.equal(Number(type.status), 10, "complete translation (ICL_TM_COMPLETE)");
-  const tax = row("URL gment_cuisine tax slug", "en");
+  const tax = row("URL demo_cuisine tax slug", "en");
   assert.ok(tax && tax.value === "cocina" && tax.translation === "cuisine", `taxonomy: ${JSON.stringify(tax)}`);
   assert.equal(Number(state.global), 1, "slug translation on in WPML");
-  assert.equal(Number(state.types?.gment_restaurant), 1, `gment_restaurant with slug translation: ${JSON.stringify(state.types)}`);
-  assert.equal(Number(state.taxonomies?.types?.gment_cuisine), 1, `gment_cuisine with slug translation: ${JSON.stringify(state.taxonomies)}`);
+  assert.equal(Number(state.types?.demo_restaurant), 1, `demo_restaurant with slug translation: ${JSON.stringify(state.types)}`);
+  assert.equal(Number(state.taxonomies?.types?.demo_cuisine), 1, `demo_cuisine with slug translation: ${JSON.stringify(state.taxonomies)}`);
 });
 
 test("2 and 3. a restaurant and its translation, and the taxonomy: each under its own slug and pointing to the other", async () => {

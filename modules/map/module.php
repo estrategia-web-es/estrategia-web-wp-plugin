@@ -23,7 +23,7 @@
  * repo), level 3, in Playground's default theme, with their pages seeded by
  * tests/wp/estrategia-web-map-test.php and the shared harness in the
  * plugin's tests/browser.mjs. With the cookie notice: tests/map-consent*.test.mjs
- * (since 25-10-2026), modules/consent, and on the live site Lavandería's
+ * (since 25-10-2026), modules/consent, and on the live site a client site's
  * tests/consent-maps.test.mjs (its deployer runs it against production).
  */
 

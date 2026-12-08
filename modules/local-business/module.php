@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
  *   - Front page: the Organization (Company details + the social module's
  *     links), with each location as a department.
  *   - A location's page, and every page TIED to one (it binds a block to it
- *     by slug: Lavandería's /autoservicio/ → maioris): that location as a
+ *     by slug: a client site's /tienda/ → centro): that location as a
  *     LocalBusiness, pointing to the Organization.
  *   - In each language (WPML): the translated name and the page's URL.
  *   Which page is about which location, and what is read from where:
@@ -68,7 +68,7 @@ defined( 'ABSPATH' ) || exit;
  * - Criterion for a property: it is in Google's LocalBusiness or
  *   Organization documentation and the site has the data as a FIELD (not
  *   parsed from a free text: «De 8:00 a 23:00» is for people).
- * - Boundary case, with a name: Lavandería's Rank Math publishes
+ * - Boundary case, with a name: a client site's Rank Math publishes
  *   ["Person","Organization"] as «publisher» with @id …/#person. That node
  *   IS the Organization for the merge (it has «Organization» in its type):
  *   ours adds telephone, email, sameAs and departments to it, and the

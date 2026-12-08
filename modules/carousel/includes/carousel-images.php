@@ -6,7 +6,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * estrategia-web/carousel — priority, lazy loading and sizes of its images (0.7.4).
  *
- * What it solves (Lavandería audit, 06-10-2026): on desktop the LCP element
+ * What it solves (a client site audit, 06-10-2026): on desktop the LCP element
  * of the home page was slide 2 of the carousel and only slide 1 had
  * fetchpriority="high"; and every image had WordPress' default sizes,
  * "(max-width: 1920px) 100vw", so in a carousel with three in view the
@@ -30,7 +30,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * How many are visible on load: ceil( the largest of perViewMobile/Tablet/Desktop ).
  * The server does not know the window width, so the widest case is counted.
- * Measured on Lavandería (06-10-2026), home carousel 1/2/3: at 402 slide 1 is
+ * Measured on a client site (06-10-2026), home carousel 1/2/3: at 402 slide 1 is
  * visible and at 1512 slides 1, 2 and 3 (3 cut off). The last one, in a
  * looping carousel, sits to the LEFT of the first (view.js order) and out of
  * view: it does not count. Changed with the filter
@@ -48,7 +48,7 @@ defined( 'ABSPATH' ) || exit;
  * - Who: whoever touches the carousel. When: if the style.css breakpoints
  *   (480/782) change, change them in images_sizes() too.
  * - Edge case: a child theme that renders the slides at a width other than
- *   perView's (Lavandería: the home page gives each photo its own ratio, 442 /
+ *   perView's (a client site: the home page gives each photo its own ratio, 442 /
  *   629 / 596 wide at 596 high) does NOT match the calculation: it writes its
  *   sizes in the block's imageSizes attribute. It is an ADJUSTMENT, not a new
  *   block. There is also the filter estrategia_web_carousel_image_sizes( $sizes, $attributes ).
@@ -115,7 +115,7 @@ function images_register( string $id, array $attributes ): void {
 /**
  * The desktop preload a carousel asks for (1.4.2), or null.
  *
- * What it solves (Lavandería desktop PageSpeed, 16-10-2026: «LCP request
+ * What it solves (a client site desktop PageSpeed, 16-10-2026: «LCP request
  * discovery — fetchpriority=high should be applied»): on desktop the hero
  * shows slide 1 and most of slide 2, and the LCP is slide 2; but only slide 1
  * gets fetchpriority="high" (0.7.9: on mobile only one is visible, and three
@@ -133,14 +133,14 @@ function images_register( string $id, array $attributes ): void {
  *
  * ONLY IF ASKED FOR, because the plugin does not know which slide is the
  * desktop LCP: that depends on the width the THEME gives each slide, not on
- * perViewDesktop (Lavandería: 3 per view, slides 442 / 629 / 596 px wide, the
+ * perViewDesktop (a client site: 3 per view, slides 442 / 629 / 596 px wide, the
  * third only half in view, and the LCP is the second, the widest). And
  * preloading more than needed takes bandwidth from the LCP: the criterion is
  * «up to the LCP slide», not «every slide in view» (the others still load
  * eagerly, without priority). The block attribute preloadSlides (how many of
  * the first slides get high priority on desktop, counting the first; 0 or 1
  * = no preload, the default) or,
- * for a theme style (Lavandería: is-style-hero-carousel), the filter
+ * for a theme style (a client site: is-style-hero-carousel), the filter
  * estrategia_web_carousel_preload( $preload, $attributes ), which receives
  * null or the array below and returns the same:
  *     array( 'slides' => 2, 'media' => '(min-width: 782px)' )
@@ -372,7 +372,7 @@ function images_filter( $image, $context = '', $attachment_id = 0 ) {
 			// High priority ONLY for the first one (0.7.9). With all three visible
 			// ones at "high", on mobile ~500 KB were requested with priority while
 			// only one is visible: holding back 2 and 3, local LCP dropped from 6.6
-			// to 4.6 s (Lavandería, 06-10-2026). The other visible ones load right
+			// to 4.6 s (a client site, 06-10-2026). The other visible ones load right
 			// away (no lazy), but without getting ahead of the first.
 			if ( 0 === $slide ) {
 				$tag->set_attribute( 'fetchpriority', 'high' );

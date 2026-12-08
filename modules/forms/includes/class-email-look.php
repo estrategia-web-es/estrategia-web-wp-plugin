@@ -16,7 +16,7 @@
  * How to maintain:
  * - Who and when: whoever changes what the email template receives, here
  *   and in templates/email.php (its «Available variables») in the same commit.
- * - Edge case, by name: espanacoopera.com's logo exists only as WebP (the
+ * - Edge case, by name: a client site's logo exists only as WebP (the
  *   webp module converts uploads), and Outlook for Windows does not show
  *   WebP. So the email never links the attachment itself: logo_url() makes
  *   ONE PNG copy (uploads/estrategia-web-forms/email-logo-<id>-<mtime>.png,
@@ -24,7 +24,7 @@
  *   so another file. Not the attachment URL either: the webp module may
  *   rewrite it to .webp. And the save turns off image_editor_output_format
  *   for itself: with the webp module on, «save as PNG» wrote a .webp (seen
- *   on espanacoopera.com, 05-12-2026: the PNG address gave 404).
+ *   on a client site, 05-12-2026: the PNG address gave 404).
  * - The trap: an email client loads the logo from the site. A site behind a
  *   password or on a local address sends emails with a broken image; the alt
  *   text is the site's name, so it still reads.

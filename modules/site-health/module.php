@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
  * Requires:
  * Category: Media & performance
  *
- * Born on 26-11-2026 from the Llar d'Estels audit (25-26/11/2026): twelve
+ * Born on 26-11-2026 from a client site audit (25-26/11/2026): twelve
  * findings that any of our sites can have and that nobody sees until an
  * audit looks. WordPress already has the screen where a site's owner looks
  * for this (Tools › Site Health, and its dashboard widget), so the checks go

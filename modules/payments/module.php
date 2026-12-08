@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
  * Requires: forms
  * Category: Contact
  *
- * Born with España Coopera's contribution form (04-12-2026): 1, 3, 5 or 10 €
+ * Born with a client site's contribution form (04-12-2026): 1, 3, 5 or 10 €
  * or another amount, with the payer's name in the concept. Stripe first
  * because it has no monthly fee and asks for documents, not money; BBVA's
  * virtual POS (Redsys) will be the second provider.

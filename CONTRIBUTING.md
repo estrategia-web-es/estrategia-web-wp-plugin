@@ -72,6 +72,11 @@ A change with nothing site-specific to try (a text, a translation, a fix
 asked by the WordPress.org review) goes to whichever site uses the touched
 module, or straight to the release if none does; the pull request says so.
 
+In the code that ships in the package (everything `.gitattributes` does not
+`export-ignore`), edge cases are cited WITHOUT a client's name, domain, post
+ID or count: «a client site», «a media site», «a site with a fixed bar at the
+bottom». The date, the why and the case stay; the name goes (David, 8-12-2026).
+
 ## Access each person needs
 
 - **GitHub**: write access to `estrategia-web-es/estrategia-web-wp-plugin`.
@@ -89,7 +94,7 @@ module, or straight to the release if none does; the pull request says so.
 
 Whoever changes the process changes this file in the same pull request, and
 the README section it points to. The edge case that taught the rule:
-`cache-purge` (2.13.0, 23-11-2026) was born on Gastronòmicament, tried there
+`cache-purge` (2.13.0, 23-11-2026) was born on a client site, tried there
 first, published, and the fleet waited for MainWP. The trap: on that day
 WordPress.org's plugin page said 2.13.0 while its update service still said
 2.12.1, so the sites saw nothing new; it is why step 7 is the next day.
