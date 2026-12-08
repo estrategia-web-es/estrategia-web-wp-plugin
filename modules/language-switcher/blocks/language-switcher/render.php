@@ -3,7 +3,7 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * estrategia-web/language-switcher —language switcher (0.7.6).
+ * estrategia-web/language-switcher — language switcher (0.7.6).
  *
  * What it renders: a BUTTON with the current language («ES» and an arrow)
  * and, when pressed, a list of links to the SAME page in the other
