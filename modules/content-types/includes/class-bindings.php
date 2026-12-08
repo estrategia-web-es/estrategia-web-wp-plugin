@@ -10,9 +10,9 @@ defined( 'ABSPATH' ) || exit;
  * its ID, a boolean as 1 — and this source shows what a visitor should read
  * (the rules, type by type: class-field-format.php).
  *
- *   <!-- wp:paragraph {"metadata":{"bindings":{"content":{"source":"estrategia-web/content-field","args":{"key":"gment_price_range"}}}}} -->
- *   <!-- wp:image {"metadata":{"bindings":{"url":{"source":"estrategia-web/content-field","args":{"key":"gment_photo","size":"large"}},"alt":{"source":"estrategia-web/content-field","args":{"key":"gment_photo"}}}}} -->
- *   <!-- wp:paragraph {"metadata":{"bindings":{"content":{"source":"estrategia-web/content-field","args":{"key":"gment_winery","link":true}}}}} -->
+ *   <!-- wp:paragraph {"metadata":{"bindings":{"content":{"source":"estrategia-web/content-field","args":{"key":"demo_price_range"}}}}} -->
+ *   <!-- wp:image {"metadata":{"bindings":{"url":{"source":"estrategia-web/content-field","args":{"key":"demo_photo","size":"large"}},"alt":{"source":"estrategia-web/content-field","args":{"key":"demo_photo"}}}}} -->
+ *   <!-- wp:paragraph {"metadata":{"bindings":{"content":{"source":"estrategia-web/content-field","args":{"key":"demo_winery","link":true}}}}} -->
  *
  * Args: key (the meta key, required); link (url, email, tel, relation: an
  * <a> in text); size (image); format (date, PHP date format); decimals
@@ -39,7 +39,7 @@ defined( 'ABSPATH' ) || exit;
  *   and assets/bindings.js, not here. Here only what needs WordPress (env()).
  * - Boundary case, with a name: the postId context ALWAYS exists (outside a
  *   Query it is the page being rendered). A key that is not a field of THAT
- *   post's type gives "": a paragraph bound to gment_price_range on a page
+ *   post's type gives "": a paragraph bound to demo_price_range on a page
  *   shows nothing, it does not go looking for a restaurant.
  * - Visibility, as core/post-meta: a password-protected post, or one the
  *   visitor cannot read, gives "". A RELATED post or image that is not
@@ -96,7 +96,7 @@ final class Bindings {
 	}
 
 	/**
-	 * @param array     $args           {"key": "gment_price_range", …}.
+	 * @param array     $args           {"key": "demo_price_range", …}.
 	 * @param \WP_Block $block_instance The block being rendered (the context comes from here).
 	 * @param string    $attribute_name The bound attribute (content, url, alt, id…).
 	 */

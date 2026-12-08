@@ -72,6 +72,11 @@ A change with nothing site-specific to try (a text, a translation, a fix
 asked by the WordPress.org review) goes to whichever site uses the touched
 module, or straight to the release if none does; the pull request says so.
 
+In the code that ships in the package (everything `.gitattributes` does not
+`export-ignore`), edge cases are cited WITHOUT a client's name, domain, post
+ID or count: «a client site», «a media site», «a site with a fixed bar at the
+bottom». The date, the why and the case stay; the name goes (David, 8-12-2026).
+
 ## Access each person needs
 
 - **GitHub**: write access to `estrategia-web-es/estrategia-web-wp-plugin`.

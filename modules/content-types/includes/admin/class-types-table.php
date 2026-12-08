@@ -19,7 +19,7 @@
  *   constructor.js (list view) if it writes, and its REST route in
  *   class-rest.php. Its text in this file (it is PHP's) — not in
  *   Page::strings(), which is only what JS paints.
- * - Boundary case, with a name: a type from a FILE (gment_restaurant in the
+ * - Boundary case, with a name: a type from a FILE (demo_restaurant in the
  *   tests). It cannot be switched off or deleted here (its file decides),
  *   so its row offers «Copy to this panel» and Export only.
  * - The trap: the data-* hooks (tr[data-type], [data-action]) are what the

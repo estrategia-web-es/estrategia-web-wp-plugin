@@ -101,7 +101,7 @@ final class Templates {
 	 * NEW FIELDS OF A TEMPLATE, for a site that copied it before they existed
 	 * (22-10-2026: the location template got the address by parts, the
 	 * structured hours, the coordinates and the business type for
-	 * modules/local-business; Lavandería had its copy since 17-10-2026).
+	 * modules/local-business; a client site had its copy since 17-10-2026).
 	 *
 	 * The decision: they are OFFERED, never added by themselves. The copy is
 	 * the site's (header of this file): a plugin update that wrote into it
@@ -110,7 +110,7 @@ final class Templates {
 	 * has N new fields» with a button that puts them into the definition
 	 * being edited (assets/constructor.js), and the person saves. A deploy
 	 * that needs them on a published site does the same in a script, with
-	 * add_missing() and Store::save() (Lavandería: despliegue/negocio-local.php).
+	 * add_missing() and Store::save() (a client site: despliegue/negocio-local.php).
 	 *
 	 * «Missing» = a field of the template whose NAME the definition does not
 	 * have. A field the site changed (another label, wpml) is NOT missing: it

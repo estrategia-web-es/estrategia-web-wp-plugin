@@ -1,7 +1,7 @@
 {
   "$schema": "../content-types.schema.json",
-  "prefix": "gment_",
-  "name": "gment_restaurant",
+  "prefix": "demo_",
+  "name": "demo_restaurant",
   "slug": { "ca": "restaurants", "es": "restaurantes", "en": "restaurants", "de": "restaurants" },
   "labels": {
     "singular": { "ca": "Restaurant", "es": "Restaurante", "en": "Restaurant" },
@@ -12,7 +12,7 @@
   "wpml": "translate",
   "taxonomies": [
     {
-      "name": "gment_cuisine",
+      "name": "demo_cuisine",
       "slug": { "ca": "cuina", "es": "cocina", "en": "cuisine", "de": "kueche" },
       "labels": {
         "singular": { "ca": "Tipus de cuina", "es": "Tipo de cocina", "en": "Cuisine" },
@@ -24,20 +24,20 @@
   ],
   "fields": [
     {
-      "name": "gment_phone",
+      "name": "demo_phone",
       "type": "tel",
       "label": { "ca": "Telèfon", "es": "Teléfono", "en": "Phone" },
       "wpml": "copy"
     },
     {
-      "name": "gment_address",
+      "name": "demo_address",
       "type": "textarea",
       "label": { "ca": "Adreça", "es": "Dirección", "en": "Address" },
       "required": true,
       "wpml": "translate"
     },
     {
-      "name": "gment_price_range",
+      "name": "demo_price_range",
       "type": "select",
       "label": { "ca": "Preu", "es": "Precio", "en": "Price range" },
       "options": [
@@ -49,7 +49,7 @@
       "wpml": "copy"
     },
     {
-      "name": "gment_website",
+      "name": "demo_website",
       "type": "url",
       "label": { "ca": "Web", "es": "Web", "en": "Website" },
       "help": { "ca": "L'adreça completa, amb https://", "es": "La dirección completa, con https://", "en": "The full address, with https://" },

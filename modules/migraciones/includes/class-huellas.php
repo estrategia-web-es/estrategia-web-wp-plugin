@@ -95,7 +95,7 @@ final class Huellas {
 	 *
 	 * Why both (lacasadelossmith-web, 03-12-2026): its idiomas.php fingerprints
 	 * the values as get_option() gives them, without semilla_huella_normalizar()
-	 * (Lavandería's has it). They differ wherever a value is not text — the
+	 * (a client site's has it). They differ wherever a value is not text — the
 	 * booleans of estrategia_web_site («ajustes»), an option that does not
 	 * exist (false, e.g. site_icon, in «portada») — so a site loaded with that
 	 * copy showed «edited in the admin» with nobody touching it. Accepting the

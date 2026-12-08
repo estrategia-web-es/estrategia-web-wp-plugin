@@ -133,7 +133,7 @@ final class Semilla {
 	/**
 	 * media/<folder>/<name>.<ext> → «folder-name-ext»: the key with which a
 	 * load recognises what it already uploaded. The extension goes inside
-	 * (Lavandería, 03-10-2026: the favicon in .png and .svg asked for the same
+	 * (a client site, 03-10-2026: the favicon in .png and .svg asked for the same
 	 * slug, WordPress gave «-2» to the second and the next load uploaded it
 	 * again). Same result as mediaSlug() of the sites' cargar.mjs, so a site
 	 * seeded with it is recognised.

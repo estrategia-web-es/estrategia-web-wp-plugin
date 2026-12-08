@@ -38,7 +38,7 @@ defined( 'ABSPATH' ) || exit;
  * - The trap that cost the English pages (measured 22-10-2026 with real
  *   WPML): a WP_Query by «name» on an /en/ request gets «AND ID = <the
  *   English copy's id>» added by WPML (its parse_query, which
- *   suppress_filters does not stop) next to «post_name = 'maioris'», and
+ *   suppress_filters does not stop) next to «post_name = 'centro'», and
  *   finds NOTHING. tied_to() looks the slug up with get_page_by_path(),
  *   plain SQL, and then takes the translation itself.
  * - The other one: url() runs one LIKE query over post_content per location;

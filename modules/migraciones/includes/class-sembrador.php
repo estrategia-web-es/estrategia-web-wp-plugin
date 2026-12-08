@@ -476,7 +476,7 @@ final class Sembrador {
 
 	/**
 	 * slug => [ {id, url, idioma, origen}, … ] of EVERY attachment, read with
-	 * SQL: no WPML filter (Lavandería, 06-10-2026). With WPML, each one's
+	 * SQL: no WPML filter (a client site, 06-10-2026). With WPML, each one's
 	 * language and source language (Plan::medio() needs them to tell the
 	 * original from WPML's copies).
 	 */

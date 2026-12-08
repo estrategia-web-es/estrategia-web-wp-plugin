@@ -25,7 +25,7 @@ defined( 'ABSPATH' ) || exit;
  *     ≤ 128; the registry does not go beyond Cookie_Registry::MAX_ENTRIES.
  *   - Origin: if an Origin header arrives, it must be the site's.
  *   - With the detector off (Cookies screen) it replies 403 and records nothing.
- *   - LOGGED-IN USERS (1.7.0, seen in Lavandería production on 24-10-2026:
+ *   - LOGGED-IN USERS (1.7.0, seen in the production of a client site on 24-10-2026:
  *     an administrator who accepted the notice sent wp-settings-1,
  *     wp-settings-time-1 and wp-wpml_current_admin_language_<hash>, cookies
  *     only the dashboard sets, and they landed as «pending»). Stopped at BOTH

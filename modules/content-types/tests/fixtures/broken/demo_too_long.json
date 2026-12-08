@@ -1,0 +1,6 @@
+{
+  "prefix": "demo_",
+  "name": "demo_restaurant_menu",
+  "labels": { "singular": "Menu", "plural": "Menus" },
+  "fields": [{ "name": "demo_price", "type": "number", "label": "Price", "requird": true }]
+}

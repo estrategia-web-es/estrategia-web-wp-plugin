@@ -5,7 +5,7 @@
  * «(opens in a new tab)» for screen readers.
  *
  * Why: David asked for it on 2026-10-06 with a real case, «Hablar con un
- * asesor» on Lavandería's /hosteleria/, a button to wa.me that took the
+ * asesor» on a client site's services page, a button to wa.me that took the
  * visitor away from the site. Same for Google Maps, Facebook or a content
  * link to another domain. It lives in the plugin and not in the theme because
  * it serves any site and cannot depend on each block marking it by hand.

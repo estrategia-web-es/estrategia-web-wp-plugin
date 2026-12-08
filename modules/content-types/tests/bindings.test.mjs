@@ -1,4 +1,4 @@
-// NIVEL: 2 — Playground WordPress. NOT LEVEL 1 BECAUSE: what is tested is the HTML WordPress renders for blocks bound to estrategia-web/content-field inside Queries of restaurants and wines (examples/gment_restaurant.json and tests/fixtures/valid/gment_wine.json), next to core/post-meta for contrast: WordPress's block bindings, the Query's context and get_the_title() around our source. What Field_Format does with a value is level 1 (format.test.mjs).
+// NIVEL: 2 — Playground WordPress. NOT LEVEL 1 BECAUSE: what is tested is the HTML WordPress renders for blocks bound to estrategia-web/content-field inside Queries of restaurants and wines (examples/demo_restaurant.json and tests/fixtures/valid/demo_wine.json), next to core/post-meta for contrast: WordPress's block bindings, the Query's context and get_the_title() around our source. What Field_Format does with a value is level 1 (format.test.mjs).
 //
 // The site under test speaks es_ES without WordPress's own es_ES language
 // pack: option labels and «Sí»/«No» come from this plugin's translations;
@@ -38,37 +38,37 @@ const PAGES = [
   {
     slug: "ct-restaurants",
     content: query(
-      "gment_restaurant",
+      "demo_restaurant",
       [
-        para("price", { key: "gment_price_range" }),
-        `<!-- wp:paragraph {"className":"ct-raw","metadata":{"bindings":{"content":{"source":"core/post-meta","args":{"key":"gment_price_range"}}}}} -->\n<p class="ct-raw">x</p>\n<!-- /wp:paragraph -->`,
-        para("phone", { key: "gment_phone" }),
-        para("phone-link", { key: "gment_phone", link: true }),
-        para("web-link", { key: "gment_website", link: true }),
-        para("address", { key: "gment_address" }),
-        `<!-- wp:buttons --><div class="wp-block-buttons"><!-- wp:button {"metadata":{"bindings":{"url":${binding({ key: "gment_phone" })},"text":${binding({ key: "gment_phone" })}}}} --><div class="wp-block-button"><a class="wp-block-button__link wp-element-button">x</a></div><!-- /wp:button --></div><!-- /wp:buttons -->`,
+        para("price", { key: "demo_price_range" }),
+        `<!-- wp:paragraph {"className":"ct-raw","metadata":{"bindings":{"content":{"source":"core/post-meta","args":{"key":"demo_price_range"}}}}} -->\n<p class="ct-raw">x</p>\n<!-- /wp:paragraph -->`,
+        para("phone", { key: "demo_phone" }),
+        para("phone-link", { key: "demo_phone", link: true }),
+        para("web-link", { key: "demo_website", link: true }),
+        para("address", { key: "demo_address" }),
+        `<!-- wp:buttons --><div class="wp-block-buttons"><!-- wp:button {"metadata":{"bindings":{"url":${binding({ key: "demo_phone" })},"text":${binding({ key: "demo_phone" })}}}} --><div class="wp-block-button"><a class="wp-block-button__link wp-element-button">x</a></div><!-- /wp:button --></div><!-- /wp:buttons -->`,
       ].join("\n")
     ),
   },
   {
     slug: "ct-wines",
     content: query(
-      "gment_wine",
+      "demo_wine",
       [
-        para("winery", { key: "gment_winery" }),
-        para("winery-link", { key: "gment_winery", link: true }),
-        `<!-- wp:image {"className":"ct-image","metadata":{"bindings":{"url":${binding({ key: "gment_label", size: "thumbnail" })},"alt":${binding({ key: "gment_label" })}}}} -->\n<figure class="wp-block-image ct-image"><img alt=""/></figure>\n<!-- /wp:image -->`,
-        para("organic", { key: "gment_organic" }),
-        para("featured", { key: "gment_featured" }),
-        para("released", { key: "gment_released" }),
-        para("released-custom", { key: "gment_released", format: "d/m/Y" }),
-        para("alcohol", { key: "gment_alcohol" }),
-        para("vintage", { key: "gment_vintage" }),
-        para("contact", { key: "gment_contact", link: true }),
+        para("winery", { key: "demo_winery" }),
+        para("winery-link", { key: "demo_winery", link: true }),
+        `<!-- wp:image {"className":"ct-image","metadata":{"bindings":{"url":${binding({ key: "demo_label", size: "thumbnail" })},"alt":${binding({ key: "demo_label" })}}}} -->\n<figure class="wp-block-image ct-image"><img alt=""/></figure>\n<!-- /wp:image -->`,
+        para("organic", { key: "demo_organic" }),
+        para("featured", { key: "demo_featured" }),
+        para("released", { key: "demo_released" }),
+        para("released-custom", { key: "demo_released", format: "d/m/Y" }),
+        para("alcohol", { key: "demo_alcohol" }),
+        para("vintage", { key: "demo_vintage" }),
+        para("contact", { key: "demo_contact", link: true }),
       ].join("\n")
     ),
   },
-  { slug: "ct-empty", content: [query("gment_wine", para("winery", { key: "gment_winery" })), para("not-here", { key: "gment_price_range" }), para("nothing", { key: "gment_nothing" })].join("\n") },
+  { slug: "ct-empty", content: [query("demo_wine", para("winery", { key: "demo_winery" })), para("not-here", { key: "demo_price_range" }), para("nothing", { key: "demo_nothing" })].join("\n") },
 ];
 
 let restaurant, draft, pic, wine, url;
@@ -78,8 +78,8 @@ before(async () => {
   const [{ pages }] = await Promise.all([testApi("/setup", { method: "POST", body: { options: { estrategia_web_ct_test: 1 }, pages: PAGES } }), credentials()]);
   url = Object.fromEntries(PAGES.map((p, i) => [p.slug, pages[i].url]));
   const [r, d, up] = await Promise.all([
-    wp("/gment_restaurant", { method: "POST", body: { title: "Ca n'Andreu", slug: "ca-nandreu", status: "publish", meta: { gment_address: "Carrer Major, 1\nPalma", gment_price_range: "€€€", gment_phone: "+34 971 (00) 00-00", gment_website: "https://canandreu.test/" } } }),
-    wp("/gment_restaurant", { method: "POST", body: { title: "Not open yet", status: "draft" } }),
+    wp("/demo_restaurant", { method: "POST", body: { title: "Ca n'Andreu", slug: "ca-nandreu", status: "publish", meta: { demo_address: "Carrer Major, 1\nPalma", demo_price_range: "€€€", demo_phone: "+34 971 (00) 00-00", demo_website: "https://canandreu.test/" } } }),
+    wp("/demo_restaurant", { method: "POST", body: { title: "Not open yet", status: "draft" } }),
     upload("bottle.png", "image/png", png(40, 20)),
   ]);
   assert.equal(r.status, 201, r.text);
@@ -87,15 +87,15 @@ before(async () => {
   [restaurant, draft] = [r.json, d.json];
   const [alt, w] = await Promise.all([
     wp(`/media/${up.json.id}`, { method: "POST", body: { alt_text: 'Botella "Anima"' } }),
-    wp("/gment_wine", {
+    wp("/demo_wine", {
       method: "POST",
-      body: { title: "Anima Negra", status: "publish", meta: { gment_winery: restaurant.id, gment_label: up.json.id, gment_vintage: 2019, gment_alcohol: 13.5, gment_released: "2026-10-16", gment_organic: true, gment_featured: false, gment_contact: "hola@animanegra.test" } },
+      body: { title: "Anima Negra", status: "publish", meta: { demo_winery: restaurant.id, demo_label: up.json.id, demo_vintage: 2019, demo_alcohol: 13.5, demo_released: "2026-10-16", demo_organic: true, demo_featured: false, demo_contact: "hola@animanegra.test" } },
     }),
   ]);
   assert.equal(w.status, 201, w.text);
   [pic, wine] = [alt.json, w.json];
 });
-// What reset() does not undo: the theme files switched on (off also deletes the gment_ posts).
+// What reset() does not undo: the theme files switched on (off also deletes the demo_ posts).
 after(() => fetch(BASE + "/wp-json/estrategia-web-ct-test/v1/setup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ on: false }) }));
 
 test("restaurant: the select shows its label (core/post-meta, its value); tel and url as text, as a link and in a button", async () => {
@@ -133,7 +133,7 @@ test("wine: relation → the restaurant's title and link, image → URL (in the 
 });
 
 test("empty: a related post that is not published, a key that is not a field of the post's type, a key of no type", async () => {
-  const stored = (await wp(`/gment_wine/${wine.id}`, { method: "POST", body: { meta: { gment_winery: draft.id } } })).json.meta.gment_winery;
+  const stored = (await wp(`/demo_wine/${wine.id}`, { method: "POST", body: { meta: { demo_winery: draft.id } } })).json.meta.demo_winery;
   const { text } = await html(url["ct-empty"]);
   assert.equal(inner(text, "winery"), "", `a draft restaurant (stored: ${stored}) is not shown, nor its ID`);
   assert.equal(inner(text, "not-here"), "", "outside a Query the context is the page: a page has no price");

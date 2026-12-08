@@ -79,7 +79,7 @@ final class Plugin {
 	 * in the visitor's language, WPML) WordPress unloads the domain and loads
 	 * it again only from the registered folder, without the plugin.
 	 *
-	 * THE SECOND TRAP (measured in Lavandería production on 15-10-2026):
+	 * THE SECOND TRAP (measured in the production of a client site on 15-10-2026):
 	 * WHICH file is not determine_locale(), it is locale(). With WPLANG empty
 	 * and WPML's default language Spanish, determine_locale() was still en_US
 	 * on /contacto/ at plugins_loaded, after_setup_theme, init and wp_loaded,
@@ -103,7 +103,7 @@ final class Plugin {
 	 *    language at 10): the language switcher, menus and emails switch
 	 *    language in the middle of a page several times.
 	 * Edge case: on a site where WordPress and WPML agree (the usual one, and
-	 * Lavandería since WPLANG = es_ES), the file and the key are the same
+	 * a client site since WPLANG = es_ES), the file and the key are the same
 	 * locale and this is what it always was.
 	 */
 	public static function load_textdomain(): void {
@@ -156,12 +156,12 @@ final class Plugin {
 	 * stored in the database; the permalinks are built in every request with
 	 * the slug registered in THAT request. If the slug followed the request's
 	 * language, a request in another language would build links that the
-	 * stored rules do not know. Measured in local Lavandería with real WPML
+	 * stored rules do not know. Measured in a local client site with real WPML
 	 * on 15-10-2026: /en/ registered `locations`, the rules said `sedes`, and
 	 * every English location permalink (/en/locations/son-oms-en/) was a 404.
 	 * And whoever flushes the rules from /en/ (or from an admin with the user
 	 * language in English) breaks the Spanish ones. So:
-	 * - The slug is the site language's: Lavandería (Spanish by default)
+	 * - The slug is the site language's: a client site (Spanish by default)
 	 *   /sedes/ and /en/sedes/…; Gastronòmicament (Catalan by default, four
 	 *   languages) the Catalan one in all four: /seus/ (languages/
 	 *   estrategia-web-ca.po, tests/catalan.test.mjs). Changing a Catalan

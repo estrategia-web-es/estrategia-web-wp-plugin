@@ -120,5 +120,5 @@ test("repeater item_format: the {placeholders} that are not subfields", () => {
 });
 
 test("editUrl: the list's URL plus &type=", () => {
-  assert.equal(model.editUrl("/wp-admin/admin.php?page=estrategia-web-content-types", "gment_course"), "/wp-admin/admin.php?page=estrategia-web-content-types&type=gment_course");
+  assert.equal(model.editUrl("/wp-admin/admin.php?page=estrategia-web-content-types", "demo_course"), "/wp-admin/admin.php?page=estrategia-web-content-types&type=demo_course");
 });

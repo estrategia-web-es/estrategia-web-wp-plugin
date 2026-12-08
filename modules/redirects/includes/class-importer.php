@@ -19,7 +19,7 @@
  *
  * Edge case: two rows of the same file with the same source. The second is
  * an error (duplicate) even if it says the same thing: it doesn't happen in
- * Lavandería's file, and if it does, someone copied one row too many.
+ * a client site's file, and if it does, someone copied one row too many.
  */
 
 namespace EstrategiaWeb\Redirects;

@@ -29,9 +29,9 @@ defined( 'ABSPATH' ) || exit;
  * silently. A template with a marker is the same for any site, any number of
  * news and any design, and what is sent is exactly what the screen previews.
  * Empty fields use DEFAULT_EMAIL / default_block(): a plain email that
- * already works. Gastronòmicament's own two templates (its 2016 design, cut
- * from the real 04-09-2026 butlletí) are tests/fixtures/gastronomicament-
- * email.html and -block.html, and pure.php proves they rebuild it.
+ * already works. A client site's own two templates (its 2016 design, cut
+ * from the real 04-09-2026 butlletí) are in tests/fixtures/
+ * (email.html and -block.html), and pure.php proves they rebuild it.
  *
  * How to maintain:
  * - Who and when: whoever changes a site's newsletter design pastes the new

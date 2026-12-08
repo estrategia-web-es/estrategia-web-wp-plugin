@@ -9,11 +9,11 @@ defined( 'ABSPATH' ) || exit;
  *
  * Two ways of saying which location, through the binding args:
  *
- *   {"slug": "maioris", "key": "estrategia_web_location_phone"}   that location, from any page
+ *   {"slug": "centro", "key": "estrategia_web_location_phone"}   that location, from any page
  *   {"key": "estrategia_web_location_address"}                    the location in CONTEXT: inside
  *                                                  a Query of locations, the one of each row
  *
- *   <!-- wp:paragraph {"metadata":{"bindings":{"content":{"source":"estrategia-web-site/location","args":{"slug":"maioris","key":"estrategia_web_location_address"}}}}} -->
+ *   <!-- wp:paragraph {"metadata":{"bindings":{"content":{"source":"estrategia-web-site/location","args":{"slug":"centro","key":"estrategia_web_location_address"}}}}} -->
  *   <p></p>
  *   <!-- /wp:paragraph -->
  *
@@ -36,7 +36,7 @@ defined( 'ABSPATH' ) || exit;
  * tel/mailto/http(s) in url/href.
  *
  * Why it exists: a page shows the phone and map of ONE specific location (the
- * Maioris one on the Self-service page). Before, that could only be done with
+ * mall one on the shop page). Before, that could only be done with
  * a Query searching by title, which breaks when the location is renamed.
  *
  * How to maintain:

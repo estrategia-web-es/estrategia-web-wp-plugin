@@ -334,7 +334,7 @@ final class Notifier {
 	/**
 	 * «Site name <address>». The NAME is the site's: without it WordPress signs
 	 * as «WordPress», which is what the client's team and the visitor saw in
-	 * their inbox (Lavandería, 22-10-2026). The ADDRESS is WordPress's own
+	 * their inbox (a client site, 22-10-2026). The ADDRESS is WordPress's own
 	 * default, wordpress@ + the domain without www: it is the one the host's
 	 * SPF already covers, so nothing changes for deliverability. An SMTP
 	 * plugin's wp_mail_from / wp_mail_from_name filters still win, because

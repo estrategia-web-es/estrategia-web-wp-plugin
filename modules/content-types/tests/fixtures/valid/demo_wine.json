@@ -1,0 +1,20 @@
+{
+  "$schema": "../../../content-types.schema.json",
+  "prefix": "demo_",
+  "name": "demo_wine",
+  "slug": "wines",
+  "labels": { "singular": { "es": "Vino", "en": "Wine" }, "plural": { "es": "Vinos", "en": "Wines" } },
+  "icon": "dashicons-carrot",
+  "taxonomies": ["demo_cuisine"],
+  "fields": [
+    { "name": "demo_winery", "type": "relation", "label": "Restaurant", "post_type": "demo_restaurant" },
+    { "name": "demo_vintage", "type": "number", "label": "Vintage", "integer": true, "min": 1900, "max": 2100, "required": true },
+    { "name": "demo_alcohol", "type": "number", "label": "Alcohol (%)", "min": 0, "max": 20 },
+    { "name": "demo_contact", "type": "email", "label": "Contact" },
+    { "name": "demo_label", "type": "image", "label": "Label" },
+    { "name": "demo_released", "type": "date", "label": "Released" },
+    { "name": "demo_organic", "type": "boolean", "label": "Organic", "true_label": { "es": "Ecológico", "en": "Organic" }, "false_label": "" },
+    { "name": "demo_featured", "type": "boolean", "label": "Featured" },
+    { "name": "demo_tasting", "type": "text", "label": "Tasting note" }
+  ]
+}

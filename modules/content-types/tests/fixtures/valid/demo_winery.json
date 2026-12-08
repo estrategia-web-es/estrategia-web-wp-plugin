@@ -1,16 +1,16 @@
 {
   "$schema": "../../../content-types.schema.json",
-  "prefix": "gment_",
-  "name": "gment_winery",
+  "prefix": "demo_",
+  "name": "demo_winery",
   "slug": { "ca": "cellers", "es": "bodegas", "en": "wineries" },
   "labels": { "singular": { "es": "Bodega", "en": "Winery" }, "plural": { "es": "Bodegas", "en": "Wineries" } },
   "supports": ["title", "thumbnail"],
   "fields": [
-    { "name": "gment_winery_town", "type": "text", "label": { "es": "Municipio", "en": "Town" }, "required": true },
-    { "name": "gment_winery_founded", "type": "number", "label": { "es": "Fundada", "en": "Founded" }, "integer": true, "required": true },
-    { "name": "gment_winery_web", "type": "url", "label": "Web" },
+    { "name": "demo_winery_town", "type": "text", "label": { "es": "Municipio", "en": "Town" }, "required": true },
+    { "name": "demo_winery_founded", "type": "number", "label": { "es": "Fundada", "en": "Founded" }, "integer": true, "required": true },
+    { "name": "demo_winery_web", "type": "url", "label": "Web" },
     {
-      "name": "gment_winery_visits",
+      "name": "demo_winery_visits",
       "type": "repeater",
       "label": { "es": "Visitas", "en": "Visits" },
       "item_label": { "es": "Visita", "en": "Visit" },

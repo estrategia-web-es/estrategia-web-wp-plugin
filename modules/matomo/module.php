@@ -24,7 +24,7 @@
  * the Analytics tab disappears), and what was saved stays.
  *
  * On by default, knowingly: it reaches sites that ALREADY had Matomo inside
- * site (Lavandería: hybrid, id 87). With «on», it switches itself on when
+ * site (a client site: hybrid). With «on», it switches itself on when
  * deployed (edge case in includes/class-modules.php: slug new to the site) and
  * the site keeps measuring as before. With «off» it would silently stop
  * measuring. Without a URL and id configured it prints nothing, so on a new
@@ -41,7 +41,7 @@
  *   without cookies, requireCookieConsent). A test demanding «no third-party
  *   request before accepting» will see it as a failure: it has to exclude the
  *   Matomo host in hybrid mode and check the COOKIES (_pk_*, mtm_*), not the
- *   requests. It happened with Lavandería's tests/consent-maps.test.mjs.
+ *   requests. It happened with a client site's tests/consent-maps.test.mjs.
  */
 
 namespace EstrategiaWeb\Matomo;

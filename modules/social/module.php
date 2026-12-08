@@ -25,7 +25,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * Why Default: on: it changes nothing visible by itself. The block is on no
  * page until someone adds it, and the screen is one more menu entry. When
- * deployed to an existing site (Lavandería) it switches itself on (see the
+ * deployed to an existing site (a client site) it switches itself on (see the
  * edge case in includes/class-modules.php) and goes unnoticed until used.
  *
  * Why Requires: site: SVG sanitizing (Svg_Sanitizer) and the company name

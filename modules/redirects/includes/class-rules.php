@@ -3,7 +3,7 @@
  * The PURE part of the module: normalising a source, the keys a request is
  * looked up with, reading the CSV and validating a rule against the others.
  * No WordPress (not one wp_* function, no $wpdb): that way level 1 tests it
- * with the machine's PHP (tests/php/pure.php), using Lavandería's real CSV.
+ * with the machine's PHP (tests/php/pure.php), using a client site's real CSV.
  *
  * =========================================================================
  * THE MATCHING CRITERION (what decides whether a request matches a source)
@@ -141,7 +141,7 @@ final class Rules {
 	}
 
 	/**
-	 * Reads a redirects CSV. Accepts Lavandería's
+	 * Reads a redirects CSV. Accepts a client site's
 	 * (origen,destino,tipo,motivo,revisar) and what this module exports
 	 * (with activa, visitas, ultima_visita, which are ignored on import except
 	 * activa). Header in Spanish or English; without a header, positional
@@ -243,7 +243,7 @@ final class Rules {
 	 * one extra hop.
 	 *
 	 * A 410 has no target: if it comes with one, it is emptied (not an error;
-	 * Lavandería's CSV doesn't include one, but a hand-written one might).
+	 * a client site's CSV doesn't include one, but a hand-written one might).
 	 *
 	 * @param array{source: string, target: string, type: mixed, note?: string, active?: bool} $rule
 	 * @param array<string, array{id?: int, key?: string, target: string, type: int, active: bool}> $others By key, excluding this one.

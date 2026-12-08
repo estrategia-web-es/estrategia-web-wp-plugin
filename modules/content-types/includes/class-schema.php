@@ -66,7 +66,7 @@ final class Schema {
 	public const LABEL_KEYS = array( 'singular', 'plural' );
 	/**
 	 * Optional, a TYPE's labels only (17-10-2026, for the plugin's templates:
-	 * Lavandería's admin had to read the same after the move). details: the
+	 * a client site's admin had to read the same after the move). details: the
 	 * title of the fields panel (default «<Singular> details»);
 	 * featured_image / set_featured_image: what WordPress calls the featured
 	 * image of this type («Static map image» on a location).
@@ -138,7 +138,7 @@ final class Schema {
 		try {
 			$prefix = $def['prefix'] ?? null;
 			if ( ! is_string( $prefix ) || ! preg_match( '/^[a-z][a-z0-9]{1,8}_$/', $prefix ) ) {
-				$errors[] = __( '“prefix” must be 2 to 9 lowercase letters or digits followed by “_” (e.g. “gment_”).', 'estrategiaweb-toolkit' );
+				$errors[] = __( '“prefix” must be 2 to 9 lowercase letters or digits followed by “_” (e.g. “demo_”).', 'estrategiaweb-toolkit' );
 				$prefix   = null;
 			} elseif ( in_array( $prefix, self::RESERVED_PREFIXES, true ) && ! ( $template && ( $template['prefix'] ?? null ) === $prefix ) ) {
 				/* translators: %s: a prefix such as eweb_ */

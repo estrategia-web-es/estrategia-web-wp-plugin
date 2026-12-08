@@ -121,7 +121,7 @@ final class Changes {
 	 * it (Schema::text: that language, then en, then the first). The fifth
 	 * element is the language code ('' for a plain string on both sides).
 	 * Boundary case, with a name: «sedes» → {"es": "sedes", "en": "sedes"}
-	 * (Lavandería's migration): the same in every language, so NO change.
+	 * (a client site's migration): the same in every language, so NO change.
 	 *
 	 * @return array<int,array{0:string,1:string,2:string,3:string,4:string}>
 	 */
@@ -145,7 +145,7 @@ final class Changes {
 	 * The «/en/» of a WPML language stays in front; a path whose base is not
 	 * the old one (a language with its own translated slug) is not touched.
 	 *
-	 * @param string[] $paths Relative URLs: /sedes/, /sedes/maioris/, /en/sedes/son-oms/.
+	 * @param string[] $paths Relative URLs: /sedes/, /sedes/centro/, /en/sedes/norte/.
 	 * @return array<string,string> old path => new path
 	 */
 	public static function redirect_paths( array $paths, string $from, string $to ): array {

@@ -13,9 +13,9 @@ defined( 'ABSPATH' ) || exit;
  *   - its own page (single eweb_location);
  *   - a page TIED to it: one whose content binds a block to it by slug with
  *     the source estrategia-web-site/location
- *     ({"source":"estrategia-web-site/location","args":{"slug":"maioris",…}}),
- *     also inside a synced pattern (core/block) it uses. Lavandería:
- *     /autoservicio/ → maioris, /lavanderia-industrial/ → son-oms.
+ *     ({"source":"estrategia-web-site/location","args":{"slug":"centro",…}}),
+ *     also inside a synced pattern (core/block) it uses. A client site:
+ *     /tienda/ → centro, /industrial/ → norte.
  *     A page that names two locations gets both.
  *   - the front page gets none of its own: it is the Organization's, with
  *     every location as a department.
@@ -43,7 +43,7 @@ defined( 'ABSPATH' ) || exit;
  *   estrategia_web_location_page_url uses the same rule. Change it THERE.
  * - The other one: the get_posts() of all_locations() uses
  *   suppress_filters, so WPML does not narrow them to the request's language
- *   — and the English copies (maioris-en) come back TOO in the list of all
+ *   — and the English copies (centro-en) come back TOO in the list of all
  *   locations. all_locations() keeps one per original, in the request's
  *   language; without that the front page would list four departments.
  */
