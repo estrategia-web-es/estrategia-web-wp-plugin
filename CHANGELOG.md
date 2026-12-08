@@ -9,6 +9,15 @@ The history of the forms up to their 1.0.0 is in
 [modules/forms/CHANGELOG.md](modules/forms/CHANGELOG.md), and that of the
 four blocks, in the theme README (armazon-wp-padre, «Versions»).
 
+## 2.29.1 — 08-12-2026 (Plugin URI; direct access protection)
+
+Nothing to change on the sites.
+
+- **Plugin URI (#75)**: now points to the plugin page,
+  https://estrategiaweb.es/toolkit/.
+- **Direct file access protection (#66)**: moved to the top of three block
+  templates. No change in behaviour.
+
 ## 2.29.0 — 08-12-2026 (content types: gallery and group fields; banners screen)
 
 Nothing to change on the sites.
