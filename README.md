@@ -795,7 +795,7 @@ Node 22, not `OpenJS.NodeJS.LTS`: that one is Node 26, where Playwright hangs
 installing Chromium ([tests/deps.mjs](tests/deps.mjs)). Then a NEW terminal,
 so that it sees the PATH, and:
 
-    git clone https://github.com/estrategia-web-es/estrategia-web-wp-plugin.git armazon-wp-sitio
+    git clone <URL del repositorio> armazon-wp-sitio
     cd armazon-wp-sitio
     node tests/run.mjs --nivel 1
 
