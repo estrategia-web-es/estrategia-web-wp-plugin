@@ -7,7 +7,7 @@
  * Requires at least: 7.1
  * Requires PHP:      8.1
  * Author:            Estrategia Web
- * Author URI:        https://github.com/estrategia-web-es
+ * Author URI:        https://estrategiaweb.es/
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       estrategiaweb-toolkit
