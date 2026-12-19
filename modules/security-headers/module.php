@@ -48,6 +48,8 @@ defined( 'ABSPATH' ) || exit;
  *   SitePress::meta_generator_tag on wp_head. It is unhooked on «wp» (after
  *   WPML has hooked it, before wp_head runs). It only touches that WPML
  *   method; WordPress' own generator is SiteGround Security's.
+ * - WPML's version in resource URLs («?ver=5.1.0»): replaced by a short hash
+ *   in script_loader_src / style_loader_src, only for URLs inside WPML's folders.
  * - The pitfall: X-Powered-By is not in wp_headers; PHP adds it before
  *   WordPress starts, so it is removed with header_remove(), which only works
  *   if the hosting has not added it AFTER PHP (some do, from the web server):
@@ -122,6 +124,28 @@ add_action(
 		}
 	}
 );
+
+/**
+ * WPML's own scripts and styles are enqueued with «?ver=5.1.0»: the version of
+ * the plugin in the public HTML. The number is replaced by a short hash of it
+ * (so the browser cache still changes when WPML is updated, and the number
+ * is not readable). Only URLs inside WPML's plugin folders are touched.
+ *
+ * @param string $src URL of the script or style.
+ * @return string
+ */
+function hide_wpml_version( $src ): string {
+	$src = (string) $src;
+	if ( ! preg_match( '#/(sitepress-multilingual-cms|wpml-[a-z-]+|woocommerce-multilingual)/#i', $src ) ) {
+		return $src;
+	}
+	if ( ! preg_match( '/([?&])ver=([^&#]+)/', $src, $m ) ) {
+		return $src;
+	}
+	return str_replace( $m[0], $m[1] . 'ver=' . substr( md5( $m[2] ), 0, 8 ), $src );
+}
+add_filter( 'script_loader_src', __NAMESPACE__ . '\\hide_wpml_version', 100 );
+add_filter( 'style_loader_src', __NAMESPACE__ . '\\hide_wpml_version', 100 );
 
 /** WPML publishes its version in a generator meta tag: take it off the public HTML. */
 add_action(

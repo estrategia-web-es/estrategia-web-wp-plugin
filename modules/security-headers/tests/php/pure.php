@@ -66,4 +66,13 @@ $sitepress = new FakeSitePress();
 $GLOBALS['hooks']['wp'][0]();
 $out['wpml'] = array_map( static fn( $r ) => array( $r[0], $r[1][1] ), $GLOBALS['removed'] ?? array() );
 
+// WPML's version in resource URLs.
+$strip = $GLOBALS['hooks']['script_loader_src'][0];
+$out['ver'] = array(
+	'wpml'  => $strip( 'https://x.test/wp-content/plugins/sitepress-multilingual-cms/res/js/a.js?ver=5.1.0' ),
+	'wpml2' => $strip( 'https://x.test/wp-content/plugins/sitepress-multilingual-cms/res/css/a.css?x=1&ver=5.1.0' ),
+	'other' => $strip( 'https://x.test/wp-content/plugins/other/a.js?ver=5.1.0' ),
+	'style' => isset( $GLOBALS['hooks']['style_loader_src'] ),
+);
+
 echo json_encode( $out );

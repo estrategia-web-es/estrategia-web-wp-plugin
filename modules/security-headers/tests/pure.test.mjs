@@ -60,6 +60,17 @@ test("estrategia_web_security_headers: a site can leave a header out or change i
   assert.equal(out.filtered["X-Frame-Options"], "DENY");
 });
 
+test("WPML's version is not in its resource URLs; other plugins' are untouched", () => {
+  ok();
+  for (const k of ["wpml", "wpml2"]) {
+    assert.ok(!out.ver[k].includes("5.1.0"), out.ver[k]);
+    assert.match(out.ver[k], /ver=[0-9a-f]{8}$/);
+  }
+  assert.ok(out.ver.wpml2.includes("x=1&ver="));
+  assert.ok(out.ver.other.endsWith("ver=5.1.0"));
+  assert.ok(out.ver.style);
+});
+
 test("WPML's generator meta tag (its version) is unhooked from wp_head", () => {
   ok();
   assert.deepEqual(out.wpml, [["wp_head", "meta_generator_tag"]]);
