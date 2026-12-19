@@ -131,7 +131,30 @@ $out['cookies'] = array(
 // The plan of a language.
 $lp                = array( 'paginas' => array( array( 'origen' => 'inicio', 'slug' => 'inici', 'titulo' => 'Inici' ) ) );
 $out['traducida']  = array( Plan::pagina_traducida( 'inicio', $lp, 'ca' )['slug'], $try( static fn() => Plan::pagina_traducida( 'servicios', $lp, 'ca' ) )[1] );
-$out['enlaces']    = array( Plan::enlace_traducido( 'http://x/', 'ca', true, 'inici' ), Plan::enlace_traducido( 'http://x', 'ca', false, 'serveis' ) );
+$out['enlaces']    = array( Plan::enlace_traducido( 'http://x/', 'ca', true, 'inici' ), Plan::enlace_traducido( 'http://x', 'ca', false, 'serveis' ), Plan::enlace_traducido( 'http://x', 'ca', false, 'disseny', 'serveis/web' ) );
+
+// Translations that hang and refresh like their original (19-12-2026).
+// 1. The translated ancestors of a page; the chain stops at an untranslated one.
+$pgs          = array( array( 'slug' => 'servicios' ), array( 'slug' => 'web', 'padre' => 'servicios' ), array( 'slug' => 'diseno', 'padre' => 'web' ) );
+$lpr          = array( 'paginas' => array( array( 'origen' => 'servicios', 'slug' => 'serveis' ), array( 'origen' => 'web', 'slug' => 'web-ca' ), array( 'origen' => 'diseno', 'slug' => 'disseny' ) ) );
+$out['rutas'] = array(
+	Plan::ruta_traducida( 'servicios', $pgs, $lpr, 'ca' ),
+	Plan::ruta_traducida( 'web', $pgs, $lpr, 'ca' ),
+	Plan::ruta_traducida( 'diseno', $pgs, $lpr, 'ca' ),
+	Plan::ruta_traducida( 'diseno', $pgs, array_merge( $lpr, array( 'sin_traducir' => array( 'web' ) ) ), 'ca' ),
+);
+// 2. Its data: translated title, the translated parent, the ORIGINAL's stored template (else the seed's).
+$pt                      = array( 'slug' => 'web', 'titulo' => 'Web', 'plantilla' => 'page-full', 'padre' => 'servicios' );
+$tt                      = array( 'slug' => 'web-ca', 'titulo' => 'Web CA', 'descripcion' => 'D' );
+$out['pagina_traducida'] = array( Plan::datos_pagina_traducida( $pt, $tt, 2, '<p>y</p>', 9, 'default' ), Plan::datos_pagina_traducida( $pt, $tt, 2, '<p>y</p>', 0, '' )['page_template'] );
+// 3. The gate: an untouched translation passes with no --pisar; one edited in the admin is a CONFLICTO, unless --pisar=<lang>/<slug>.
+$out['pisar_idioma']       = Plan::pisar_idioma( array( 'ca/inici', 'en/home', 'otra' ), 'ca' );
+$out['decidir_traduccion'] = array(
+	Huellas::decidir( 'a', 'a', 'web-ca', Plan::pisar_idioma( array(), 'ca' ), false )[0],
+	Huellas::decidir( 'a', 'b', 'web-ca', Plan::pisar_idioma( array(), 'ca' ), false )[0],
+	Huellas::decidir( 'a', 'b', 'web-ca', Plan::pisar_idioma( array( 'en/web-ca' ), 'ca' ), false )[0],
+	Huellas::decidir( 'a', 'b', 'web-ca', Plan::pisar_idioma( array( 'ca/web-ca' ), 'ca' ), false )[0],
+);
 $menu              = array( 'slug' => 'primary', 'elementos' => array( array( 'pagina' => 'inicio' ), array( 'categoria' => 'a' ) ) );
 $out['menu_igual'] = array(
 	$try( static fn() => Plan::menu_igual( $menu, array( 'elementos' => array( array( 'pagina' => 'inicio', 'texto' => 'Inici' ), array( 'categoria' => 'a' ) ) ), 'ca' ) )[0],

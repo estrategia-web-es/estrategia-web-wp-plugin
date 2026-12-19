@@ -1,6 +1,8 @@
 {
 	"portada": "inicio",
 	"paginas": [
-		{ "slug": "inicio", "titulo": "Inicio", "descripcion": "La portada de la prueba." }
+		{ "slug": "inicio", "titulo": "Inicio", "descripcion": "La portada de la prueba." },
+		{ "slug": "servicios", "titulo": "Servicios" },
+		{ "slug": "web", "titulo": "Diseño web", "padre": "servicios" }
 	]
 }

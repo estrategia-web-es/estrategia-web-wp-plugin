@@ -455,9 +455,72 @@ final class Plan {
 		throw new \RuntimeException( esc_html( "idiomas: la página «{$slug}» no tiene pareja en {$lang}/paginas.json (ni está en «sin_traducir»)" ) );
 	}
 
-	/** The translated page's link: the front page is /<lang>/; the rest /<lang>/<slug>/. */
-	public static function enlace_traducido( string $home, string $lang, bool $es_portada, string $slug ): string {
-		return rtrim( $home, '/' ) . "/{$lang}/" . ( $es_portada ? '' : "{$slug}/" );
+	/**
+	 * The translated page's link: the front page is /<lang>/; the rest
+	 * /<lang>/<ruta>/<slug>/, where $ruta is ruta_traducida() (its translated
+	 * ancestors). Without the ancestors the link pointed at /<lang>/<slug>/,
+	 * which WordPress answers with a 301 once the page has its parent
+	 * (tabellium.com, 19-12-2026: every link to a competitor page).
+	 */
+	public static function enlace_traducido( string $home, string $lang, bool $es_portada, string $slug, string $ruta = '' ): string {
+		return rtrim( $home, '/' ) . "/{$lang}/" . ( $es_portada ? '' : ( '' === $ruta ? '' : "{$ruta}/" ) . "{$slug}/" );
+	}
+
+	/**
+	 * The translated slugs of a page's ancestors in <lang>, outermost first,
+	 * joined by «/» ('' for a top-level page). The chain stops at an ancestor
+	 * left untranslated («sin_traducir»): its page has no translation to hang
+	 * from, so the translated child is top-level from there (parent 0).
+	 *
+	 * @param array $paginas the «paginas» of paginas.json (slug, padre).
+	 */
+	public static function ruta_traducida( string $slug, array $paginas, array $lp, string $lang ): string {
+		$by   = array_column( $paginas, null, 'slug' );
+		$sin  = (array) ( $lp['sin_traducir'] ?? array() );
+		$ruta = array();
+		$seen = array( $slug => true );
+		for ( $p = (string) ( $by[ $slug ]['padre'] ?? '' ); '' !== $p && ! isset( $seen[ $p ] ) && ! in_array( $p, $sin, true ); $p = (string) ( $by[ $p ]['padre'] ?? '' ) ) {
+			$seen[ $p ] = true;
+			array_unshift( $ruta, (string) self::pagina_traducida( $p, $lp, $lang )['slug'] );
+		}
+		return implode( '/', $ruta );
+	}
+
+	/**
+	 * The data of a translated page: datos_pagina() with its translated title
+	 * and description, the TRANSLATED parent ($parent: the id of the parent's
+	 * translation, 0 if none) and the template the ORIGINAL has stored
+	 * ($plantilla_original, '' if it has none: then the seed's «plantilla»).
+	 * Why (tabellium.com, 19-12-2026): written with parent 0 and the seed's
+	 * template, WPML copied the original's parent and template onto the
+	 * translation AFTER its fingerprint was saved, so every translation with a
+	 * parent (and the front page, whose original had a template the seed did
+	 * not name) read «edited in the admin» with nobody touching it. With both
+	 * already equal to the original's, WPML's copy changes nothing.
+	 */
+	public static function datos_pagina_traducida( array $p, array $t, int $i, string $html, int $parent, string $plantilla_original ): array {
+		$d = self::datos_pagina( array_merge( $p, array( 'titulo' => $t['titulo'], 'descripcion' => $t['descripcion'] ?? null ) ), $i, $html, $parent );
+		if ( '' !== $plantilla_original ) {
+			$d['page_template'] = $plantilla_original;
+		}
+		return $d;
+	}
+
+	/**
+	 * --pisar while seeding <lang>: «<lang>/<slug>» also names <slug>, the key
+	 * the fingerprint gate (Huellas::decidir) uses for the translated entry, so
+	 * --pisar=ca/inici overwrites a Catalan page edited in the admin. Nothing
+	 * else is needed to refresh an UNTOUCHED translation: the gate lets it
+	 * through by its fingerprint.
+	 */
+	public static function pisar_idioma( array $pisar, string $lang ): array {
+		$out = $pisar;
+		foreach ( $pisar as $k ) {
+			if ( 0 === strpos( (string) $k, "{$lang}/" ) ) {
+				$out[] = substr( (string) $k, strlen( $lang ) + 1 );
+			}
+		}
+		return array_values( array_unique( $out ) );
 	}
 
 	/** The translated menu has the same items as the original (page, URL and term in each place), or an error. */

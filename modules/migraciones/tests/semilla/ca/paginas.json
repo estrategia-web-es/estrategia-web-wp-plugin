@@ -1,5 +1,7 @@
 {
 	"paginas": [
-		{ "origen": "inicio", "slug": "inici", "titulo": "Inici", "descripcion": "La portada de la prova." }
+		{ "origen": "inicio", "slug": "inici", "titulo": "Inici", "descripcion": "La portada de la prova." },
+		{ "origen": "servicios", "slug": "serveis", "titulo": "Serveis" },
+		{ "origen": "web", "slug": "disseny-web", "titulo": "Disseny web" }
 	]
 }

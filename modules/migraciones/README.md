@@ -111,8 +111,24 @@ is in [includes/class-traduccion.php](includes/class-traduccion.php)),
 (`terminos.<taxonomy>.<slug>` → name; `elementos.<slug>` → `titulo`,
 `extracto`, `meta`, `contenido` or `textos`/`iguales` pairs; `sin_traducir`)
 and `empresa.json` (`sitio.lema`). Everything is LINKED to its original in
-WPML by pair (trid), not by slug. A translated page that already exists is
-not touched (it is translated in WPML) unless `--pisar=<language>/<slug>`.
+WPML by pair (trid), not by slug.
+
+A translated page is refreshed like any other entry, by its fingerprint: a
+change in `<lang>/` arrives on the next seeding, and one edited in the admin
+is a CONFLICTO that only `--pisar=<language>/<slug>` overwrites. It is
+written with its **translated parent** and the **template its original has
+stored**, and linked as `/<lang>/<translated ancestors>/<slug>/`
+(`Plan::datos_pagina_traducida`, `Plan::ruta_traducida`). Why (tabellium.com,
+19-12-2026): before, an existing translation was skipped unless
+`--pisar=<language>/<slug>` named it, so no text change ever reached the
+site; and it was written with parent 0, so WPML copied the original's parent
+and template onto it after its fingerprint was saved — every translation of a
+child page read «edited in the admin» with nobody touching it, and every link
+to it answered 301. Edge case: a page whose parent is in `sin_traducir`
+hangs from the language root (there is no translation to hang from). The
+trap: the template is read from the original's ROW, not with
+`get_post_meta()` (WPML answers in the current language), and a template the
+seed does not name (the front page's) still counts, because WPML copies it.
 
 ### Photos: where each one goes
 

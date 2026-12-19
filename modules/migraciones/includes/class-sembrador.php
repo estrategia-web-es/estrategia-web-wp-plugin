@@ -376,6 +376,12 @@ final class Sembrador {
 		return $r;
 	}
 
+	/** The template an entry has STORED, read from the table (no WPML filter); '' if none. */
+	private function plantilla( int $id ): string {
+		global $wpdb;
+		return $id ? (string) $wpdb->get_var( $wpdb->prepare( "SELECT meta_value FROM {$wpdb->postmeta} WHERE post_id = %d AND meta_key = '_wp_page_template' ORDER BY meta_id DESC LIMIT 1", $id ) ) : '';
+	}
+
 	private function enlace( int $id ): string {
 		$p = $id ? get_post( $id ) : null;
 		if ( ! $p ) {
@@ -963,9 +969,12 @@ final class Sembrador {
 		foreach ( $langs as $lang ) {
 			$this->log( "  — {$lang}" );
 			Wpml::cambiar_idioma( $lang );
+			$pisar       = $this->pisar;
+			$this->pisar = Plan::pisar_idioma( $pisar, $lang );
 			try {
 				$this->idioma( $lang );
 			} finally {
+				$this->pisar = $pisar;
 				Wpml::cambiar_idioma( $status['defecto'] );
 			}
 		}
@@ -1054,7 +1063,6 @@ final class Sembrador {
 		$lp      = $this->s->json( "{$lang}/paginas.json" );
 		$sin     = (array) ( $lp['sin_traducir'] ?? array() );
 		$tr      = array_merge( $src, array( 'pages' => array(), 'blocks' => array(), 'forms' => array() ) );
-		$made    = array();
 		// A photo in this language: WPML's copy of it if there is one (it makes it
 		// when the photo is given to an entry of this language), else the
 		// original. Pointing the translation back at the original was a write on
@@ -1074,10 +1082,9 @@ final class Sembrador {
 			$origen = (int) ( $src['pages'][ $slug ]['id'] ?? 0 );
 			$id     = $origen ? Wpml::pareja( 'post', 'page', $origen, $lang ) : 0;
 			if ( ! $id ) {
-				$made[ $slug ] = true;
-				$id            = $this->traduccion( 'post', 'page', $origen, array( 'post_title' => (string) $t['titulo'], 'post_status' => 'publish' ), (string) $t['slug'], "página {$lang}/{$t['slug']} (vacía)", $lang );
+				$id = $this->traduccion( 'post', 'page', $origen, array( 'post_title' => (string) $t['titulo'], 'post_status' => 'publish' ), (string) $t['slug'], "página {$lang}/{$t['slug']} (vacía)", $lang );
 			}
-			$tr['pages'][ $slug ] = array( 'id' => $id, 'link' => Plan::enlace_traducido( $this->home(), $lang, $slug === $portada, (string) $t['slug'] ) );
+			$tr['pages'][ $slug ] = array( 'id' => $id, 'link' => Plan::enlace_traducido( $this->home(), $lang, $slug === $portada, (string) $t['slug'], Plan::ruta_traducida( $slug, (array) ( $this->paginas['paginas'] ?? array() ), $lp, $lang ) ) );
 		}
 
 		// 2. Forms and synced patterns: the original with the pairs of <lang>/formularios|bloques/<slug>.json.
@@ -1128,25 +1135,28 @@ final class Sembrador {
 			}
 		}
 
-		// 4. The content of the translated pages: the original with the pairs of <lang>/paginas/<slug>.json.
+		// 4. The content of the translated pages: the original with the pairs of <lang>/paginas/<slug>.json,
+		// with the translated parent and the original's template (Plan::datos_pagina_traducida).
+		// An existing translation is refreshed like any entry: by its fingerprint (guardar_id),
+		// so a change in <lang>/ arrives and an edit in the admin is a CONFLICTO
+		// (--pisar=<lang>/<slug> overwrites it, Plan::pisar_idioma). Before, it was skipped
+		// unless --pisar=<lang>/<slug> named it, so no text change ever arrived.
 		foreach ( array_values( (array) ( $this->paginas['paginas'] ?? array() ) ) as $i => $p ) {
 			$slug = (string) $p['slug'];
 			if ( in_array( $slug, $sin, true ) ) {
 				continue;
 			}
-			$t    = Plan::pagina_traducida( $slug, $lp, $lang );
-			$page = $tr['pages'][ $slug ];
-			if ( empty( $made[ $slug ] ) && ! $this->pisa( "{$lang}/{$t['slug']}" ) ) {
-				$this->say( 'igual', "página {$lang}/{$t['slug']} (#{$page['id']}): ya existe; las traducciones se hacen en WPML (--pisar={$lang}/{$t['slug']} para reescribirla)" );
-				continue;
-			}
+			$t       = Plan::pagina_traducida( $slug, $lp, $lang );
+			$page    = $tr['pages'][ $slug ];
 			$tabla   = "{$lang}/paginas/{$slug}.json";
 			$content = $this->rellenar( Traduccion::traducir( $this->s->text( "paginas/{$slug}.html" ), $this->s->json( $tabla ), $tabla ), $tabla, $tr );
 			if ( ! $page['id'] ) {
 				$this->say( 'actualizar', "página {$lang}/{$t['slug']}" );
 				continue;
 			}
-			$this->guardar_id( (int) $page['id'], 'page', (string) $t['slug'], Plan::datos_pagina( array_merge( $p, array( 'titulo' => $t['titulo'], 'descripcion' => $t['descripcion'] ?? null ) ), $i, $content, 0 ), "página {$lang}/{$t['slug']}" );
+			$padre  = (string) ( $p['padre'] ?? '' );
+			$parent = '' === $padre || empty( $tr['pages'][ $padre ]['id'] ) || ! empty( $tr['pages'][ $padre ]['castellana'] ) ? 0 : (int) $tr['pages'][ $padre ]['id'];
+			$this->guardar_id( (int) $page['id'], 'page', (string) $t['slug'], Plan::datos_pagina_traducida( $p, $t, $i, $content, $parent, $this->plantilla( (int) ( $src['pages'][ $slug ]['id'] ?? 0 ) ) ), "página {$lang}/{$t['slug']}" );
 		}
 
 		// 5. Menus: the same items with their translated text and the translated page (or the original's link).

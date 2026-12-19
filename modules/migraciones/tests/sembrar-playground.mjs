@@ -11,7 +11,14 @@
  * on an empty site writes nothing; seeding (es + ca, --activar-idioma); again,
  * and a third time all «igual»; an edit in the admin that the next seeding
  * does not overwrite (CONFLICTO); a dry run with --pisar that writes nothing;
- * --pisar with --fases; and an unknown phase that ends in an error. It prints
+ * --pisar with --fases; and an unknown phase that ends in an error. With WPML,
+ * the translations too (19-12-2026): the Catalan child page under the
+ * Catalan parent and linked at /ca/serveis/disseny-web/; the front page's
+ * translation with the template its original has stored; a translation
+ * edited in the admin is a CONFLICTO and stays; an untouched one with an older
+ * text is refreshed with no --pisar; --pisar=ca/disseny-web overwrites the
+ * edited one. Those five were seen red against the previous Sembrador (the
+ * parent alone was not: this WPML copy syncs it by itself). It prints
  * the checks and exits 1 if one fails. ~2 minutes.
  *
  * How WP-CLI runs here: like Playground's own «wp-cli» blueprint step (a
@@ -102,7 +109,7 @@ const steps = [
   paso("editada"),
   wp("seco-pisar", "--seco", "--pisar=inicio,ajustes"),
   paso("seco2"),
-  wp("pisar", "--pisar=inicio,ajustes", "--fases=ajustes,paginas"),
+  wp("pisar", "--pisar=inicio,ajustes,ca/disseny-web", "--fases=ajustes,paginas,idiomas"),
   paso("pisada"),
   wp("fase-mala", "--fases=nope"), // Last: it ends in exit(1), and that stops the blueprint.
 ];
@@ -155,6 +162,8 @@ if (WPML) {
   check("ca: menú primary-ca con la página y la categoría catalanas", ca.menu?.[0] === "primary-ca" && ca.menu?.[1] && ca.menu?.[2], ca.menu);
   check("ca: la colección con su marcador catalán, término avisos-ca", ca.coleccion?.[0] === "Benvinguda" && ca.coleccion?.[1] && ca.termino === "avisos-ca", [ca.coleccion, ca.termino]);
   check("--activar-idioma: marca del paso 1", ca.paso1 === 1, ca.paso1);
+  check("ca: la página hija cuelga de la madre traducida, y el enlace a ella lleva la madre (/ca/serveis/disseny-web/)", JSON.stringify(ca.hija) === JSON.stringify([true, true]), [ca.hija, ca.href, ca.href_want]);
+  check("ca: la portada traducida con la plantilla que tiene guardada su original", ca.plantilla?.[0] === "default" && ca.plantilla?.[1] === "default", ca.plantilla);
 }
 // The pilot of lacasadelossmith-web (03-12-2026): what broke there, one check each.
 const pi = json("piloto");
@@ -172,8 +181,13 @@ check("otra vez: nada nuevo, sin conflictos",ok("otra-vez") && counts("otra-vez"
 check("la tercera: todo «igual»", ok("tercera") && counts("tercera")[0] === 0 && counts("tercera")[1] === 0, counts("tercera"));
 check("editado en el panel: CONFLICTO de la página y de los ajustes, y sale bien", ok("editado") && /CONFLICTO página inicio/.test(out("editado")) && /CONFLICTO ajustes/.test(out("editado")), out("editado").split("\n").filter((l) => /CONFLICTO/.test(l)));
 check("…y no se pisa", JSON.stringify(json("editada").editada) === JSON.stringify([true, "Cambiado en el panel"]), json("editada").editada);
+if (WPML) {
+  check("traducción editada en el panel: CONFLICTO, y no se pisa", /CONFLICTO página ca\/disseny-web/.test(out("editado")) && json("editada").ca_editada?.[0] === true, [out("editado").split("\n").filter((l) => /ca\//.test(l)), json("editada").ca_editada]);
+  check("traducción sin tocar con otro texto: se renueva sin --pisar", json("editada").ca_editada?.[1] === true, json("editada").ca_editada);
+}
 check("--seco --pisar: no escribe", ok("seco-pisar") && json("seco2").cambios?.length === 0, json("seco2").cambios);
 check("--pisar con --fases=ajustes,paginas: la semilla vuelve a mandar, y solo esas fases", ok("pisar") && JSON.stringify(json("pisada").pisada) === JSON.stringify([true, "Web de prueba"]) && !/· menus/.test(out("pisar")), json("pisada").pisada);
+if (WPML) check("--pisar=ca/disseny-web: la traducción editada vuelve a la semilla", json("pisada").ca_pisada === true, json("pisada").ca_pisada);
 check("una fase desconocida: Error", /Error:\S*\s+Fases desconocidas: nope/.test(out("fase-mala")), out("fase-mala").slice(0, 200));
 
 for (const [name, good, got] of checks) console.log(`${good ? "  ✓" : "  ✗"} ${name}${good ? "" : `  → ${JSON.stringify(got)}`}`);

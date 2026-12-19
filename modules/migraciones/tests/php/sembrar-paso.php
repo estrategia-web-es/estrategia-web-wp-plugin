@@ -104,6 +104,27 @@ switch ( $step ) {
 				'paso1'     => (int) ( ew_opt( 'icl_sitepress_settings' )['existing_content_language_verified'] ?? 0 ),
 			);
 		}
+		// The translated child page (19-12-2026): under the translated parent, linked at its real
+		// address, and the front page's translation with the template its original has stored.
+		if ( isset( $GLOBALS['sitepress'] ) ) {
+			$srv_ca = (int) ( ew_post( 'page', 'serveis' )->ID ?? 0 );
+			$web_ca = ew_post( 'page', 'disseny-web' );
+			$want   = rtrim( (string) ew_opt( 'home' ), '/' ) . '/ca/serveis/disseny-web/'; // Not home_url(): WPML rewrites a path that starts with a language.
+			$tpl    = static fn( $id ) => $wpdb->get_var( $wpdb->prepare( "SELECT meta_value FROM {$wpdb->postmeta} WHERE post_id = %d AND meta_key = '_wp_page_template'", (int) $id ) );
+			$out['ca']['hija']      = $web_ca ? array( (int) get_post_field( 'post_parent', (int) $web_ca->ID ) === $srv_ca && $srv_ca > 0, false !== strpos( (string) get_post_field( 'post_content', $srv_ca ), 'href="' . $want . '"' ) ) : null;
+			$out['ca']['href']      = preg_match_all( '/href="([^"]*)"/', (string) get_post_field( 'post_content', $srv_ca ), $m ) ? $m[1] : array();
+			$out['ca']['href_want'] = $want;
+			$out['ca']['plantilla'] = array( $tpl( $p->ID ), $tpl( $ca ) );
+			// Someone edits the Catalan child page in the admin (must be a CONFLICTO, not
+			// overwritten); and the Catalan parent page is left as an older seed wrote it,
+			// with its fingerprint (must be refreshed with no --pisar).
+			if ( $web_ca ) {
+				wp_update_post( array( 'ID' => (int) $web_ca->ID, 'post_content' => '<!-- wp:paragraph --><p>Editado a mano</p><!-- /wp:paragraph -->' ) );
+			}
+			$wpdb->update( $wpdb->posts, array( 'post_content' => '<!-- wp:paragraph --><p>Text vell</p><!-- /wp:paragraph -->' ), array( 'ID' => $srv_ca ) );
+			clean_post_cache( $srv_ca );
+			\EstrategiaWeb\Migraciones\Huellas::guardar_entrada( $srv_ca );
+		}
 		// And now someone edits in the admin: the page and the site's name.
 		wp_update_post( array( 'ID' => (int) $p->ID, 'post_content' => '<!-- wp:paragraph --><p>Editado a mano</p><!-- /wp:paragraph -->' ) );
 		update_option( 'blogname', 'Cambiado en el panel' );
@@ -159,6 +180,12 @@ switch ( $step ) {
 		}
 		$out['vieja_distinta'] = $h['ajustes'] !== \EstrategiaWeb\Migraciones\Huellas::de_grupo( 'ajustes' );
 		update_option( 'semilla_huellas', $h, false );
+		// 5. The front page's original has a template the seed does not name (tabellium.com:
+		// WPML copied it onto the translation after its fingerprint was saved). Its own
+		// fingerprint saved again, as if the seed had written it.
+		$ini = (int) ew_post( 'page', 'inicio' )->ID;
+		update_post_meta( $ini, '_wp_page_template', 'default' );
+		\EstrategiaWeb\Migraciones\Huellas::guardar_entrada( $ini );
 		break;
 
 	// After the next seeding: nothing of that was a conflict, and nothing moved.
@@ -178,6 +205,9 @@ switch ( $step ) {
 	case 'editada':
 		$p              = ew_post( 'page', 'inicio' );
 		$out['editada'] = array( false !== strpos( $p->post_content, 'Editado a mano' ), ew_opt( 'blogname' ) );
+		if ( isset( $GLOBALS['sitepress'] ) ) {
+			$out['ca_editada'] = array( false !== strpos( (string) ( ew_post( 'page', 'disseny-web' )->post_content ?? '' ), 'Editado a mano' ), false !== strpos( (string) ( ew_post( 'page', 'serveis' )->post_content ?? '' ), 'El que feim' ) );
+		}
 		file_put_contents( '/ewout/s1.json', wp_json_encode( ew_snapshot() ) );
 		break;
 
@@ -188,6 +218,9 @@ switch ( $step ) {
 	case 'pisada':
 		$p             = ew_post( 'page', 'inicio' );
 		$out['pisada'] = array( false !== strpos( $p->post_content, 'Hola, mundo' ), ew_opt( 'blogname' ) );
+		if ( isset( $GLOBALS['sitepress'] ) ) {
+			$out['ca_pisada'] = false !== strpos( (string) ( ew_post( 'page', 'disseny-web' )->post_content ?? '' ), 'Webs a mida' );
+		}
 		break;
 }
 file_put_contents( "/ewout/{$step}.json", wp_json_encode( $out ) );

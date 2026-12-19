@@ -24,6 +24,10 @@
 // normalised fingerprint, decidir() not adopting an entry without one that
 // the seed would not change, mismo_nombre() comparing raw, and
 // Registrar::pending() handing back the types already registered.
+// And the translations' four (19-12-2026, tabellium.com, each seen red with a
+// mutation): ruta_traducida() ignoring «sin_traducir», pisar_idioma() adding
+// nothing, datos_pagina_traducida() ignoring the original's template, and
+// enlace_traducido() dropping the ancestors.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -153,9 +157,27 @@ test("cookies: a confirmed one changed in the admin is not overwritten without -
 
 test("the plan of a language: each page's pair or an error, its link, the menus item by item, a translated element", () => {
   assert.deepEqual(o.traducida, ["inici", "idiomas: la página «servicios» no tiene pareja en ca/paginas.json (ni está en «sin_traducir»)"]);
-  assert.deepEqual(o.enlaces, ["http://x/ca/", "http://x/ca/serveis/"]);
+  assert.deepEqual(o.enlaces, ["http://x/ca/", "http://x/ca/serveis/", "http://x/ca/serveis/web/disseny/"]);
   assert.deepEqual(o.menu_igual, ["ok", "idiomas: el menú «primary» de ca/menus.json no tiene los mismos elementos que el original", "error"]);
   assert.deepEqual(o.traducido_elemento, { slug: "b", titulo: "Benvinguda", contenido: "<p>Bon dia</p>", meta: { a: 1, b: 3 } });
+});
+
+test("a translated page hangs from its translated parent: links with the translated ancestors, the chain cut at an untranslated one", () => {
+  assert.deepEqual(o.rutas, ["", "serveis", "serveis/web-ca", ""]);
+});
+
+test("a translated page is written with the translated parent and the original's stored template, so WPML's copy changes nothing", () => {
+  assert.deepEqual(o.pagina_traducida[0], { post_title: "Web CA", post_status: "publish", post_parent: 9, menu_order: 2, post_content: "<p>y</p>", page_template: "default", post_excerpt: "D" });
+  assert.equal(o.pagina_traducida[1], "page-full", "an original with no stored template: the seed's");
+});
+
+test("translations refresh by their fingerprint alone; one edited in the admin is a CONFLICTO, overwritten only with --pisar=<lang>/<slug>", () => {
+  assert.deepEqual(o.pisar_idioma, ["ca/inici", "en/home", "otra", "inici"]);
+  assert.deepEqual(o.decidir_traduccion, [true, false, false, true]);
+  const engine = fs.readFileSync(path.join(import.meta.dirname, "..", "includes", "class-sembrador.php"), "utf8");
+  assert.doesNotMatch(engine, /ya existe; las traducciones se hacen en WPML/, "step 4 no longer skips an existing translation");
+  assert.match(engine, /Plan::datos_pagina_traducida\(/);
+  assert.match(engine, /\$this->pisar = Plan::pisar_idioma\( \$pisar, \$lang \);/);
 });
 
 test("what would not change is not written (with WPML, saving an original re-syncs its translations): types, order of terms and «default» template do not count as changes", () => {
@@ -163,7 +185,7 @@ test("what would not change is not written (with WPML, saving an original re-syn
 });
 
 test("a seed is read: its languages, its photos, its pages; a folder that is not one is refused", () => {
-  assert.deepEqual(o.semilla, [["ca"], ["marca/logo.png"], ["inicio.html"], "inicio"]);
+  assert.deepEqual(o.semilla, [["ca"], ["marca/logo.png"], ["inicio.html", "servicios.html", "web.html"], "inicio"]);
   assert.equal(o.no_semilla[0], "error");
   assert.match(o.no_semilla[1], /no es una semilla/);
   assert.deepEqual(o.cabecera, ["Reserva", "<p>x</p>"]);
