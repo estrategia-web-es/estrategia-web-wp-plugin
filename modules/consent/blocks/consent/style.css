@@ -60,9 +60,14 @@
  * touched the policy link. tests/consent-browser.test.mjs requires at least
  * 16 px, with the client-site rule applied.
  */
+/* The title is a <p> since 2.29.2 (it was an <h2>: the first heading of every
+ * page). It no longer inherits the theme's heading styles, so the weight and
+ * line height are set here. */
 .estrategia-web-consent .estrategia-web-consent__title {
 	margin: 0 0 var(--wp--preset--spacing--8, 0.5rem);
 	font-size: var(--wp--preset--font-size--large, 1.25rem);
+	font-weight: 700;
+	line-height: 1.3;
 }
 
 .estrategia-web-consent .estrategia-web-consent__text {

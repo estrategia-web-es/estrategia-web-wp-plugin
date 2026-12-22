@@ -9,6 +9,19 @@ The history of the forms up to their 1.0.0 is in
 [modules/forms/CHANGELOG.md](modules/forms/CHANGELOG.md), and that of the
 four blocks, in the theme README (armazon-wp-padre, «Versions»).
 
+## 2.29.2 — 22-12-2026 (cookie notice title without a heading)
+
+Nothing to change on the sites.
+
+- **Consent**: the notice's title goes from `<h2>` to `<p>`, with the same
+  id, class and tabindex. The notice is printed on every page before the
+  content, so «Cookies» was the first heading of each page for Google and the
+  SEO tools (Baron Bamboo, on llardestels.com). The dialog keeps its name
+  through `aria-labelledby`; the CSS now sets the weight and line height that
+  the theme's heading styles used to give. New level 1 test:
+  `modules/consent/tests/notice-no-headings.test.mjs`.
+- **Author URI (#78)**: now points to https://estrategiaweb.es/.
+
 ## 2.29.1 — 08-12-2026 (Plugin URI; direct access protection)
 
 Nothing to change on the sites.

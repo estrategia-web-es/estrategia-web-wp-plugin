@@ -530,7 +530,8 @@ final class Consent {
 			data-wp-bind--hidden="!state.isOpen"
 			data-wp-on--keydown="actions.onKeydown"
 		>
-			<h2 id="estrategia-web-consent-title" class="estrategia-web-consent__title" tabindex="-1"><?php esc_html_e( 'Cookies', 'estrategiaweb-toolkit' ); ?></h2>
+			<?php // A <p>, not a heading: the notice is on every page, before the content (tests/notice-no-headings.test.mjs). ?>
+			<p id="estrategia-web-consent-title" class="estrategia-web-consent__title" tabindex="-1"><?php esc_html_e( 'Cookies', 'estrategiaweb-toolkit' ); ?></p>
 			<p id="estrategia-web-consent-text" class="estrategia-web-consent__text">
 				<?php echo esc_html( $text ); ?>
 				<?php if ( $policy ) : ?>

@@ -4,7 +4,7 @@ Tags: cookie consent, contact form, redirects, schema, gdpr
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 2.29.1
+Stable tag: 2.29.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -85,6 +85,10 @@ Its settings, yes. Your data (form submissions, redirects, company details) is k
 The cookie list includes an extract of the Open Cookie Database (https://github.com/jkwakman/Open-Cookie-Database), © Jan Kwakman and contributors, Apache License 2.0. Details in modules/consent/data/NOTICE.
 
 == Changelog ==
+
+= 2.29.2 =
+* Cookie notice: the title is no longer a heading (it was an h2, so it became the first heading of every page). Same id, same accessible name and same look.
+* Author URI now points to https://estrategiaweb.es/.
 
 = 2.29.1 =
 * Plugin URI now points to the plugin page, https://estrategiaweb.es/toolkit/.
