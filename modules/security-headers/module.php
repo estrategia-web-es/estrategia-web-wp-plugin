@@ -48,11 +48,23 @@ defined( 'ABSPATH' ) || exit;
  *   SitePress::meta_generator_tag on wp_head. It is unhooked on «wp» (after
  *   WPML has hooked it, before wp_head runs). It only touches that WPML
  *   method; WordPress' own generator is SiteGround Security's.
+ * - Software versions in the public HTML, two more things. (1) The WPML and
+ *   Site Kit generator tags are cut out of the head by buffering it (from the
+ *   first to the last callback of wp_head and login_head), because this does
+ *   not depend on how each plugin prints its tag: a closure, for one, cannot
+ *   be unhooked with remove_action. The unhooking above stays. If something
+ *   inside the head leaves another buffer open or closes ours, nothing is
+ *   touched. (2) WPML's scripts and styles carry its version in «?ver=»: it
+ *   is replaced by a hash of it, so it still changes with each update and
+ *   browsers fetch the new file. Not in wp-admin.
  * - The pitfall: X-Powered-By is not in wp_headers; PHP adds it before
  *   WordPress starts, so it is removed with header_remove(), which only works
  *   if the hosting has not added it AFTER PHP (some do, from the web server):
  *   check on the real site, the first day.
- * - Test: modules/security-headers/tests/security-headers.test.mjs (level 2).
+ * - The dynamic cache: check on the first site where the module is switched
+ *   on that a page served FROM CACHE still has the headers (curl -I twice).
+ *   If it does not, they have to be set on the server, not here.
+ * - Test: modules/security-headers/tests/pure.test.mjs (level 1).
  */
 
 /**
@@ -133,3 +145,66 @@ add_action(
 		}
 	}
 );
+
+/**
+ * $html without the generator meta tags of WPML and Site Kit. Any other tag,
+ * WordPress' own generator included, is left as it is. Pure function.
+ */
+function without_generators( string $html ): string {
+	$clean = preg_replace(
+		'~<meta\s+name=(["\'])generator\1\s+content=(["\'])(?:WPML ver:|Site Kit by Google)(?:(?!\2)[^<])*\2\s*/?>[ \t]*\r?\n?~i',
+		'',
+		$html
+	);
+	return null === $clean ? $html : $clean;
+}
+
+/**
+ * The URL of a WPML script or style with a hash instead of the version in
+ * «ver=». Any other URL comes back unchanged.
+ */
+function hidden_version( string $src ): string {
+	if ( ! preg_match( '~/plugins/(?:sitepress-multilingual-cms|wpml-[^/]+)/~', (string) wp_parse_url( $src, PHP_URL_PATH ) ) ) {
+		return $src;
+	}
+	return (string) preg_replace_callback(
+		'~([?&]ver=)([^&#]+)~',
+		static fn( $m ) => $m[1] . substr( wp_hash( $m[2] ), 0, 8 ),
+		$src
+	);
+}
+
+/** Buffers the head to take those generator tags out of it, however they are printed. */
+function filter_head(): void {
+	$level = 0;
+	foreach ( array( 'wp_head', 'login_head' ) as $hook ) {
+		add_action(
+			$hook,
+			static function () use ( &$level ): void {
+				ob_start();
+				$level = ob_get_level();
+			},
+			PHP_INT_MIN
+		);
+		add_action(
+			$hook,
+			static function () use ( &$level ): void {
+				if ( $level && ob_get_level() === $level ) {
+					echo without_generators( (string) ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the head as it was printed, only with tags removed.
+				}
+				$level = 0;
+			},
+			PHP_INT_MAX
+		);
+	}
+}
+filter_head();
+
+foreach ( array( 'script_loader_src', 'style_loader_src' ) as $hook ) {
+	add_filter(
+		$hook,
+		static function ( $src ) {
+			return is_string( $src ) && ! is_admin() ? hidden_version( $src ) : $src;
+		}
+	);
+}
