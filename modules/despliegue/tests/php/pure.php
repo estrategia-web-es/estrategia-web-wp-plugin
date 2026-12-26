@@ -11,6 +11,22 @@ mkdir( ABSPATH . 'wp-content/plugins', 0777, true );
 define( 'ARRAY_A', 'ARRAY_A' );
 define( 'ARRAY_N', 'ARRAY_N' );
 
+// A full disk: Copia's unqualified calls find these first. Declared before any call,
+// because PHP keeps the function it resolved the first time.
+$GLOBALS['lleno'] = array();
+eval( 'namespace EstrategiaWeb\Despliegue;
+function corto( $que ) {
+	return isset( $GLOBALS["lleno"][ $que ] ) && 0 === --$GLOBALS["lleno"][ $que ];
+}
+function fwrite( $h, $s ) {
+	return corto( "fwrite" ) ? \fwrite( $h, substr( $s, 0, intdiv( strlen( $s ), 2 ) ) ) : \fwrite( $h, $s );
+}
+function fflush( $h ) {
+	return corto( "fflush" ) ? false : \fflush( $h );
+}
+function file_put_contents( $f, $s, $flags = 0 ) {
+	return corto( "cabecera" ) ? \file_put_contents( $f, substr( $s, 0, 5 ), $flags ) : \file_put_contents( $f, $s, $flags );
+}' );
 $GLOBALS['opts']    = array();
 $GLOBALS['actions'] = array();
 function add_option( $k, $v ) {
@@ -293,6 +309,13 @@ class FakeWpdb {
 	public $last_error = '';
 	public $pausa = 0;
 	public $corta = 0; // Dies on the Nth get_results() from now.
+	public $falla = ''; // A query containing this fails, like core: empty result and last_error.
+	public $sin_tablas = false;
+	// Like core, every query clears last_error first.
+	private function falla( $q ) {
+		$this->last_error = '' !== $this->falla && false !== strpos( $q, $this->falla ) ? 'boom' : '';
+		return '' !== $this->last_error;
+	}
 	public $datos = array(
 		'wp_a' => array( array( 'id' => 1, 'v' => "it's" ), array( 'id' => 2, 'v' => null ) ),
 		'wp_b' => array( array( 'id' => 1, 'v' => '/%postname%/ a%20b' ) ),
@@ -306,9 +329,12 @@ class FakeWpdb {
 		return preg_replace_callback( '/%[sd]/', static function ( $m ) use ( &$i, $a ) { return "'" . $a[ $i++ ] . "'"; }, $q );
 	}
 	public function get_col( $q ) {
-		return array_keys( $this->datos );
+		return $this->falla( $q ) || $this->sin_tablas ? array() : array_keys( $this->datos );
 	}
 	public function get_row( $q, $m = null ) {
+		if ( $this->falla( $q ) ) {
+			return null;
+		}
 		preg_match( '/`(\w+)`/', $q, $t );
 		return array( $t[1], "CREATE TABLE `{$t[1]}` (id int)" );
 	}
@@ -316,6 +342,9 @@ class FakeWpdb {
 		usleep( $this->pausa );
 		if ( $this->corta && 0 === --$this->corta ) {
 			throw new RuntimeException( 'the host cuts the request' );
+		}
+		if ( $this->falla( $q ) ) {
+			return array();
 		}
 		if ( false !== strpos( $q, 'SHOW KEYS' ) ) {
 			return array( array( 'Column_name' => 'id', 'Seq_in_index' => 1 ) );
@@ -405,6 +434,57 @@ for ( $i = 0; $i < 6; $i++ ) {
 	Copia::trabajar( null, 30, $carp );
 }
 $out['cinco'] = array( count( Copia::lista() ), count( glob( $carp['dir'] . '/copia-*.sql' ) ) );
+
+// ---- A failed query or a short write never passes for a complete dump ----
+$foto = static function () use ( $carp ) {
+	return array( glob( $carp['dir'] . '/copia-*.sql' ), array_keys( Copia::lista() ) );
+};
+// Breaks, runs, mends and resumes with the same id.
+$fallo = static function ( $romper ) use ( $wpdb, $carp, $foto, $norm, $sql ) {
+	$antes = $foto();
+	$romper();
+	$r                = Copia::trabajar( null, 30, $carp );
+	$sin_rastro       = $foto() === $antes;
+	$estado           = $GLOBALS['opts'][ Copia::OPT_ESTADO ] ?? array();
+	$wpdb->falla      = '';
+	$GLOBALS['lleno'] = array();
+	$s                = Copia::trabajar( $r['id'], 30, $carp );
+	$igual            = $s['completa'] && $norm( file_get_contents( $carp['dir'] . '/copia-' . $r['id'] . '.sql' ) ) === $norm( $sql );
+	return array( $r['ok'], $r['completa'], $sin_rastro, $estado['i'] ?? null, $estado['fila'] ?? null, $igual );
+};
+$consulta = static function ( $trozo ) use ( $wpdb, $fallo ) {
+	return $fallo( static function () use ( $wpdb, $trozo ) { $wpdb->falla = $trozo; } );
+};
+$disco = static function ( $que, $cual ) use ( $fallo ) {
+	return $fallo( static function () use ( $que, $cual ) { $GLOBALS['lleno'] = array( $que => $cual ); } );
+};
+$out['falla_select']     = $consulta( 'FROM `wp_b` ORDER' );
+$out['falla_estructura'] = $consulta( 'SHOW CREATE TABLE `wp_b`' );
+$out['falla_claves']     = $consulta( 'SHOW KEYS FROM `wp_b`' );
+// wp_a writes: 1 structure, 2 INSERT, 3 the line between tables.
+$out['corta_estructura'] = $disco( 'fwrite', 1 );
+$out['corta_insert']     = $disco( 'fwrite', 2 );
+$out['corta_salto']      = $disco( 'fwrite', 3 );
+$out['corta_fflush']     = $disco( 'fflush', 2 );
+
+// With no table list or no header there is nothing to resume: no .part and no state.
+$todo      = static function () use ( $carp, $foto ) {
+	return array( $foto(), glob( $carp['dir'] . '/*.part' ), $GLOBALS['opts'][ Copia::OPT_ESTADO ] ?? null );
+};
+$sin_lista = static function () use ( $carp, $todo ) {
+	$antes = $todo();
+	$r     = Copia::trabajar( null, 30, $carp );
+	return array( $r['ok'], $r['completa'], $todo() === $antes );
+};
+$wpdb->falla           = 'SHOW TABLES';
+$out['falla_tablas']   = $sin_lista();
+$wpdb->falla           = '';
+$wpdb->sin_tablas      = true;
+$out['sin_tablas']     = $sin_lista();
+$wpdb->sin_tablas      = false;
+$GLOBALS['lleno']      = array( 'cabecera' => 1 );
+$out['corta_cabecera'] = $sin_lista();
+$GLOBALS['lleno']      = array();
 
 // ---- Uninstall: dumps, options and roles go ----
 $GLOBALS['roles'] = array();

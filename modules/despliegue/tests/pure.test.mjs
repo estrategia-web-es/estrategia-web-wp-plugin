@@ -13,6 +13,8 @@
 // asking class_exists( Runner ) (the migraciones test) and with a require added to
 // class-paquete.php (the trap test), with visitar() failing on a 4xx (the visit
 // test) and with rechazo_envio() not looking at post_max_size (the upload test).
+// And on 26-12-2026, against the dump before it checked anything: the failed
+// SELECT, structure, keys and table list tests and the short write one, all red.
 //
 // What this CANNOT prove: that the roll-back survives replacing THIS plugin's own
 // files on a real host (old code in memory, new on disk). That is the real test
@@ -145,4 +147,22 @@ test("the routes: reading asks for estrategia_web_leer, every write for estrateg
   assert.match(api, /'methods'\s*=>\s*'POST'[\s\S]{0,200}permiso_escribir/);
   for (const ruta of ["copia", "paquete", "migrar", "deshacer", "purgar"]) assert.match(api, new RegExp(`'${ruta}'\\s*=>`));
   assert.match(fs.readFileSync(path.join(MOD, "module.php"), "utf8"), /Default: off/);
+});
+
+test("a failed SELECT, SHOW CREATE TABLE or SHOW KEYS: not complete, no .sql, nothing listed, not advanced, and the same id ends it equal", () => {
+  // [ok, completa, no new .sql or entry, table, row, resumed equal]
+  for (const k of ["falla_select", "falla_estructura", "falla_claves"]) assert.deepEqual(o[k], [false, false, true, 1, 0, true], k);
+});
+
+test("a failed or empty table list is an error: no .sql, no .part, no state", () => {
+  assert.deepEqual(o.falla_tablas, [false, false, true]);
+  assert.deepEqual(o.sin_tablas, [false, false, true]);
+});
+
+test("a short write or a failed flush (disk full): an error, the batch is not noted and the resume ends equal", () => {
+  assert.deepEqual(o.corta_cabecera, [false, false, true]);
+  assert.deepEqual(o.corta_estructura, [false, false, true, 0, 0, true]);
+  assert.deepEqual(o.corta_insert, [false, false, true, 0, 0, true]);
+  assert.deepEqual(o.corta_salto, [false, false, true, 0, 2, true]);
+  assert.deepEqual(o.corta_fflush, [false, false, true, 0, 2, true]);
 });

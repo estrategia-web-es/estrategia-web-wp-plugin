@@ -22,6 +22,8 @@ final class Copia {
 	const GUARDAR    = 5;
 	const LOTE       = 500;
 
+	const SIN_ESCRIBIR = 'No se pudo escribir la copia: revisa el espacio en disco.';
+
 	/**
 	 * The folder for the dumps, created if it does not exist.
 	 *
@@ -101,6 +103,11 @@ final class Copia {
 			}
 		} else {
 			$tablas = (array) $wpdb->get_col( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $wpdb->prefix ) . '%' ) );
+			// A failed query gives an empty list, and a dump with no tables would pass for complete.
+			if ( '' !== (string) $wpdb->last_error || ! $tablas ) {
+				$res['detalle'] = 'No se pudo leer la lista de tablas. ' . $wpdb->last_error;
+				return $res;
+			}
 			$estado = array(
 				'id'     => bin2hex( random_bytes( 8 ) ),
 				'tablas' => array_values( $tablas ),
@@ -108,7 +115,16 @@ final class Copia {
 				'fila'   => 0,
 				'inicio' => gmdate( 'Y-m-d H:i:s' ),
 			);
-			$estado['bytes'] = (int) file_put_contents( $carpeta['dir'] . '/copia-' . $estado['id'] . '.sql.part', "-- Estrategia Web: copia de {$wpdb->dbname} el {$estado['inicio']} UTC\nSET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS=0;\n\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+			$nueva    = $carpeta['dir'] . '/copia-' . $estado['id'] . '.sql.part';
+			$cabecera = "-- Estrategia Web: copia de {$wpdb->dbname} el {$estado['inicio']} UTC\nSET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS=0;\n\n";
+			if ( strlen( $cabecera ) !== file_put_contents( $nueva, $cabecera ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+				if ( is_file( $nueva ) ) {
+					unlink( $nueva ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
+				}
+				$res['detalle'] = self::SIN_ESCRIBIR;
+				return $res;
+			}
+			$estado['bytes'] = strlen( $cabecera );
 			update_option( self::OPT_ESTADO, $estado, false );
 		}
 		$res['id'] = $estado['id'];
@@ -120,44 +136,68 @@ final class Copia {
 			return $res;
 		}
 
-		$n = count( $estado['tablas'] );
-		while ( $estado['i'] < $n && microtime( true ) < $fin ) {
+		$n     = count( $estado['tablas'] );
+		$error = '';
+		while ( '' === $error && $estado['i'] < $n && microtime( true ) < $fin ) {
 			$tabla = $estado['tablas'][ $estado['i'] ];
 			$q     = '`' . str_replace( '`', '``', $tabla ) . '`';
 			if ( 0 === (int) $estado['fila'] ) {
 				$crear = $wpdb->get_row( "SHOW CREATE TABLE $q", ARRAY_N ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-				if ( ! $crear || empty( $crear[1] ) ) {
-					fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
-					$res['detalle'] = 'No se pudo leer la estructura de ' . $tabla . '.';
-					return $res;
+				if ( '' !== (string) $wpdb->last_error || ! $crear || empty( $crear[1] ) ) {
+					$error = 'No se pudo leer la estructura de ' . $tabla . '. ' . $wpdb->last_error;
+					break;
 				}
-				fwrite( $fh, "DROP TABLE IF EXISTS $q;\n{$crear[1]};\n\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite
+				if ( ! self::escribir( $fh, "DROP TABLE IF EXISTS $q;\n{$crear[1]};\n\n" ) ) {
+					$error = self::SIN_ESCRIBIR;
+					break;
+				}
 			}
 			$orden = self::orden( $q, $tabla );
+			if ( null === $orden ) {
+				$error = 'Error leyendo las claves de ' . $tabla . ': ' . $wpdb->last_error;
+				break;
+			}
 			do { // At least one batch per visit to a table, so the structure is never written twice.
 				$filas = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $q $orden LIMIT %d OFFSET %d", self::LOTE, (int) $estado['fila'] ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnsupportedPlaceholder
-				if ( null === $filas ) {
-					fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
-					$res['detalle'] = 'Error leyendo ' . $tabla . ': ' . $wpdb->last_error;
-					return $res;
+				// With ARRAY_A a failed query gives array(), like the end of the table: only last_error tells.
+				if ( '' !== (string) $wpdb->last_error ) {
+					$error = 'Error leyendo ' . $tabla . ': ' . $wpdb->last_error;
+					break;
 				}
 				if ( ! $filas ) {
+					if ( ! self::escribir( $fh, "\n" ) ) {
+						$error = self::SIN_ESCRIBIR;
+						break;
+					}
 					$estado['i']++;
 					$estado['fila'] = 0;
-					fwrite( $fh, "\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite
-					self::apuntar( $fh, $estado );
+					if ( ! self::apuntar( $fh, $estado ) ) {
+						$error = self::SIN_ESCRIBIR;
+					}
 					break;
 				}
 				$valores = array();
 				foreach ( $filas as $fila ) {
 					$valores[] = '(' . implode( ',', array_map( array( self::class, 'literal' ), $fila ) ) . ')';
 				}
-				fwrite( $fh, "INSERT INTO $q VALUES\n" . implode( ",\n", $valores ) . ";\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite
+				if ( ! self::escribir( $fh, "INSERT INTO $q VALUES\n" . implode( ",\n", $valores ) . ";\n" ) ) {
+					$error = self::SIN_ESCRIBIR;
+					break;
+				}
 				$estado['fila'] += count( $filas );
-				self::apuntar( $fh, $estado );
+				if ( ! self::apuntar( $fh, $estado ) ) {
+					$error = self::SIN_ESCRIBIR;
+					break;
+				}
 			} while ( microtime( true ) < $fin );
 		}
 		fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+
+		// The last checkpoint stays: the same id goes on from there.
+		if ( '' !== $error ) {
+			$res['detalle'] = $error;
+			return $res;
+		}
 
 		if ( $estado['i'] < $n ) {
 			$res['ok']      = true;
@@ -189,15 +229,29 @@ final class Copia {
 	}
 
 	/**
+	 * Whether all of $texto reached the file (not so with the disk or the quota full).
+	 *
+	 * @param resource $fh    The .part.
+	 * @param string   $texto What to add.
+	 */
+	private static function escribir( $fh, string $texto ): bool {
+		return strlen( $texto ) === fwrite( $fh, $texto ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite
+	}
+
+	/**
 	 * Checkpoint after each batch: where to go on and how long the .part is by then.
+	 * False, and nothing noted, if the batch could not be flushed to the file.
 	 *
 	 * @param resource            $fh     The .part.
 	 * @param array<string,mixed> $estado State of the dump.
 	 */
-	private static function apuntar( $fh, array &$estado ): void {
-		fflush( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fflush
+	private static function apuntar( $fh, array $estado ): bool {
+		if ( ! fflush( $fh ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fflush
+			return false;
+		}
 		$estado['bytes'] = (int) ftell( $fh );
 		update_option( self::OPT_ESTADO, $estado, false );
+		return true;
 	}
 
 	/**
@@ -214,11 +268,14 @@ final class Copia {
 	}
 
 	/**
-	 * Stable order for LIMIT/OFFSET: the primary key if the table has one.
+	 * Stable order for LIMIT/OFFSET: the primary key if the table has one; null if the keys could not be read.
 	 */
-	private static function orden( string $q, string $tabla ): string {
+	private static function orden( string $q, string $tabla ): ?string {
 		global $wpdb;
 		$claves = (array) $wpdb->get_results( "SHOW KEYS FROM $q WHERE Key_name = 'PRIMARY'", ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		if ( '' !== (string) $wpdb->last_error ) {
+			return null;
+		}
 		if ( ! $claves ) {
 			return '';
 		}
