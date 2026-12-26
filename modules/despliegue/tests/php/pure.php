@@ -139,6 +139,24 @@ if ( ! class_exists( 'ZipArchive' ) ) {
 	}
 }
 
+// What estado() reads.
+require __DIR__ . '/stubs-estado.php';
+mkdir( ABSPATH . 'wp-admin/includes', 0777, true );
+file_put_contents( ABSPATH . 'wp-admin/includes/plugin.php', '<?php function get_plugins() { return array(); }' );
+function get_bloginfo() {
+	return '6.9';
+}
+function wp_get_theme() {
+	return new class() {
+		public function get_stylesheet() {
+			return 'mitema';
+		}
+		public function get() {
+			return '1.0';
+		}
+	};
+}
+
 require dirname( __DIR__, 2 ) . '/includes/class-api.php';
 require dirname( __DIR__, 2 ) . '/includes/class-registro.php';
 require dirname( __DIR__, 2 ) . '/includes/class-purga.php';
@@ -274,9 +292,10 @@ class FakeWpdb {
 	public $dbname = 'db';
 	public $last_error = '';
 	public $pausa = 0;
+	public $corta = 0; // Dies on the Nth get_results() from now.
 	public $datos = array(
 		'wp_a' => array( array( 'id' => 1, 'v' => "it's" ), array( 'id' => 2, 'v' => null ) ),
-		'wp_b' => array( array( 'id' => 1, 'v' => 'x' ) ),
+		'wp_b' => array( array( 'id' => 1, 'v' => '/%postname%/ a%20b' ) ),
 		'wp_c' => array( array( 'id' => 1, 'v' => 'y' ) ),
 	);
 	public function esc_like( $s ) {
@@ -295,14 +314,21 @@ class FakeWpdb {
 	}
 	public function get_results( $q, $m = null ) {
 		usleep( $this->pausa );
+		if ( $this->corta && 0 === --$this->corta ) {
+			throw new RuntimeException( 'the host cuts the request' );
+		}
 		if ( false !== strpos( $q, 'SHOW KEYS' ) ) {
 			return array( array( 'Column_name' => 'id', 'Seq_in_index' => 1 ) );
 		}
 		preg_match( '/FROM `(\w+)`.*LIMIT \'(\d+)\' OFFSET \'(\d+)\'/', $q, $x );
 		return array_slice( $this->datos[ $x[1] ], (int) $x[3], (int) $x[2] );
 	}
+	// Like core: every % comes out as a placeholder that only query() removes.
 	public function _real_escape( $s ) {
-		return addslashes( $s );
+		return str_replace( '%', '{ph0123}', addslashes( $s ) );
+	}
+	public function remove_placeholder_escape( $s ) {
+		return str_replace( '{ph0123}', '%', $s );
 	}
 }
 $wpdb = new FakeWpdb();
@@ -314,16 +340,34 @@ $out['carpeta_dentro'] = array(
 	is_file( $c['dir'] . '/.htaccess' ) && false !== strpos( file_get_contents( $c['dir'] . '/.htaccess' ), 'Deny from all' ),
 	is_file( $c['dir'] . '/index.php' ),
 );
+// A folder above WordPress that is still inside the web root (WordPress in a subfolder) is not «outside».
+$GLOBALS['opts'] = array();
+mkdir( $T . '/docroot' );
+$_SERVER['DOCUMENT_ROOT'] = $T . '/docroot/';
+$c3 = Copia::carpeta( $T . '/docroot', $T . '/dentro3' );
+$out['carpeta_en_docroot'] = array( $c3['fuera_de_raiz'], strpos( $c3['dir'], $T . '/dentro3/copias-' ) === 0, is_file( $c3['dir'] . '/.htaccess' ), count( glob( $T . '/docroot/copias-*' ) ) );
+// The same for a folder already saved, both in carpeta() and in what estado says.
+mkdir( $T . '/docroot/copias-abc' );
+$GLOBALS['opts'] = array( Copia::OPT_DIR => $T . '/docroot/copias-abc' );
+$out['guardada_en_docroot'] = array( Copia::carpeta()['fuera_de_raiz'], Api::estado()['copias']['fuera_de_raiz'] );
+
+// estado: «modulo» is whether migraciones is switched on, not whether the runner is loaded.
+$m_off = Api::estado()['migraciones'];
+\EstrategiaWeb\Modules::$activos = array( 'migraciones' );
+$m_on  = Api::estado()['migraciones'];
+$out['estado_migraciones'] = array( $m_off['modulo'], $m_off['pendientes'], $m_on['modulo'], $m_on['pendientes'] );
+
 $GLOBALS['opts'] = array();
 mkdir( $T . '/fuera' );
 $c2 = Copia::carpeta( $T . '/fuera', $T . '/dentro2' );
-$out['carpeta_fuera'] = array( $c2['fuera_de_raiz'], strpos( $c2['dir'], $T . '/fuera/copias-' ) === 0, is_dir( $T . '/dentro2' ) );
+$out['carpeta_fuera'] = array( $c2['fuera_de_raiz'], strpos( $c2['dir'], $T . '/fuera/copias-' ) === 0, is_dir( $T . '/dentro2' ), is_file( $c2['dir'] . '/.htaccess' ) );
 $carp = $c2;
 
 // All in one go.
 $entera = Copia::trabajar( null, 30, $carp );
 $sql    = file_get_contents( $carp['dir'] . '/copia-' . $entera['id'] . '.sql' );
 $out['copia_entera'] = array( $entera['ok'], $entera['completa'], $entera['bytes'] === strlen( $sql ), $entera['sha256'] === hash( 'sha256', $sql ), substr_count( $sql, 'DROP TABLE' ) );
+$out['copia_porcentaje'] = array( false !== strpos( $sql, "('1','/%postname%/ a%20b')" ), false !== strpos( $sql, '{ph0123}' ) );
 $out['copia_sql'] = array( false !== strpos( $sql, "('1','it\\'s')" ), false !== strpos( $sql, "('2',NULL)" ), is_file( $carp['dir'] . '/copia-' . $entera['id'] . '.sql.part' ) );
 
 // In pieces: each call stops by time and the next one goes on.
@@ -340,6 +384,20 @@ $trozos = file_get_contents( $carp['dir'] . '/copia-' . $id . '.sql' );
 $norm   = static fn( $s ) => preg_replace( '/^-- .*$/m', '', $s );
 $out['copia_trozos'] = array( $primera, $partes > 0, $r['completa'], $norm( $trozos ) === $norm( $sql ) );
 $out['copia_id_malo'] = Copia::trabajar( 'no-existe', 1, $carp )['ok'];
+
+// Cut in the middle of a call: the structure of wp_b is already in the .part, plus half a line.
+$wpdb->pausa = 0;
+$wpdb->corta = 4; // SHOW KEYS and two SELECTs of wp_a, then SHOW KEYS of wp_b dies.
+$id          = '';
+try {
+	Copia::trabajar( null, 30, $carp );
+} catch ( RuntimeException $e ) {
+	$id = $GLOBALS['opts'][ Copia::OPT_ESTADO ]['id'] ?? '';
+}
+file_put_contents( $carp['dir'] . '/copia-' . $id . '.sql.part', 'INSERT INTO `wp_b` VAL', FILE_APPEND );
+$r       = Copia::trabajar( $id, 30, $carp );
+$cortada = $r['completa'] ? file_get_contents( $carp['dir'] . '/copia-' . $id . '.sql' ) : '';
+$out['copia_cortada'] = array( $r['completa'], $norm( $cortada ) === $norm( $sql ) );
 
 // Only the last 5 are kept.
 $wpdb->pausa = 0;

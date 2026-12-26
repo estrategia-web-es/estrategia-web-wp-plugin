@@ -8,10 +8,11 @@ defined( 'ABSPATH' ) || exit;
  * its time budget runs out and says «not finished»; the caller repeats it with
  * the same id and it goes on where it stopped. The last 5 are kept.
  *
- * Where: outside the web root if the folder above WordPress is writable; if
- * not, inside wp-content/ under a random name, with an .htaccess that denies
- * it and an index.php. (nginx ignores .htaccess: the random name is then the
- * only protection, and estado reports which case it is.)
+ * Where: outside the web root if the folder above WordPress is writable and
+ * really outside it (not so when WordPress lives in a subfolder); if not,
+ * inside wp-content/ under a random name. Either way with an .htaccess that
+ * denies it and an index.php. (nginx ignores .htaccess: the random name is then
+ * the only protection, and estado reports which case it is.)
  */
 final class Copia {
 
@@ -29,13 +30,13 @@ final class Copia {
 	public static function carpeta( ?string $fuera = null, ?string $dentro = null ): array {
 		$guardada = (string) get_option( self::OPT_DIR, '' );
 		if ( '' !== $guardada && is_dir( $guardada ) && is_writable( $guardada ) ) {
-			return array( 'dir' => $guardada, 'fuera_de_raiz' => false === strpos( wp_normalize_path( $guardada ), wp_normalize_path( ABSPATH ) ) );
+			return array( 'dir' => $guardada, 'fuera_de_raiz' => self::fuera_de_raiz( $guardada ) );
 		}
 		$fuera = $fuera ?? dirname( untrailingslashit( ABSPATH ) );
-		if ( is_dir( $fuera ) && is_writable( $fuera ) ) {
+		if ( is_dir( $fuera ) && is_writable( $fuera ) && self::fuera_de_raiz( $fuera ) ) {
 			$dir = rtrim( $fuera, '/' ) . '/copias-' . bin2hex( random_bytes( 6 ) );
 			if ( wp_mkdir_p( $dir ) ) {
-				file_put_contents( $dir . '/index.php', "<?php\n// Silence.\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+				self::proteger( $dir );
 				update_option( self::OPT_DIR, $dir, false );
 				return array( 'dir' => $dir, 'fuera_de_raiz' => true );
 			}
@@ -43,10 +44,35 @@ final class Copia {
 		$dentro = $dentro ?? WP_CONTENT_DIR;
 		$dir    = rtrim( $dentro, '/' ) . '/copias-' . bin2hex( random_bytes( 12 ) );
 		wp_mkdir_p( $dir );
-		file_put_contents( $dir . '/.htaccess', "Require all denied\n<IfModule !mod_authz_core.c>\nOrder allow,deny\nDeny from all\n</IfModule>\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
-		file_put_contents( $dir . '/index.php', "<?php\n// Silence.\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		self::proteger( $dir );
 		update_option( self::OPT_DIR, $dir, false );
 		return array( 'dir' => $dir, 'fuera_de_raiz' => false );
+	}
+
+	/**
+	 * Whether no URL can reach $ruta: not inside WordPress, wp-content or the
+	 * server's DOCUMENT_ROOT (which is above ABSPATH when WordPress is in a subfolder).
+	 */
+	public static function fuera_de_raiz( string $ruta ): bool {
+		$norma  = static fn( string $p ) => rtrim( wp_normalize_path( $p ), '/' ) . '/';
+		$raices = array( ABSPATH, WP_CONTENT_DIR, (string) ( $_SERVER['DOCUMENT_ROOT'] ?? '' ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		foreach ( array_filter( $raices ) as $raiz ) {
+			// As written and with the links resolved: inside by either is inside.
+			foreach ( array( array( $ruta, $raiz ), array( (string) realpath( $ruta ), (string) realpath( $raiz ) ) ) as list( $r, $base ) ) {
+				if ( '' !== $r && '' !== $base && 0 === strpos( $norma( $r ), $norma( $base ) ) ) {
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * The .htaccess that denies the folder and an index.php, wherever it is.
+	 */
+	private static function proteger( string $dir ): void {
+		file_put_contents( $dir . '/.htaccess', "Require all denied\n<IfModule !mod_authz_core.c>\nOrder allow,deny\nDeny from all\n</IfModule>\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		file_put_contents( $dir . '/index.php', "<?php\n// Silence.\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 	}
 
 	/**
@@ -82,13 +108,15 @@ final class Copia {
 				'fila'   => 0,
 				'inicio' => gmdate( 'Y-m-d H:i:s' ),
 			);
-			file_put_contents( $carpeta['dir'] . '/copia-' . $estado['id'] . '.sql.part', "-- Estrategia Web: copia de {$wpdb->dbname} el {$estado['inicio']} UTC\nSET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS=0;\n\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+			$estado['bytes'] = (int) file_put_contents( $carpeta['dir'] . '/copia-' . $estado['id'] . '.sql.part', "-- Estrategia Web: copia de {$wpdb->dbname} el {$estado['inicio']} UTC\nSET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS=0;\n\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+			update_option( self::OPT_ESTADO, $estado, false );
 		}
 		$res['id'] = $estado['id'];
 		$parte     = $carpeta['dir'] . '/copia-' . $estado['id'] . '.sql.part';
-		$fh        = fopen( $parte, 'ab' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
-		if ( ! $fh ) {
-			$res['detalle'] = 'No se pudo escribir en la carpeta de copias.';
+		$fh        = is_file( $parte ) ? fopen( $parte, 'r+b' ) : false; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
+		// What is past the last checkpoint was written by a call the host cut: it is written again.
+		if ( ! $fh || fstat( $fh )['size'] < $estado['bytes'] || ! ftruncate( $fh, $estado['bytes'] ) || 0 !== fseek( $fh, 0, SEEK_END ) ) {
+			$res['detalle'] = 'No se pudo seguir el fichero de la copia: empieza una nueva.';
 			return $res;
 		}
 
@@ -117,6 +145,7 @@ final class Copia {
 					$estado['i']++;
 					$estado['fila'] = 0;
 					fwrite( $fh, "\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite
+					self::apuntar( $fh, $estado );
 					break;
 				}
 				$valores = array();
@@ -125,12 +154,12 @@ final class Copia {
 				}
 				fwrite( $fh, "INSERT INTO $q VALUES\n" . implode( ",\n", $valores ) . ";\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite
 				$estado['fila'] += count( $filas );
+				self::apuntar( $fh, $estado );
 			} while ( microtime( true ) < $fin );
 		}
 		fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 
 		if ( $estado['i'] < $n ) {
-			update_option( self::OPT_ESTADO, $estado, false );
 			$res['ok']      = true;
 			$res['detalle'] = sprintf( 'En curso: tabla %d de %d. Repite la petición con este id.', $estado['i'] + 1, $n );
 			return $res;
@@ -157,6 +186,18 @@ final class Copia {
 		$copias = self::recortar( $copias, $carpeta['dir'] );
 		update_option( self::OPT_COPIAS, $copias, false );
 		return $res;
+	}
+
+	/**
+	 * Checkpoint after each batch: where to go on and how long the .part is by then.
+	 *
+	 * @param resource            $fh     The .part.
+	 * @param array<string,mixed> $estado State of the dump.
+	 */
+	private static function apuntar( $fh, array &$estado ): void {
+		fflush( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fflush
+		$estado['bytes'] = (int) ftell( $fh );
+		update_option( self::OPT_ESTADO, $estado, false );
 	}
 
 	/**
@@ -195,6 +236,7 @@ final class Copia {
 		if ( null === $v ) {
 			return 'NULL';
 		}
-		return "'" . $wpdb->_real_escape( (string) $v ) . "'"; // phpcs:ignore WordPress.DB.RestrictedFunctions
+		// _real_escape() turns every % into a placeholder that only $wpdb->query() removes: this goes to a file.
+		return "'" . $wpdb->remove_placeholder_escape( $wpdb->_real_escape( (string) $v ) ) . "'"; // phpcs:ignore WordPress.DB.RestrictedFunctions
 	}
 }

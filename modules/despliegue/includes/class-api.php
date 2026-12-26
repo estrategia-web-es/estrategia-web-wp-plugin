@@ -105,16 +105,14 @@ final class Api {
 		foreach ( get_plugins() as $fichero => $p ) {
 			$plugins[] = array( 'fichero' => $fichero, 'version' => $p['Version'], 'activo' => in_array( $fichero, $activos, true ) );
 		}
-		$mig = array( 'modulo' => false );
-		if ( class_exists( Runner::class ) ) {
-			$hechas = Runner::done();
-			$mig    = array(
-				'modulo'     => true,
-				'pendientes' => Runner::pending_names(),
-				'aplicadas'  => count( array_filter( $hechas, static fn( $d ) => 'ok' === ( $d['resultado'] ?? '' ) ) ),
-				'fallidas'   => array_keys( array_filter( $hechas, static fn( $d ) => 'ok' !== ( $d['resultado'] ?? '' ) ) ),
-			);
-		}
+		// The runner is always loaded here (module.php): «modulo» says whether migraciones is switched on.
+		$hechas = Runner::done();
+		$mig    = array(
+			'modulo'     => \EstrategiaWeb\Modules::is_active( 'migraciones' ),
+			'pendientes' => Runner::pending_names(),
+			'aplicadas'  => count( array_filter( $hechas, static fn( $d ) => 'ok' === ( $d['resultado'] ?? '' ) ) ),
+			'fallidas'   => array_keys( array_filter( $hechas, static fn( $d ) => 'ok' !== ( $d['resultado'] ?? '' ) ) ),
+		);
 		$copias = Copia::lista();
 		$dir    = (string) get_option( Copia::OPT_DIR, '' );
 		$raices = array(
@@ -143,7 +141,7 @@ final class Api {
 			'copias'      => array(
 				'guardadas'     => count( $copias ),
 				'ultima'        => $copias ? end( $copias ) : null,
-				'fuera_de_raiz' => '' !== $dir && false === strpos( wp_normalize_path( $dir ), wp_normalize_path( ABSPATH ) ),
+				'fuera_de_raiz' => '' !== $dir && Copia::fuera_de_raiz( $dir ),
 			),
 			'ant'         => $ant,
 			'zip'         => class_exists( '\ZipArchive' ),

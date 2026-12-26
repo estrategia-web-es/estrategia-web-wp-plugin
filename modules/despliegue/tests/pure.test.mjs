@@ -7,7 +7,10 @@
 // with the hash not compared (the sha test), with desplegar() not calling
 // revertir() (the roll-back test), with deshacer() deleting instead of swapping,
 // with lock() always true, with the dump's do-while turned into a while (the
-// pieces test, structure written twice) and with a require added to
+// pieces test, structure written twice), with literal() keeping core's
+// placeholder (the «%» test), without the ftruncate() on resume (the cut test),
+// with fuera_de_raiz() not looking at DOCUMENT_ROOT (the folder test), with estado
+// asking class_exists( Runner ) (the migraciones test) and with a require added to
 // class-paquete.php (the trap test), with visitar() failing on a 4xx (the visit
 // test) and with rechazo_envio() not looking at post_max_size (the upload test).
 //
@@ -86,7 +89,7 @@ test("the purge empties the caches that exist and the object cache", () => {
 
 test("the dump goes to wp-content with a random name, .htaccess and index.php when outside is not writable; outside if it is", () => {
   assert.deepEqual(o.carpeta_dentro, [true, true, true, true]);
-  assert.deepEqual(o.carpeta_fuera, [true, true, false]);
+  assert.deepEqual(o.carpeta_fuera, [true, true, false, true]);
 });
 
 test("the dump: complete, with sha256 and size; quotes and NULL escaped; no .part left", () => {
@@ -108,6 +111,23 @@ test("only the last 5 dumps are kept, in the list and on disk", () => {
 
 test("deleting the plugin removes the dumps and their folder, the options and the two roles", () => {
   assert.deepEqual(o.desinstalar, [false, 0, ["tafona-lectura", "tafona-despliegue"]]);
+});
+
+test("the dump keeps every «%»: core's placeholder never reaches the .sql", () => {
+  assert.deepEqual(o.copia_porcentaje, [true, false]);
+});
+
+test("a call cut in the middle is resumed with the same id and nothing is written twice", () => {
+  assert.deepEqual(o.copia_cortada, [true, true]);
+});
+
+test("a folder inside DOCUMENT_ROOT is never «outside the web root»: not when created, not when saved, not in estado", () => {
+  assert.deepEqual(o.carpeta_en_docroot, [false, true, true, 0]);
+  assert.deepEqual(o.guardada_en_docroot, [false, false]);
+});
+
+test("estado: migraciones.modulo says whether that module is on; the pending ones are listed either way", () => {
+  assert.deepEqual(o.estado_migraciones, [false, ["2026-01-una"], true, ["2026-01-una"]]);
 });
 
 test("THE TRAP: class-paquete.php loads nothing (no require, include or autoloader), and module.php requires every file of includes/ before anything runs", () => {

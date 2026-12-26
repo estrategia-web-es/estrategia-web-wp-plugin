@@ -57,10 +57,11 @@ defined( 'ABSPATH' ) || exit;
  * A visit that cannot even connect (a host that does not resolve its own name)
  * proves nothing: it is reported as AVISO and there is no roll-back.
  *
- * Dumps: outside the web root if the folder above WordPress is writable; if not,
- * in wp-content/ with a random name, an .htaccess that denies it and an
- * index.php. nginx ignores .htaccess: there only the random name protects it
- * (estado says «fuera_de_raiz»).
+ * Dumps: outside the web root if the folder above WordPress is writable and not
+ * inside DOCUMENT_ROOT (WordPress in a subfolder); if not, in wp-content/ with a
+ * random name. Either way with an .htaccess that denies it and an index.php.
+ * nginx ignores .htaccess: there only the random name protects it (estado says
+ * «fuera_de_raiz»).
  *
  * WordPress.org: the module SHIPS in the package published there (decided
  * 26-12-2026): its first use is a site that gets the plugin from there. Rule 8

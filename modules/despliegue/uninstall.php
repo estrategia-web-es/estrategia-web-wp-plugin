@@ -1,4 +1,6 @@
 <?php
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Runs when the plugin is deleted (see /uninstall.php): removes the two roles,
  * the module's options and the database dumps with their folder. The dumps are
