@@ -34,3 +34,7 @@
 /.github export-ignore
 /modules/*/tests export-ignore
 /modules/*/README.md export-ignore
+# modules/despliegue SHIPS on WordPress.org (decided 26-12-2026), so its line stays
+# commented out. If the WordPress.org review objects to it, uncommenting it is
+# the way out (modules/despliegue/module.php).
+# /modules/despliegue export-ignore

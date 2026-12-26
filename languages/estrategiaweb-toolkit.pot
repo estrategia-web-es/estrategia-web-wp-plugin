@@ -122,117 +122,122 @@ msgstr ""
 
 #: includes/admin/module-strings.php:18
 msgctxt "module name"
-msgid "External links in a new tab"
+msgid "Deploy over REST"
 msgstr ""
 
 #: includes/admin/module-strings.php:19
 msgctxt "module name"
-msgid "FAQ structured data"
+msgid "External links in a new tab"
 msgstr ""
 
 #: includes/admin/module-strings.php:20
 msgctxt "module name"
-msgid "Featured image tuning"
+msgid "FAQ structured data"
 msgstr ""
 
 #: includes/admin/module-strings.php:21
 msgctxt "module name"
-msgid "Forms"
+msgid "Featured image tuning"
 msgstr ""
 
 #: includes/admin/module-strings.php:22
 msgctxt "module name"
-msgid "Google tags"
+msgid "Forms"
 msgstr ""
 
 #: includes/admin/module-strings.php:23
 msgctxt "module name"
-msgid "Language switcher"
+msgid "Google tags"
 msgstr ""
 
 #: includes/admin/module-strings.php:24
 msgctxt "module name"
-msgid "llms.txt"
+msgid "Language switcher"
 msgstr ""
 
 #: includes/admin/module-strings.php:25
 msgctxt "module name"
-msgid "Local business data"
+msgid "llms.txt"
 msgstr ""
 
 #: includes/admin/module-strings.php:26
 msgctxt "module name"
-msgid "Map"
+msgid "Local business data"
 msgstr ""
 
 #: includes/admin/module-strings.php:27
 msgctxt "module name"
-msgid "Matomo"
+msgid "Map"
 msgstr ""
 
 #: includes/admin/module-strings.php:28
 msgctxt "module name"
-msgid "Content migrations"
+msgid "Matomo"
 msgstr ""
 
 #: includes/admin/module-strings.php:29
 msgctxt "module name"
-msgid "Newsletter"
+msgid "Content migrations"
 msgstr ""
 
 #: includes/admin/module-strings.php:30
 msgctxt "module name"
-msgid "Payments"
+msgid "Newsletter"
 msgstr ""
 
 #: includes/admin/module-strings.php:31
 msgctxt "module name"
-msgid "Redirects"
+msgid "Payments"
 msgstr ""
 
 #: includes/admin/module-strings.php:32
 msgctxt "module name"
-msgid "Security headers"
+msgid "Redirects"
 msgstr ""
 
 #: includes/admin/module-strings.php:33
 msgctxt "module name"
-msgid "Site Health checks"
+msgid "Security headers"
 msgstr ""
 
 #: includes/admin/module-strings.php:34
 msgctxt "module name"
-msgid "Company data"
+msgid "Site Health checks"
 msgstr ""
 
 #: includes/admin/module-strings.php:35
 msgctxt "module name"
-msgid "Social networks"
+msgid "Company data"
 msgstr ""
 
 #: includes/admin/module-strings.php:36
 msgctxt "module name"
-msgid "Image uploads"
+msgid "Social networks"
 msgstr ""
 
 #: includes/admin/module-strings.php:37
 msgctxt "module name"
-msgid "WebP images"
+msgid "Image uploads"
 msgstr ""
 
 #: includes/admin/module-strings.php:38
 msgctxt "module name"
+msgid "WebP images"
+msgstr ""
+
+#: includes/admin/module-strings.php:39
+msgctxt "module name"
 msgid "WhatsApp button"
 msgstr ""
 
-#: includes/admin/module-strings.php:41
+#: includes/admin/module-strings.php:42
 msgctxt "module description"
 msgid ""
 "Image or code banners by zone and dates, with daily views and clicks, and "
 "AdRotate migration."
 msgstr ""
 
-#: includes/admin/module-strings.php:42
+#: includes/admin/module-strings.php:43
 msgctxt "module description"
 msgid ""
 "When a published post's fields change without going through the editor (a "
@@ -241,7 +246,7 @@ msgid ""
 "Total Cache or WP Super Cache."
 msgstr ""
 
-#: includes/admin/module-strings.php:43
+#: includes/admin/module-strings.php:44
 msgctxt "module description"
 msgid ""
 "Carousel block: a horizontal scrolling row of any blocks (or the posts of a "
@@ -249,7 +254,7 @@ msgid ""
 "for."
 msgstr ""
 
-#: includes/admin/module-strings.php:44
+#: includes/admin/module-strings.php:45
 msgctxt "module description"
 msgid ""
 "Turns comments off everywhere: closed on every post, no Comments menu, "
@@ -257,7 +262,7 @@ msgid ""
 "comment feeds."
 msgstr ""
 
-#: includes/admin/module-strings.php:45
+#: includes/admin/module-strings.php:46
 msgctxt "module description"
 msgid ""
 "Own cookie consent notice (Accept / Reject / Settings with declarable "
@@ -266,7 +271,7 @@ msgid ""
 "block for the cookie policy."
 msgstr ""
 
-#: includes/admin/module-strings.php:46
+#: includes/admin/module-strings.php:47
 msgctxt "module description"
 msgid ""
 "Build your own content types, taxonomies and fields from the panel (or start "
@@ -274,21 +279,29 @@ msgid ""
 "with the editor panel, Block Bindings and WPML generated."
 msgstr ""
 
-#: includes/admin/module-strings.php:47
+#: includes/admin/module-strings.php:48
+msgctxt "module description"
+msgid ""
+"Lets an authorised user apply releases to the site through WordPress's REST "
+"API (database backup, theme or plugin zip with automatic roll-back, content "
+"migrations, cache purge), for hostings with no SSH."
+msgstr ""
+
+#: includes/admin/module-strings.php:49
 msgctxt "module description"
 msgid ""
 "Links to another domain open in a new tab, with rel=\"noopener\" and a "
 "hidden «(opens in a new tab)» for screen readers."
 msgstr ""
 
-#: includes/admin/module-strings.php:48
+#: includes/admin/module-strings.php:50
 msgctxt "module description"
 msgid ""
 "Publishes the page's FAQ accordions as schema.org FAQPage, inside Rank "
 "Math's or Yoast's graph when they are there."
 msgstr ""
 
-#: includes/admin/module-strings.php:49
+#: includes/admin/module-strings.php:51
 msgctxt "module description"
 msgid ""
 "Featured images with a fixed width in px download a file of that size, and a "
@@ -296,14 +309,14 @@ msgid ""
 "decorative."
 msgstr ""
 
-#: includes/admin/module-strings.php:50
+#: includes/admin/module-strings.php:52
 msgctxt "module description"
 msgid ""
 "Block-based forms with several email notifications made from templates, a "
 "log of everything sent and WPML support."
 msgstr ""
 
-#: includes/admin/module-strings.php:51
+#: includes/admin/module-strings.php:53
 msgctxt "module description"
 msgid ""
 "Google Analytics 4, Google Ads (with an optional conversion for form "
@@ -311,14 +324,14 @@ msgid ""
 "Mode v2. An empty field loads nothing."
 msgstr ""
 
-#: includes/admin/module-strings.php:52
+#: includes/admin/module-strings.php:54
 msgctxt "module description"
 msgid ""
 "The «ES ▾» of the header: switches language to the same page, keyboard-"
 "accessible and with hreflang. Needs WPML; without it, nothing is shown."
 msgstr ""
 
-#: includes/admin/module-strings.php:53
+#: includes/admin/module-strings.php:55
 msgctxt "module description"
 msgid ""
 "Serves /llms.txt, the text AI assistants read to describe the site: "
@@ -326,7 +339,7 @@ msgid ""
 "«Estrategia Web › Settings › llms.txt», one per language with WPML."
 msgstr ""
 
-#: includes/admin/module-strings.php:54
+#: includes/admin/module-strings.php:56
 msgctxt "module description"
 msgid ""
 "Tells search engines about the company and its locations with schema.org "
@@ -334,21 +347,21 @@ msgid ""
 "Math's or Yoast's graph when they are there."
 msgstr ""
 
-#: includes/admin/module-strings.php:55
+#: includes/admin/module-strings.php:57
 msgctxt "module description"
 msgid ""
 "Two-click map block: a static image with the address; the Google Maps embed "
 "only loads after the visitor asks for it (or accepted the maps cookies)."
 msgstr ""
 
-#: includes/admin/module-strings.php:56
+#: includes/admin/module-strings.php:58
 msgctxt "module description"
 msgid ""
 "Matomo tracking code, cookieless or hybrid (no cookies until the visitor "
 "accepts analytics in the cookie notice)."
 msgstr ""
 
-#: includes/admin/module-strings.php:57
+#: includes/admin/module-strings.php:59
 msgctxt "module description"
 msgid ""
 "Runs the content migrations the site's child theme ships in its migraciones/ "
@@ -356,14 +369,14 @@ msgid ""
 "warns of pending ones."
 msgstr ""
 
-#: includes/admin/module-strings.php:58
+#: includes/admin/module-strings.php:60
 msgctxt "module description"
 msgid ""
 "Choose the week's posts, preview the newsletter and copy its code or create "
 "the draft in Mailchimp. It never sends."
 msgstr ""
 
-#: includes/admin/module-strings.php:59
+#: includes/admin/module-strings.php:61
 msgctxt "module description"
 msgid ""
 "A form can take a payment: after sending it, the visitor pays on the "
@@ -371,14 +384,14 @@ msgid ""
 "payment."
 msgstr ""
 
-#: includes/admin/module-strings.php:60
+#: includes/admin/module-strings.php:62
 msgctxt "module description"
 msgid ""
 "Editable 301, 302 and 410 redirects with hit counters, CSV import and "
 "export, and an optional 404 log."
 msgstr ""
 
-#: includes/admin/module-strings.php:61
+#: includes/admin/module-strings.php:63
 msgctxt "module description"
 msgid ""
 "Adds the browser security headers a site is missing (HSTS over https, "
@@ -387,17 +400,17 @@ msgid ""
 "another plugin already sends."
 msgstr ""
 
-#: includes/admin/module-strings.php:62
+#: includes/admin/module-strings.php:64
 msgctxt "module description"
 msgid ""
 "Adds the Estrategia Web checks to Tools › Site Health: search engines, legal "
 "pages, cookies, company details, locations, social profiles, security "
-"headers, login protection, page cache, DMARC, untranslated SEO texts, "
-"llms.txt and FAQ blocks. Each one says why it matters and links to the "
-"screen where it is fixed. It only reports: it changes nothing."
+"headers, login protection, page cache, DMARC, untranslated SEO texts, llms."
+"txt and FAQ blocks. Each one says why it matters and links to the screen "
+"where it is fixed. It only reports: it changes nothing."
 msgstr ""
 
-#: includes/admin/module-strings.php:63
+#: includes/admin/module-strings.php:65
 msgctxt "module description"
 msgid ""
 "Company details with Block Bindings and the [estrategia_web_company] "
@@ -405,65 +418,65 @@ msgid ""
 "sanitised SVG uploads."
 msgstr ""
 
-#: includes/admin/module-strings.php:64
+#: includes/admin/module-strings.php:66
 msgctxt "module description"
 msgid ""
 "Free, ordered list of social network links (name, link, icon from an "
 "included collection or your own SVG) and a block that shows them."
 msgstr ""
 
-#: includes/admin/module-strings.php:65
+#: includes/admin/module-strings.php:67
 msgctxt "module description"
 msgid ""
 "Phone photos can be uploaded (up to 20 MB by default); WordPress scales them "
 "down to 2560 px and only the scaled copy is kept on disk."
 msgstr ""
 
-#: includes/admin/module-strings.php:66
+#: includes/admin/module-strings.php:68
 msgctxt "module description"
 msgid ""
 "Image sizes generated from JPEG and PNG uploads are saved as WebP (quality "
 "75)."
 msgstr ""
 
-#: includes/admin/module-strings.php:67
+#: includes/admin/module-strings.php:69
 msgctxt "module description"
 msgid ""
 "Floating button that opens a WhatsApp chat with a predefined message. The "
 "number and the message are site options, not per page."
 msgstr ""
 
-#: includes/admin/module-strings.php:70
+#: includes/admin/module-strings.php:72
 msgctxt "module category"
 msgid "Content"
 msgstr ""
 
-#: includes/admin/module-strings.php:71
+#: includes/admin/module-strings.php:73
 msgctxt "module category"
 msgid "Media & performance"
 msgstr ""
 
-#: includes/admin/module-strings.php:72
+#: includes/admin/module-strings.php:74
 msgctxt "module category"
 msgid "Privacy & analytics"
 msgstr ""
 
-#: includes/admin/module-strings.php:73
+#: includes/admin/module-strings.php:75
 msgctxt "module category"
 msgid "SEO"
 msgstr ""
 
-#: includes/admin/module-strings.php:74
+#: includes/admin/module-strings.php:76
 msgctxt "module category"
 msgid "Contact"
 msgstr ""
 
-#: includes/admin/module-strings.php:75
+#: includes/admin/module-strings.php:77
 msgctxt "module category"
 msgid "Languages"
 msgstr ""
 
-#: includes/admin/module-strings.php:76
+#: includes/admin/module-strings.php:78
 msgctxt "module category"
 msgid "Other"
 msgstr ""
@@ -788,37 +801,37 @@ msgid ""
 "motion."
 msgstr ""
 
-#: modules/carousel/blocks/carousel/render.php:159
+#: modules/carousel/blocks/carousel/render.php:160
 msgid "Carousel"
 msgstr ""
 
-#: modules/carousel/blocks/carousel/render.php:179
+#: modules/carousel/blocks/carousel/render.php:180
 msgid "Pause carousel"
 msgstr ""
 
-#: modules/carousel/blocks/carousel/render.php:180
+#: modules/carousel/blocks/carousel/render.php:181
 msgid "Play carousel"
 msgstr ""
 
-#: modules/carousel/blocks/carousel/render.php:187
+#: modules/carousel/blocks/carousel/render.php:188
 msgctxt "ARIA role description"
 msgid "carousel"
 msgstr ""
 
-#: modules/carousel/blocks/carousel/render.php:239
+#: modules/carousel/blocks/carousel/render.php:240
 msgid "Previous slide"
 msgstr ""
 
-#: modules/carousel/blocks/carousel/render.php:249
+#: modules/carousel/blocks/carousel/render.php:250
 msgid "Next slide"
 msgstr ""
 
-#: modules/carousel/blocks/carousel/render.php:260
+#: modules/carousel/blocks/carousel/render.php:261
 msgid "Choose slide"
 msgstr ""
 
 #. translators: %d: slide number.
-#: modules/carousel/blocks/carousel/render.php:266
+#: modules/carousel/blocks/carousel/render.php:267
 #, php-format
 msgid "Go to slide %d"
 msgstr ""
@@ -889,7 +902,7 @@ msgid "Heading level of each category"
 msgstr ""
 
 #: modules/consent/includes/admin/class-cookies-page.php:68
-#: modules/consent/includes/class-consent.php:533
+#: modules/consent/includes/class-consent.php:534
 #: modules/matomo/includes/class-admin-fields.php:67
 msgid "Cookies"
 msgstr ""
@@ -1185,57 +1198,57 @@ msgid ""
 "cookies are always active."
 msgstr ""
 
-#: modules/consent/includes/class-consent.php:537
+#: modules/consent/includes/class-consent.php:538
 msgid "Privacy and cookie policy"
 msgstr ""
 
-#: modules/consent/includes/class-consent.php:543
+#: modules/consent/includes/class-consent.php:544
 msgid "Cookie categories"
 msgstr ""
 
-#: modules/consent/includes/class-consent.php:546
+#: modules/consent/includes/class-consent.php:547
 #: modules/consent/includes/class-cookie-table.php:53
 msgid "Necessary"
 msgstr ""
 
-#: modules/consent/includes/class-consent.php:546
+#: modules/consent/includes/class-consent.php:547
 #: modules/consent/includes/class-cookie-table.php:54
 msgid ""
 "Required for the site to work, including remembering this choice. Always "
 "active."
 msgstr ""
 
-#: modules/consent/includes/class-consent.php:562
+#: modules/consent/includes/class-consent.php:563
 msgid "Save choices"
 msgstr ""
 
-#: modules/consent/includes/class-consent.php:566
+#: modules/consent/includes/class-consent.php:567
 msgid "Accept all"
 msgstr ""
 
-#: modules/consent/includes/class-consent.php:567
+#: modules/consent/includes/class-consent.php:568
 msgid "Reject all"
 msgstr ""
 
-#: modules/consent/includes/class-consent.php:568
+#: modules/consent/includes/class-consent.php:569
 msgid "Configure"
 msgstr ""
 
-#: modules/consent/includes/class-consent.php:573
+#: modules/consent/includes/class-consent.php:574
 #: modules/external-links/includes/class-external-links.php:103
-#: modules/map/blocks/map/render.php:364 modules/map/blocks/map/render.php:368
+#: modules/map/blocks/map/render.php:365 modules/map/blocks/map/render.php:369
 #: modules/social/blocks/social-links/render.php:74
 #: modules/whatsapp/blocks/whatsapp/render.php:76
 msgid "(opens in a new tab)"
 msgstr ""
 
-#: modules/consent/includes/class-consent.php:600
+#: modules/consent/includes/class-consent.php:601
 msgid ""
 "Cookie settings: this site declares no optional cookie categories, so there "
 "is no notice to reopen and this link is not shown."
 msgstr ""
 
-#: modules/consent/includes/class-consent.php:606
+#: modules/consent/includes/class-consent.php:607
 msgid "Cookie settings"
 msgstr ""
 
@@ -2551,7 +2564,7 @@ msgid "Nothing yet."
 msgstr ""
 
 #: modules/content-types/includes/class-location-fields.php:231
-#: modules/map/blocks/map/render.php:368
+#: modules/map/blocks/map/render.php:369
 msgid "Open in Google Maps"
 msgstr ""
 
@@ -4020,7 +4033,7 @@ msgstr ""
 
 #: modules/forms/includes/admin/class-admin.php:179
 #: modules/forms/includes/admin/class-submissions-table.php:84
-#: modules/language-switcher/blocks/language-switcher/render.php:87
+#: modules/language-switcher/blocks/language-switcher/render.php:88
 msgid "Language"
 msgstr ""
 
@@ -4742,7 +4755,7 @@ msgstr ""
 msgid "Show the current language as (code: “ES”, name: “Español”)"
 msgstr ""
 
-#: modules/language-switcher/blocks/language-switcher/render.php:118
+#: modules/language-switcher/blocks/language-switcher/render.php:119
 msgid "Language:"
 msgstr ""
 
@@ -4786,8 +4799,8 @@ msgstr ""
 #: modules/llms/includes/admin/class-tab.php:108
 msgid ""
 "The web server sends that file before WordPress runs, so what is written "
-"here is not seen. Delete the file from the server (it is next to wp-"
-"config.php)."
+"here is not seen. Delete the file from the server (it is next to wp-config."
+"php)."
 msgstr ""
 
 #: modules/llms/includes/admin/class-tab.php:108
@@ -4945,43 +4958,43 @@ msgstr ""
 msgid "Image alternative text"
 msgstr ""
 
-#: modules/map/blocks/map/render.php:205
+#: modules/map/blocks/map/render.php:206
 msgid ""
 "Map: add the address and the Google Maps embed URL in the block settings."
 msgstr ""
 
 #. translators: %s: postal address.
-#: modules/map/blocks/map/render.php:230
+#: modules/map/blocks/map/render.php:231
 #, php-format
 msgid "Street map around %s"
 msgstr ""
 
-#: modules/map/blocks/map/render.php:231
+#: modules/map/blocks/map/render.php:232
 msgid "Street map of the area"
 msgstr ""
 
 #. translators: %s: postal address.
-#: modules/map/blocks/map/render.php:289
+#: modules/map/blocks/map/render.php:290
 #, php-format
 msgid "Map: %s"
 msgstr ""
 
-#: modules/map/blocks/map/render.php:290
+#: modules/map/blocks/map/render.php:291
 msgid "Map"
 msgstr ""
 
-#: modules/map/blocks/map/render.php:343
+#: modules/map/blocks/map/render.php:344
 msgid "Show map"
 msgstr ""
 
-#: modules/map/blocks/map/render.php:344
+#: modules/map/blocks/map/render.php:345
 msgid ""
 "The map is served by Google. Loading it sends your IP address to Google, "
 "which may set its own cookies."
 msgstr ""
 
 #. translators: 1: place name (or its address), 2: «(opens in a new tab)». The text before the colon must be the visible text of the link.
-#: modules/map/blocks/map/render.php:362
+#: modules/map/blocks/map/render.php:363
 #, php-format
 msgid "Open in Google Maps: %1$s %2$s"
 msgstr ""
@@ -5544,7 +5557,6 @@ msgstr ""
 
 #. translators: "%3F" is the URL-encoded "?", not a placeholder: keep it as is.
 #: modules/redirects/includes/admin/class-page.php:271
-#, php-format
 msgid ""
 "The old path, without the domain. Upper case, a final slash and any extra ?"
 "parameters are ignored when matching; ?p=123 and ?page_id=123 are the same, "
