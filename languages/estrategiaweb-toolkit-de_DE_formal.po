@@ -467,13 +467,13 @@ msgstr ""
 msgctxt "module description"
 msgid ""
 "Adds the Estrategia Web checks to Tools › Site Health: search engines, legal "
-"pages, cookies, company details, locations, social profiles, security "
+"pages, cookies, other consent managers, company details, locations, social profiles, security "
 "headers, login protection, page cache, DMARC, untranslated SEO texts, llms."
 "txt and FAQ blocks. Each one says why it matters and links to the screen "
 "where it is fixed. It only reports: it changes nothing."
 msgstr ""
 "Fügt die Prüfungen von Estrategia Web unter Werkzeuge › Website-Zustand "
-"hinzu: Suchmaschinen, rechtliche Seiten, Cookies, Firmendaten, Standorte, "
+"hinzu: Suchmaschinen, rechtliche Seiten, Cookies, andere Consent-Manager, Firmendaten, Standorte, "
 "soziale Profile, Sicherheits-Header, Login-Schutz, Seiten-Cache, DMARC, "
 "unübersetzte SEO-Texte, llms.txt und FAQ-Blöcke. Jede erklärt, warum sie "
 "wichtig ist, und verlinkt die Seite, auf der es behoben wird. Sie meldet "
@@ -1055,6 +1055,10 @@ msgid ""
 msgstr ""
 "Das aktive Theme bringt einen eigenen Cookie-Hinweis mit: Diese "
 "Einstellungen gelten nicht dafür."
+
+#: modules/consent/includes/admin/class-cookies-page.php:189 modules/site-health/checks/consent-managers.php:55
+msgid "The cookie notice of this plugin may not work while another consent manager is active: it can show and record nothing, without any error. Keep only one."
+msgstr "Der Cookie-Hinweis dieses Plugins funktioniert möglicherweise nicht, solange ein anderer Consent-Manager aktiv ist: Er kann angezeigt werden und nichts speichern, ohne jeden Fehler. Behalten Sie nur einen."
 
 #: modules/consent/includes/admin/class-cookies-page.php:184
 msgid "Cookie notice"
@@ -6450,6 +6454,22 @@ msgstr ""
 #: modules/site-health/checks/company-details.php:67
 msgid "Estrategia Web › Company details"
 msgstr "Estrategia Web › Firmendaten"
+
+#: modules/site-health/checks/consent-managers.php:28 modules/site-health/checks/consent-managers.php:48
+msgid "Only one cookie notice is active"
+msgstr "Nur ein Cookie-Hinweis ist aktiv"
+
+#: modules/site-health/checks/consent-managers.php:49
+msgid "No other consent manager competes with the cookie notice of this plugin."
+msgstr "Kein anderer Consent-Manager konkurriert mit dem Cookie-Hinweis dieses Plugins."
+
+#: modules/site-health/checks/consent-managers.php:54
+msgid "Two consent managers are active"
+msgstr "Zwei Consent-Manager sind aktiv"
+
+#: modules/site-health/checks/consent-managers.php:60
+msgid "Plugins"
+msgstr "Plugins"
 
 #: modules/site-health/checks/cookies-pending.php:34
 #: modules/site-health/checks/cookies-pending.php:68

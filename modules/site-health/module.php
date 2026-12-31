@@ -5,7 +5,7 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Module Name: Site Health checks
- * Description: Adds the Estrategia Web checks to Tools › Site Health: search engines, legal pages, cookies, company details, locations, social profiles, security headers, login protection, page cache, DMARC, untranslated SEO texts, llms.txt and FAQ blocks. Each one says why it matters and links to the screen where it is fixed. It only reports: it changes nothing.
+ * Description: Adds the Estrategia Web checks to Tools › Site Health: search engines, legal pages, cookies, other consent managers, company details, locations, social profiles, security headers, login protection, page cache, DMARC, untranslated SEO texts, llms.txt and FAQ blocks. Each one says why it matters and links to the screen where it is fixed. It only reports: it changes nothing.
  * Default: on
  * Requires:
  * Category: Media & performance

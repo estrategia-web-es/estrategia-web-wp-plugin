@@ -119,6 +119,14 @@ defined( 'ABSPATH' ) || exit;
  * click; hybrid Matomo stays without cookies), so it fails on the safe side,
  * but the site loses the notice: update both at once.
  *
+ * KNOWN LIMITATION: another consent manager active. Measured with CookieYes
+ * 3.6.1: our notice shows and its buttons do nothing (no cookie, no report to
+ * the detector, it does not close, no error in the console), while theirs
+ * keeps working. The cause is unknown. It cannot fail silently: while there
+ * are categories to ask about, Tools › Site Health (check consent-managers)
+ * and «Estrategia Web › Settings › Cookies» name the other plugin. A new
+ * manager is one more line in OTHER_MANAGERS (its plugin directory => name).
+ *
  * How a theme or a plugin declares categories:
  *
  *     add_filter( 'estrategia_web_consent_categories', fn( $c ) => array_merge( (array) $c, array( 'maps' ) ) );
@@ -217,6 +225,22 @@ final class Consent {
 	/** 1.1.0: order in which the notice and the screen show them (does not touch the revision). */
 	public const DISPLAY_ORDER = array( 'preferences', 'statistics', 'marketing', 'maps' );
 
+	/** Other consent managers, plugin directory => name (see the header, «Known limitation»). */
+	private const OTHER_MANAGERS = array(
+		'cookie-law-info'             => 'CookieYes',
+		'cookie-notice'               => 'Cookie Notice',
+		'complianz-gdpr'              => 'Complianz',
+		'complianz-gdpr-premium'      => 'Complianz',
+		'gdpr-cookie-compliance'      => 'GDPR Cookie Compliance',
+		'cookiebot'                   => 'Cookiebot',
+		'iubenda-cookie-law-solution' => 'iubenda',
+		'uk-cookie-consent'           => 'Termly / UK Cookie Consent',
+		'real-cookie-banner'          => 'Real Cookie Banner',
+		'real-cookie-banner-pro'      => 'Real Cookie Banner',
+		'borlabs-cookie'              => 'Borlabs Cookie',
+		'gdpr-cookie-consent'         => 'WP Cookie Consent',
+	);
+
 	private static bool $active = false;
 
 	public static function boot(): void {
@@ -282,6 +306,23 @@ final class Consent {
 				'description' => __( 'Remember choices that change how the site behaves or looks, such as the region or recently viewed items.', 'estrategiaweb-toolkit' ),
 			),
 		);
+	}
+
+	/**
+	 * The known consent managers among some active plugins.
+	 *
+	 * @param string[] $plugins Main files of the active plugins («dir/file.php»).
+	 * @return string[] Their names, without duplicates.
+	 */
+	public static function other_managers( array $plugins ): array {
+		$found = array();
+		foreach ( $plugins as $file ) {
+			$dir = explode( '/', (string) $file )[0];
+			if ( isset( self::OTHER_MANAGERS[ $dir ] ) ) {
+				$found[] = self::OTHER_MANAGERS[ $dir ];
+			}
+		}
+		return array_values( array_unique( $found ) );
 	}
 
 	/** A category slug with aliases resolved («analytics» → «statistics»). */
