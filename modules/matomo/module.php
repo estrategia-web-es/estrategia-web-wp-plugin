@@ -53,3 +53,26 @@ require_once __DIR__ . '/includes/class-admin-fields.php';
 
 Matomo::boot();
 add_action( \EstrategiaWeb\Admin\Settings_Page::HOOK, array( Admin_Fields::class, 'register' ) ); // 1.7.0: Settings › Analytics.
+
+// Data recipient (consent module's register; nothing happens without it).
+add_filter(
+	'estrategia_web_data_recipients',
+	static function ( $recipients ) {
+		$recipients = (array) $recipients;
+		$config = Matomo::config();
+		if ( ! $config ) {
+			return $recipients;
+		}
+		$host = (string) wp_parse_url( $config['url'], PHP_URL_HOST );
+		$own  = wp_parse_url( home_url(), PHP_URL_HOST ) === $host; // Self-hosted on the site's own host: nothing to measure.
+		$recipients[] = array(
+			'id'       => 'matomo',
+			'name'     => 'Matomo',
+			'purpose'  => __( 'Visit statistics', 'estrategiaweb-toolkit' ),
+			'location' => '',
+			'data'     => __( 'Pages visited', 'estrategiaweb-toolkit' ),
+			'domains'  => $own ? array() : array( $host ),
+		);
+		return $recipients;
+	}
+);

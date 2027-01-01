@@ -72,3 +72,23 @@ add_filter(
 	'block_bindings_supported_attributes_estrategia-web/map',
 	static fn( $supported ) => array_values( array_unique( array_merge( (array) $supported, BINDABLE ) ) )
 );
+
+// Data recipient (consent module's register; nothing happens without it).
+add_filter(
+	'estrategia_web_data_recipients',
+	static function ( $recipients ) {
+		$recipients = (array) $recipients;
+		if ( ! get_option( GOOGLE_SEEN_OPTION ) ) {
+			return $recipients;
+		}
+		$recipients[] = array(
+			'id'       => 'google-maps',
+			'name'     => __( 'Google Maps', 'estrategiaweb-toolkit' ),
+			'purpose'  => __( 'Showing maps', 'estrategiaweb-toolkit' ),
+			'location' => __( 'Ireland, United States', 'estrategiaweb-toolkit' ),
+			'data'     => __( 'Map', 'estrategiaweb-toolkit' ),
+			'domains'  => array( 'google.com', 'gstatic.com', 'googleapis.com' ),
+		);
+		return $recipients;
+	}
+);

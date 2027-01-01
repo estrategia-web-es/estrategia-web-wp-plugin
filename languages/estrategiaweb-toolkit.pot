@@ -262,15 +262,6 @@ msgid ""
 "comment feeds."
 msgstr ""
 
-#: includes/admin/module-strings.php:46
-msgctxt "module description"
-msgid ""
-"Own cookie consent notice (Accept / Reject / Settings with declarable "
-"categories), the «Cookie settings» link block and the consent API for PHP "
-"and JavaScript, plus a cookie list fed by a detector and a cookie table "
-"block for the cookie policy."
-msgstr ""
-
 #: includes/admin/module-strings.php:47
 msgctxt "module description"
 msgid ""
@@ -398,16 +389,6 @@ msgid ""
 "framing only from the site itself, a referrer policy and no camera, "
 "microphone or location) and hides the PHP version. It never repeats a header "
 "another plugin already sends."
-msgstr ""
-
-#: includes/admin/module-strings.php:64
-msgctxt "module description"
-msgid ""
-"Adds the Estrategia Web checks to Tools › Site Health: search engines, legal "
-"pages, cookies, company details, locations, social profiles, security "
-"headers, login protection, page cache, DMARC, untranslated SEO texts, llms."
-"txt and FAQ blocks. Each one says why it matters and links to the screen "
-"where it is fixed. It only reports: it changes nothing."
 msgstr ""
 
 #: includes/admin/module-strings.php:65
@@ -967,13 +948,6 @@ msgstr ""
 
 #: modules/consent/includes/admin/class-cookies-page.php:206
 msgid "Cookie detector"
-msgstr ""
-
-#: modules/consent/includes/admin/class-cookies-page.php:210
-msgid ""
-"When a visitor accepts cookies, their browser sends the NAMES (never the "
-"values) of the cookies it sees on this site, at most once a week or when the "
-"list changes. New names appear below as pending."
 msgstr ""
 
 #: modules/consent/includes/admin/class-cookies-page.php:216
@@ -6708,4 +6682,205 @@ msgstr ""
 
 #: modules/whatsapp/module.php:63
 msgid "Predefined WhatsApp message."
+msgstr ""
+
+msgctxt "module description"
+msgid "Own cookie consent notice (Accept / Reject / Settings with declarable categories), the «Cookie settings» link block and the consent API for PHP and JavaScript, plus a cookie list fed by a detector, a cookie table block for the cookie policy and a register of the third parties that receive data."
+msgstr ""
+
+msgctxt "module description"
+msgid "Adds the Estrategia Web checks to Tools › Site Health: search engines, legal pages, cookies, company details, locations, social profiles, security headers, login protection, page cache, DMARC, untranslated SEO texts, llms.txt and FAQ blocks, and privacy: the privacy page, WooCommerce's privacy texts, acceptance checkboxes and undeclared data recipients (also «wp estrategia-web privacy check»). Each one says why it matters and links to the screen where it is fixed. It only reports: it changes nothing."
+msgstr ""
+
+msgid "When a visitor accepts cookies, their browser sends the NAMES (never the values) of the cookies it sees on this site, at most once a week or when the list changes. New names appear below as pending. It also sends the third-party domains the page loaded from (never full addresses), for the Data recipients tab."
+msgstr ""
+
+msgid "Google (Analytics, Ads, Tag Manager)"
+msgstr ""
+
+msgid "Visit statistics and advertising"
+msgstr ""
+
+msgid "Ireland, United States"
+msgstr ""
+
+msgid "Pages visited"
+msgstr ""
+
+msgid "Google Maps"
+msgstr ""
+
+msgid "Showing maps"
+msgstr ""
+
+msgid "Visit statistics"
+msgstr ""
+
+msgid "United States"
+msgstr ""
+
+msgid "Newsletter subscribers and campaigns"
+msgstr ""
+
+msgid "Taking payments"
+msgstr ""
+
+msgid "Payment forms"
+msgstr ""
+
+msgid "Data recipients"
+msgstr ""
+
+msgid "Third parties this site sends data to: what is declared, next to what visitors’ browsers connected to. Calls made by the server (an API, a calendar) and redirects to a payment page cannot be measured: they have to be declared in code."
+msgstr ""
+
+msgid "Nothing can be measured now: the notice asks about no category, or the detector is off (Cookies tab)."
+msgstr ""
+
+msgid "Measured and not declared"
+msgstr ""
+
+msgid "Every measured domain belongs to a declared recipient."
+msgstr ""
+
+msgid "Domain"
+msgstr ""
+
+msgid "Not declared"
+msgstr ""
+
+msgid "Declared recipients"
+msgstr ""
+
+msgid "Who"
+msgstr ""
+
+msgid "Where"
+msgstr ""
+
+msgid "Data from"
+msgstr ""
+
+msgid "Declared domains"
+msgstr ""
+
+msgid "Measured domains"
+msgstr ""
+
+msgid "No module or site code has declared a recipient."
+msgstr ""
+
+msgid "Declared"
+msgstr ""
+
+msgid "Measured"
+msgstr ""
+
+msgid "Declared to WordPress by plugins"
+msgstr ""
+
+msgid "No plugin has given WordPress a privacy text."
+msgstr ""
+
+msgid "Read their texts in WordPress’ privacy policy guide"
+msgstr ""
+
+msgid "Acceptance checkboxes link to a published page"
+msgstr ""
+
+msgid "Terms and conditions"
+msgstr ""
+
+msgid "declared by code"
+msgstr ""
+
+#, php-format
+msgid "«%1$s» in %2$s: no link"
+msgstr ""
+
+#, php-format
+msgid "«%1$s» in %2$s: its link does not lead to a published page (%3$s)"
+msgstr ""
+
+msgid "Every mandatory acceptance checkbox found has a link that works."
+msgstr ""
+
+msgid "Some acceptance checkboxes link to nothing"
+msgstr ""
+
+msgid "A visitor who must accept something has to be able to read it: the checkbox needs a link to a published page."
+msgstr ""
+
+msgid "WordPress knows the privacy policy page"
+msgstr ""
+
+msgid "No page is chosen in Settings › Privacy"
+msgstr ""
+
+msgid "The chosen page does not exist"
+msgstr ""
+
+msgid "The chosen page is not published"
+msgstr ""
+
+msgid "WordPress gives no address for the privacy policy"
+msgstr ""
+
+msgid "The page chosen in Settings › Privacy is published."
+msgstr ""
+
+msgid "The privacy policy page is not available"
+msgstr ""
+
+msgid "WordPress, WooCommerce and the forms link to the page chosen in Settings › Privacy. Without a published one, those links disappear."
+msgstr ""
+
+msgid "Measured third-party domains are declared"
+msgstr ""
+
+msgid "Estrategia Web › Settings › Data recipients"
+msgstr ""
+
+msgid "The site connects to domains nobody declared"
+msgstr ""
+
+msgid "Visitors’ browsers connected to these third-party domains and no declared data recipient covers them:"
+msgstr ""
+
+msgid "Third-party domains cannot be measured"
+msgstr ""
+
+msgid "The cookie notice asks about no category, or the detector is off, so no browser reports anything."
+msgstr ""
+
+msgid "Every domain measured in visitors’ browsers belongs to a declared recipient. Calls made by the server are not measured."
+msgstr ""
+
+msgid "WooCommerce links the privacy policy with its marker"
+msgstr ""
+
+msgid "Checkout privacy text"
+msgstr ""
+
+msgid "Registration privacy text"
+msgstr ""
+
+#, php-format
+msgid "%s: it has a hand-written link"
+msgstr ""
+
+#, php-format
+msgid "%s: it does not have [privacy_policy]"
+msgstr ""
+
+msgid "The privacy texts use [privacy_policy]."
+msgstr ""
+
+msgid "WooCommerce’s privacy text may link to the wrong place"
+msgstr ""
+
+msgid "The marker [privacy_policy] always links to the page chosen in Settings › Privacy. A hand-written link breaks without anyone noticing."
+msgstr ""
+
+msgid "WooCommerce › Settings › Accounts & Privacy"
 msgstr ""
