@@ -201,7 +201,6 @@ final class Recipient_Registry {
 			return array();
 		}
 		$property = new \ReflectionProperty( 'WP_Privacy_Policy_Content', 'policy_content' );
-		$property->setAccessible( true ); // Needed on PHP 8.0.
 		$names = array();
 		foreach ( (array) $property->getValue() as $entry ) {
 			$names[] = trim( (string) ( $entry['plugin_name'] ?? '' ) );
