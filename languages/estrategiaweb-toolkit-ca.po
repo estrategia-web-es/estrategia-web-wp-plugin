@@ -271,20 +271,6 @@ msgstr ""
 "el menú Comentaris, el giny del tauler ni l'element de la barra d'eines, "
 "sense blocs de comentaris al web i sense canals de comentaris."
 
-#: includes/admin/module-strings.php:46
-msgctxt "module description"
-msgid ""
-"Own cookie consent notice (Accept / Reject / Settings with declarable "
-"categories), the «Cookie settings» link block and the consent API for PHP "
-"and JavaScript, plus a cookie list fed by a detector and a cookie table "
-"block for the cookie policy."
-msgstr ""
-"Avís de galetes propi (Accepta / Rebutja / Configura, amb categories "
-"declarables), el bloc de l'enllaç «Configura les galetes» i l'API del "
-"consentiment per a PHP i JavaScript, a més d'una llista de galetes que "
-"alimenta un detector i un bloc amb la taula de galetes per a la política de "
-"galetes."
-
 #: includes/admin/module-strings.php:47
 msgctxt "module description"
 msgid ""
@@ -458,22 +444,6 @@ msgstr ""
 "(HSTS amb https, que només el mateix lloc el pugui incrustar, una política "
 "de referent i sense càmera, micròfon ni ubicació) i amaga la versió de PHP. "
 "No repeteix mai una capçalera que ja enviï un altre plugin."
-
-#: includes/admin/module-strings.php:64
-msgctxt "module description"
-msgid ""
-"Adds the Estrategia Web checks to Tools › Site Health: search engines, legal "
-"pages, cookies, company details, locations, social profiles, security "
-"headers, login protection, page cache, DMARC, untranslated SEO texts, llms."
-"txt and FAQ blocks. Each one says why it matters and links to the screen "
-"where it is fixed. It only reports: it changes nothing."
-msgstr ""
-"Afegeix les comprovacions d'Estrategia Web a Eines › Salut del lloc: motors "
-"de cerca, pàgines legals, galetes, dades de l'empresa, seus, perfils "
-"socials, capçaleres de seguretat, protecció de l'accés, memòria cau de "
-"pàgines, DMARC, textos SEO sense traduir, llms.txt i blocs de preguntes "
-"freqüents. Cada una explica per què importa i enllaça amb la pantalla on es "
-"corregeix. Només informa: no canvia res."
 
 #: includes/admin/module-strings.php:65
 msgctxt "module description"
@@ -1087,16 +1057,6 @@ msgstr ""
 #: modules/consent/includes/admin/class-cookies-page.php:206
 msgid "Cookie detector"
 msgstr "Detector de galetes"
-
-#: modules/consent/includes/admin/class-cookies-page.php:210
-msgid ""
-"When a visitor accepts cookies, their browser sends the NAMES (never the "
-"values) of the cookies it sees on this site, at most once a week or when the "
-"list changes. New names appear below as pending."
-msgstr ""
-"Quan un visitant accepta les galetes, el seu navegador envia els NOMS (mai "
-"els valors) de les galetes que veu en aquest web, com a màxim un cop per "
-"setmana o quan canvia la llista. Els noms nous surten a sota com a pendents."
 
 #: modules/consent/includes/admin/class-cookies-page.php:216
 msgid "Save notice settings"
@@ -7392,3 +7352,204 @@ msgstr "Missatge predefinit de WhatsApp."
 #~ "Bloc selector d'idioma per a WPML: l'idioma actual i enllaços a la "
 #~ "mateixa pàgina en els altres, en una llista desplegable o en línia. Sense "
 #~ "WPML no mostra res."
+
+msgctxt "module description"
+msgid "Own cookie consent notice (Accept / Reject / Settings with declarable categories), the «Cookie settings» link block and the consent API for PHP and JavaScript, plus a cookie list fed by a detector, a cookie table block for the cookie policy and a register of the third parties that receive data."
+msgstr "Avís de galetes propi (Accepta / Rebutja / Configura, amb categories declarables), el bloc de l'enllaç «Configura les galetes» i l'API del consentiment per a PHP i JavaScript, a més d'una llista de galetes que alimenta un detector i un bloc amb la taula de galetes per a la política de galetes, i un registre dels tercers que reben dades."
+
+msgctxt "module description"
+msgid "Adds the Estrategia Web checks to Tools › Site Health: search engines, legal pages, cookies, company details, locations, social profiles, security headers, login protection, page cache, DMARC, untranslated SEO texts, llms.txt and FAQ blocks, and privacy: the privacy page, WooCommerce's privacy texts, acceptance checkboxes and undeclared data recipients (also «wp estrategia-web privacy check»). Each one says why it matters and links to the screen where it is fixed. It only reports: it changes nothing."
+msgstr "Afegeix les comprovacions d'Estrategia Web a Eines › Salut del lloc: motors de cerca, pàgines legals, galetes, dades de l'empresa, seus, perfils socials, capçaleres de seguretat, protecció de l'accés, memòria cau de pàgines, DMARC, textos SEO sense traduir, llms.txt i blocs de preguntes freqüents; i privadesa: la pàgina de privadesa, els textos de privadesa de WooCommerce, les caselles d'acceptació i els destinataris de dades sense declarar (també «wp estrategia-web privacy check»). Cada una explica per què importa i enllaça amb la pantalla on es corregeix. Només informa: no canvia res."
+
+msgid "When a visitor accepts cookies, their browser sends the NAMES (never the values) of the cookies it sees on this site, at most once a week or when the list changes. New names appear below as pending. It also sends the third-party domains the page loaded from (never full addresses), for the Data recipients tab."
+msgstr "Quan un visitant accepta les galetes, el seu navegador envia els NOMS (mai els valors) de les galetes que veu en aquest web, com a màxim un cop per setmana o quan canvia la llista. Els noms nous surten a sota com a pendents. També envia els dominis de tercers des dels quals ha carregat la pàgina (mai adreces completes), per a la pestanya Destinataris de dades."
+
+msgid "Google (Analytics, Ads, Tag Manager)"
+msgstr "Google (Analytics, Ads, Tag Manager)"
+
+msgid "Visit statistics and advertising"
+msgstr "Estadístiques de visites i publicitat"
+
+msgid "Ireland, United States"
+msgstr "Irlanda, Estats Units"
+
+msgid "Pages visited"
+msgstr "Pàgines visitades"
+
+msgid "Google Maps"
+msgstr "Google Maps"
+
+msgid "Showing maps"
+msgstr "Mostrar mapes"
+
+msgid "Visit statistics"
+msgstr "Estadístiques de visites"
+
+msgid "United States"
+msgstr "Estats Units"
+
+msgid "Newsletter subscribers and campaigns"
+msgstr "Subscriptors i campanyes del butlletí"
+
+msgid "Taking payments"
+msgstr "Cobrar pagaments"
+
+msgid "Payment forms"
+msgstr "Formularis de pagament"
+
+msgid "Data recipients"
+msgstr "Destinataris de dades"
+
+msgid "Third parties this site sends data to: what is declared, next to what visitors’ browsers connected to. Calls made by the server (an API, a calendar) and redirects to a payment page cannot be measured: they have to be declared in code."
+msgstr "Tercers als quals aquest web envia dades: el que està declarat, al costat d'allò a què s'han connectat els navegadors dels visitants. Les crides que fa el servidor (una API, un calendari) i les redireccions a una pàgina de pagament no es poden mesurar: s'han de declarar al codi."
+
+msgid "Nothing can be measured now: the notice asks about no category, or the detector is off (Cookies tab)."
+msgstr "Ara no es pot mesurar res: l'avís no pregunta per cap categoria, o el detector està apagat (pestanya Galetes)."
+
+msgid "Measured and not declared"
+msgstr "Mesurats i no declarats"
+
+msgid "Every measured domain belongs to a declared recipient."
+msgstr "Tots els dominis mesurats són d'un destinatari declarat."
+
+msgid "Domain"
+msgstr "Domini"
+
+msgid "Not declared"
+msgstr "No declarat"
+
+msgid "Declared recipients"
+msgstr "Destinataris declarats"
+
+msgid "Who"
+msgstr "Qui"
+
+msgid "Where"
+msgstr "On"
+
+msgid "Data from"
+msgstr "Origen de la dada"
+
+msgid "Declared domains"
+msgstr "Dominis declarats"
+
+msgid "Measured domains"
+msgstr "Dominis mesurats"
+
+msgid "No module or site code has declared a recipient."
+msgstr "Cap mòdul ni codi del web ha declarat un destinatari."
+
+msgid "Declared"
+msgstr "Declarat"
+
+msgid "Measured"
+msgstr "Mesurat"
+
+msgid "Declared to WordPress by plugins"
+msgstr "Declarat a WordPress per plugins"
+
+msgid "No plugin has given WordPress a privacy text."
+msgstr "Cap plugin no ha donat a WordPress un text de privadesa."
+
+msgid "Read their texts in WordPress’ privacy policy guide"
+msgstr "Llegir els seus textos a la guia de política de privadesa de WordPress"
+
+msgid "Acceptance checkboxes link to a published page"
+msgstr "Les caselles d'acceptació enllacen a una pàgina publicada"
+
+msgid "Terms and conditions"
+msgstr "Termes i condicions"
+
+msgid "declared by code"
+msgstr "declarada pel codi"
+
+#, php-format
+msgid "«%1$s» in %2$s: no link"
+msgstr "«%1$s» a %2$s: sense enllaç"
+
+#, php-format
+msgid "«%1$s» in %2$s: its link does not lead to a published page (%3$s)"
+msgstr "«%1$s» a %2$s: el seu enllaç no porta a una pàgina publicada (%3$s)"
+
+msgid "Every mandatory acceptance checkbox found has a link that works."
+msgstr "Totes les caselles d'acceptació obligatòries trobades tenen un enllaç que funciona."
+
+msgid "Some acceptance checkboxes link to nothing"
+msgstr "Algunes caselles d'acceptació no enllacen a res"
+
+msgid "A visitor who must accept something has to be able to read it: the checkbox needs a link to a published page."
+msgstr "Un visitant que ha d'acceptar alguna cosa l'ha de poder llegir: la casella necessita un enllaç a una pàgina publicada."
+
+msgid "WordPress knows the privacy policy page"
+msgstr "WordPress sap quina és la pàgina de privadesa"
+
+msgid "No page is chosen in Settings › Privacy"
+msgstr "No hi ha cap pàgina triada a Configuració › Privadesa"
+
+msgid "The chosen page does not exist"
+msgstr "La pàgina triada no existeix"
+
+msgid "The chosen page is not published"
+msgstr "La pàgina triada no està publicada"
+
+msgid "WordPress gives no address for the privacy policy"
+msgstr "WordPress no dona cap adreça per a la política de privadesa"
+
+msgid "The page chosen in Settings › Privacy is published."
+msgstr "La pàgina triada a Configuració › Privadesa està publicada."
+
+msgid "The privacy policy page is not available"
+msgstr "La pàgina de política de privadesa no està disponible"
+
+msgid "WordPress, WooCommerce and the forms link to the page chosen in Settings › Privacy. Without a published one, those links disappear."
+msgstr "WordPress, WooCommerce i els formularis enllacen a la pàgina triada a Configuració › Privadesa. Sense una de publicada, aquests enllaços desapareixen."
+
+msgid "Measured third-party domains are declared"
+msgstr "Els dominis de tercers mesurats estan declarats"
+
+msgid "Estrategia Web › Settings › Data recipients"
+msgstr "Estrategia Web › Configuració › Destinataris de dades"
+
+msgid "The site connects to domains nobody declared"
+msgstr "El web es connecta a dominis que ningú no ha declarat"
+
+msgid "Visitors’ browsers connected to these third-party domains and no declared data recipient covers them:"
+msgstr "Els navegadors dels visitants es van connectar a aquests dominis de tercers i cap destinatari de dades declarat no els cobreix:"
+
+msgid "Third-party domains cannot be measured"
+msgstr "No es poden mesurar els dominis de tercers"
+
+msgid "The cookie notice asks about no category, or the detector is off, so no browser reports anything."
+msgstr "L'avís de galetes no pregunta per cap categoria, o el detector està apagat, així que cap navegador no informa de res."
+
+msgid "Every domain measured in visitors’ browsers belongs to a declared recipient. Calls made by the server are not measured."
+msgstr "Tots els dominis mesurats als navegadors dels visitants són d'un destinatari declarat. Les crides que fa el servidor no es mesuren."
+
+msgid "WooCommerce links the privacy policy with its marker"
+msgstr "WooCommerce enllaça la política de privadesa amb el seu marcador"
+
+msgid "Checkout privacy text"
+msgstr "Text de privadesa del procés de compra"
+
+msgid "Registration privacy text"
+msgstr "Text de privadesa del registre"
+
+#, php-format
+msgid "%s: it has a hand-written link"
+msgstr "%s: porta un enllaç escrit a mà"
+
+#, php-format
+msgid "%s: it does not have [privacy_policy]"
+msgstr "%s: no porta [privacy_policy]"
+
+msgid "The privacy texts use [privacy_policy]."
+msgstr "Els textos de privadesa fan servir [privacy_policy]."
+
+msgid "WooCommerce’s privacy text may link to the wrong place"
+msgstr "El text de privadesa de WooCommerce pot enllaçar on no toca"
+
+msgid "The marker [privacy_policy] always links to the page chosen in Settings › Privacy. A hand-written link breaks without anyone noticing."
+msgstr "El marcador [privacy_policy] sempre enllaça a la pàgina triada a Configuració › Privadesa. Un enllaç escrit a mà es trenca sense que ningú se n'adoni."
+
+msgid "WooCommerce › Settings › Accounts & Privacy"
+msgstr "WooCommerce › Configuració › Comptes i privadesa"

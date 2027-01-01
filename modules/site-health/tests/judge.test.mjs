@@ -32,6 +32,16 @@ const YEAR = 365 * 86400;
 const page = (id, slug, modified = NOW) => ({ id, title: slug, slug, modified });
 
 const CASES = {
+  // 13-16. privacy
+  pp_ok: ["privacy-page", { id: 3, status: "publish", url: "https://x.com/privacidad/" }],
+  pp_draft: ["privacy-page", { id: 3, status: "draft", url: "" }],
+  wp_ok: ["woo-privacy-text", { checkout: "See our [privacy_policy].", registration: "" }],
+  wp_by_hand: ["woo-privacy-text", { checkout: 'See <a href="/nope">policy</a>.', registration: "No marker" }],
+  al_ok: ["acceptance-links", { boxes: [{ label: "I accept", where: "Form (#1)", links: [{ url: "https://x.com/privacidad/", ok: true }] }] }],
+  al_bad: ["acceptance-links", { boxes: [{ label: "Conditions", where: "Form (#1)", links: [] }, { label: "Terms", where: "WooCommerce", links: [{ url: "https://x.com/draft/", ok: false }] }] }],
+  ru_ok: ["recipients-undeclared", { hosts: [], measurable: true }],
+  ru_bad: ["recipients-undeclared", { hosts: ["picsum.photos"], measurable: true }],
+  ru_blind: ["recipients-undeclared", { hosts: [], measurable: false }],
   // 1. search-engines
   se_public: ["search-engines", { public: "1", environment: "production", host: "example.com" }],
   se_hidden_prod: ["search-engines", { public: "0", environment: "production", host: "llardestels.com" }],
@@ -216,4 +226,21 @@ test("llms-and-faq: llms off or empty; accordions without the FAQ style and deta
   assert.equal(out.lf_details.items.length, 1, "«Horario» has details but does not say it is a FAQ");
   assert.match(items("lf_details"), /«Preguntas frecuentes»: questions in Details blocks/);
   assert.equal(status("lf_faq_off"), "good", "faq-schema off: its blocks are not judged");
+});
+
+test("privacy checks: a good and a bad case of each", () => {
+  ok();
+  const v = out;
+  for (const key of ["pp_ok", "wp_ok", "al_ok", "ru_ok"]) assert.equal(v[key].status, "good", key);
+  assert.equal(v.pp_draft.status, "critical");
+  assert.equal(v.wp_by_hand.items.length, 2, "a hand-written <a> and a text without the marker");
+  assert.equal(v.al_bad.items.length, 2, "no link, and a link to a draft");
+  assert.deepEqual(v.ru_bad.items, ["picsum.photos"]);
+  assert.equal(v.ru_blind.status, "recommended");
+});
+
+test("WP-CLI exit code: 0 when all good, 2 with any warning", () => {
+  const cli = path.join(import.meta.dirname, "..", "includes", "class-cli.php");
+  const code = 'define("ABSPATH","/"); require $argv[1]; $c = "EstrategiaWeb\\SiteHealth\\Cli"; echo $c::exit_code(["good","good"]), $c::exit_code(["good","recommended"]), $c::exit_code(["critical"]);';
+  assert.equal(spawnSync("php", ["-r", code, cli], { encoding: "utf8" }).stdout, "022");
 });

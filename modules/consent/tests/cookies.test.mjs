@@ -21,6 +21,8 @@
 //
 // How to maintain: a new detector limit gets its step here with the filter
 // set through /setup; never lower the real limits to make it pass.
+// Issue #92: a counted report also carries «domains», and only the third-party
+// host is stored (Recipient_Registry).
 // The traps of the sequence: the per-IP interval (10 min) is real only in
 // its first step, then /setup sets it to 0; and the hourly cap counts every
 // ACCEPTED report of the file (not the 400s, the 403s, the 429s nor the
@@ -40,14 +42,15 @@ const cookiesTest = async (path, body) => {
   return res.json();
 };
 const raw = async () => (await cookiesTest("/raw")).raw ?? {};
+const hosts = async () => (await cookiesTest("/raw")).recipients ?? {};
 const front = async () => (await html(BASE + "/?nocache=" + Date.now())).text;
 
 /** Detector POST as a browser would send it. */
-const report = (names, headers = {}) =>
+const report = (names, headers = {}, domains) =>
   fetch(BASE + "/wp-json/estrategia-web/v1/cookies/seen", {
     method: "POST",
     headers: { "Content-Type": "application/json", ...headers },
-    body: JSON.stringify({ names }),
+    body: JSON.stringify({ names, domains }),
   });
 
 before(async () => {
@@ -86,8 +89,11 @@ test("detector: only NAMES are stored; per IP, size, origin, per hour; a logged-
   // These count, one at a time: the site's own origin (2), an anonymous
   // visitor (3); with cap 3 the next one in the hour, from anyone, is refused.
   assert.equal((await report(["b2"], { Origin: BASE })).status, 202, "the site's own origin is allowed");
-  assert.equal((await report(["anonymous_probe"])).status, 202);
+  const own = new URL(BASE).hostname;
+  assert.equal((await report(["anonymous_probe"], {}, ["picsum.photos", own, "https://a.example/x?id=1", "203.0.113.7"])).status, 202);
   assert.equal((await report(["a3"])).status, 429, "fourth in the hour with cap 3");
+
+  assert.deepEqual(Object.keys(await hosts()), ["picsum.photos"], "only the third-party host: not the own one, a URL or an IP");
 
   const stored = await raw();
   assert.deepEqual(Object.keys(stored).sort(), ["_ga", "_ga_*", "anonymous_probe", "b2", "wp-wpml_current_language"], "only the accepted names: not «another» (429), not the logged-in user's, not «a3» (over the cap)");

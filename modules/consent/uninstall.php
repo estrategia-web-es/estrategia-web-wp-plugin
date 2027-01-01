@@ -23,4 +23,5 @@ $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\_transient
 if ( defined( 'ESTRATEGIA_WEB_SITE_REMOVE_DATA' ) && ESTRATEGIA_WEB_SITE_REMOVE_DATA ) {
 	delete_option( 'estrategia_web_cookies' );
 	delete_option( 'estrategia_web_cookies_settings' );
+	delete_option( 'estrategia_web_recipients_seen' );
 }

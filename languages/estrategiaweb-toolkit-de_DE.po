@@ -271,20 +271,6 @@ msgstr ""
 "„Kommentare“, kein Dashboard-Widget und kein Eintrag in der Werkzeugleiste, "
 "keine Kommentar-Blöcke auf der Website und keine Kommentar-Feeds."
 
-#: includes/admin/module-strings.php:46
-msgctxt "module description"
-msgid ""
-"Own cookie consent notice (Accept / Reject / Settings with declarable "
-"categories), the «Cookie settings» link block and the consent API for PHP "
-"and JavaScript, plus a cookie list fed by a detector and a cookie table "
-"block for the cookie policy."
-msgstr ""
-"Eigener Cookie-Hinweis (Akzeptieren / Ablehnen / Einstellungen mit "
-"deklarierbaren Kategorien), der Link-Block „Cookie-Einstellungen“ und die "
-"Einwilligungs-API für PHP und JavaScript, dazu eine von einem Detektor "
-"befüllte Cookie-Liste und ein Cookie-Tabellen-Block für die Cookie-"
-"Richtlinie."
-
 #: includes/admin/module-strings.php:47
 msgctxt "module description"
 msgid ""
@@ -461,22 +447,6 @@ msgstr ""
 "und kein Zugriff auf Kamera, Mikrofon oder Standort), und verbirgt die PHP-"
 "Version. Einen Header, den schon ein anderes Plugin sendet, sendet es nie "
 "doppelt."
-
-#: includes/admin/module-strings.php:64
-msgctxt "module description"
-msgid ""
-"Adds the Estrategia Web checks to Tools › Site Health: search engines, legal "
-"pages, cookies, company details, locations, social profiles, security "
-"headers, login protection, page cache, DMARC, untranslated SEO texts, llms."
-"txt and FAQ blocks. Each one says why it matters and links to the screen "
-"where it is fixed. It only reports: it changes nothing."
-msgstr ""
-"Fügt die Prüfungen von Estrategia Web unter Werkzeuge › Website-Zustand "
-"hinzu: Suchmaschinen, rechtliche Seiten, Cookies, Firmendaten, Standorte, "
-"soziale Profile, Sicherheits-Header, Login-Schutz, Seiten-Cache, DMARC, "
-"unübersetzte SEO-Texte, llms.txt und FAQ-Blöcke. Jede erklärt, warum sie "
-"wichtig ist, und verlinkt die Seite, auf der es behoben wird. Sie meldet "
-"nur: Sie ändert nichts."
 
 #: includes/admin/module-strings.php:65
 msgctxt "module description"
@@ -1080,17 +1050,6 @@ msgstr ""
 #: modules/consent/includes/admin/class-cookies-page.php:206
 msgid "Cookie detector"
 msgstr "Cookie-Detektor"
-
-#: modules/consent/includes/admin/class-cookies-page.php:210
-msgid ""
-"When a visitor accepts cookies, their browser sends the NAMES (never the "
-"values) of the cookies it sees on this site, at most once a week or when the "
-"list changes. New names appear below as pending."
-msgstr ""
-"Wenn ein Besucher Cookies akzeptiert, sendet sein Browser die NAMEN (nie die "
-"Werte) der Cookies, die er auf dieser Website sieht, höchstens einmal pro "
-"Woche oder wenn sich die Liste ändert. Neue Namen erscheinen unten als "
-"ausstehend."
 
 #: modules/consent/includes/admin/class-cookies-page.php:216
 msgid "Save notice settings"
@@ -7456,3 +7415,204 @@ msgstr "WhatsApp-Telefonnummer im internationalen Format, nur Ziffern."
 #: modules/whatsapp/module.php:63
 msgid "Predefined WhatsApp message."
 msgstr "Vordefinierte WhatsApp-Nachricht."
+
+msgctxt "module description"
+msgid "Own cookie consent notice (Accept / Reject / Settings with declarable categories), the «Cookie settings» link block and the consent API for PHP and JavaScript, plus a cookie list fed by a detector, a cookie table block for the cookie policy and a register of the third parties that receive data."
+msgstr "Eigener Cookie-Hinweis (Akzeptieren / Ablehnen / Einstellungen mit deklarierbaren Kategorien), der Link-Block „Cookie-Einstellungen“ und die Einwilligungs-API für PHP und JavaScript, dazu eine von einem Detektor befüllte Cookie-Liste und ein Cookie-Tabellen-Block für die Cookie-Richtlinie, sowie ein Verzeichnis der Dritten, die Daten erhalten."
+
+msgctxt "module description"
+msgid "Adds the Estrategia Web checks to Tools › Site Health: search engines, legal pages, cookies, company details, locations, social profiles, security headers, login protection, page cache, DMARC, untranslated SEO texts, llms.txt and FAQ blocks, and privacy: the privacy page, WooCommerce's privacy texts, acceptance checkboxes and undeclared data recipients (also «wp estrategia-web privacy check»). Each one says why it matters and links to the screen where it is fixed. It only reports: it changes nothing."
+msgstr "Fügt die Prüfungen von Estrategia Web unter Werkzeuge › Website-Zustand hinzu: Suchmaschinen, rechtliche Seiten, Cookies, Firmendaten, Standorte, soziale Profile, Sicherheits-Header, Login-Schutz, Seiten-Cache, DMARC, unübersetzte SEO-Texte, llms.txt und FAQ-Blöcke; dazu Datenschutz: die Datenschutzseite, die Datenschutztexte von WooCommerce, Zustimmungs-Checkboxen und nicht deklarierte Datenempfänger (auch «wp estrategia-web privacy check»). Jede erklärt, warum sie wichtig ist, und verlinkt die Seite, auf der es behoben wird. Sie meldet nur: Sie ändert nichts."
+
+msgid "When a visitor accepts cookies, their browser sends the NAMES (never the values) of the cookies it sees on this site, at most once a week or when the list changes. New names appear below as pending. It also sends the third-party domains the page loaded from (never full addresses), for the Data recipients tab."
+msgstr "Wenn ein Besucher Cookies akzeptiert, sendet sein Browser die NAMEN (nie die Werte) der Cookies, die er auf dieser Website sieht, höchstens einmal pro Woche oder wenn sich die Liste ändert. Neue Namen erscheinen unten als ausstehend. Außerdem sendet er die Drittanbieter-Domains, von denen die Seite geladen hat (nie vollständige Adressen), für den Reiter Datenempfänger."
+
+msgid "Google (Analytics, Ads, Tag Manager)"
+msgstr "Google (Analytics, Ads, Tag Manager)"
+
+msgid "Visit statistics and advertising"
+msgstr "Besucherstatistik und Werbung"
+
+msgid "Ireland, United States"
+msgstr "Irland, Vereinigte Staaten"
+
+msgid "Pages visited"
+msgstr "Besuchte Seiten"
+
+msgid "Google Maps"
+msgstr "Google Maps"
+
+msgid "Showing maps"
+msgstr "Anzeige von Karten"
+
+msgid "Visit statistics"
+msgstr "Besucherstatistik"
+
+msgid "United States"
+msgstr "Vereinigte Staaten"
+
+msgid "Newsletter subscribers and campaigns"
+msgstr "Newsletter-Abonnenten und Kampagnen"
+
+msgid "Taking payments"
+msgstr "Zahlungsabwicklung"
+
+msgid "Payment forms"
+msgstr "Zahlungsformulare"
+
+msgid "Data recipients"
+msgstr "Datenempfänger"
+
+msgid "Third parties this site sends data to: what is declared, next to what visitors’ browsers connected to. Calls made by the server (an API, a calendar) and redirects to a payment page cannot be measured: they have to be declared in code."
+msgstr "Dritte, an die diese Website Daten sendet: das Deklarierte neben dem, womit sich die Browser der Besucher verbunden haben. Aufrufe durch den Server (eine API, ein Kalender) und Weiterleitungen auf eine Zahlungsseite lassen sich nicht messen: Sie müssen im Code deklariert werden."
+
+msgid "Nothing can be measured now: the notice asks about no category, or the detector is off (Cookies tab)."
+msgstr "Derzeit lässt sich nichts messen: Der Hinweis fragt nach keiner Kategorie, oder der Detektor ist ausgeschaltet (Reiter Cookies)."
+
+msgid "Measured and not declared"
+msgstr "Gemessen und nicht deklariert"
+
+msgid "Every measured domain belongs to a declared recipient."
+msgstr "Jede gemessene Domain gehört zu einem deklarierten Empfänger."
+
+msgid "Domain"
+msgstr "Domain"
+
+msgid "Not declared"
+msgstr "Nicht deklariert"
+
+msgid "Declared recipients"
+msgstr "Deklarierte Empfänger"
+
+msgid "Who"
+msgstr "Wer"
+
+msgid "Where"
+msgstr "Wo"
+
+msgid "Data from"
+msgstr "Daten aus"
+
+msgid "Declared domains"
+msgstr "Deklarierte Domains"
+
+msgid "Measured domains"
+msgstr "Gemessene Domains"
+
+msgid "No module or site code has declared a recipient."
+msgstr "Kein Modul und kein Website-Code hat einen Empfänger deklariert."
+
+msgid "Declared"
+msgstr "Deklariert"
+
+msgid "Measured"
+msgstr "Gemessen"
+
+msgid "Declared to WordPress by plugins"
+msgstr "Von Plugins an WordPress gemeldet"
+
+msgid "No plugin has given WordPress a privacy text."
+msgstr "Kein Plugin hat WordPress einen Datenschutztext übergeben."
+
+msgid "Read their texts in WordPress’ privacy policy guide"
+msgstr "Ihre Texte im Leitfaden zur Datenschutzerklärung von WordPress lesen"
+
+msgid "Acceptance checkboxes link to a published page"
+msgstr "Zustimmungs-Checkboxen verlinken auf eine veröffentlichte Seite"
+
+msgid "Terms and conditions"
+msgstr "Allgemeine Geschäftsbedingungen"
+
+msgid "declared by code"
+msgstr "per Code deklariert"
+
+#, php-format
+msgid "«%1$s» in %2$s: no link"
+msgstr "«%1$s» in %2$s: kein Link"
+
+#, php-format
+msgid "«%1$s» in %2$s: its link does not lead to a published page (%3$s)"
+msgstr "«%1$s» in %2$s: Der Link führt zu keiner veröffentlichten Seite (%3$s)"
+
+msgid "Every mandatory acceptance checkbox found has a link that works."
+msgstr "Jede gefundene Pflicht-Checkbox hat einen funktionierenden Link."
+
+msgid "Some acceptance checkboxes link to nothing"
+msgstr "Einige Zustimmungs-Checkboxen verlinken ins Leere"
+
+msgid "A visitor who must accept something has to be able to read it: the checkbox needs a link to a published page."
+msgstr "Wer etwas akzeptieren muss, muss es lesen können: Die Checkbox braucht einen Link auf eine veröffentlichte Seite."
+
+msgid "WordPress knows the privacy policy page"
+msgstr "WordPress kennt die Datenschutzseite"
+
+msgid "No page is chosen in Settings › Privacy"
+msgstr "Unter Einstellungen › Datenschutz ist keine Seite ausgewählt"
+
+msgid "The chosen page does not exist"
+msgstr "Die ausgewählte Seite existiert nicht"
+
+msgid "The chosen page is not published"
+msgstr "Die ausgewählte Seite ist nicht veröffentlicht"
+
+msgid "WordPress gives no address for the privacy policy"
+msgstr "WordPress liefert keine Adresse für die Datenschutzerklärung"
+
+msgid "The page chosen in Settings › Privacy is published."
+msgstr "Die unter Einstellungen › Datenschutz ausgewählte Seite ist veröffentlicht."
+
+msgid "The privacy policy page is not available"
+msgstr "Die Datenschutzseite ist nicht verfügbar"
+
+msgid "WordPress, WooCommerce and the forms link to the page chosen in Settings › Privacy. Without a published one, those links disappear."
+msgstr "WordPress, WooCommerce und die Formulare verlinken auf die unter Einstellungen › Datenschutz ausgewählte Seite. Ohne eine veröffentlichte verschwinden diese Links."
+
+msgid "Measured third-party domains are declared"
+msgstr "Gemessene Drittanbieter-Domains sind deklariert"
+
+msgid "Estrategia Web › Settings › Data recipients"
+msgstr "Estrategia Web › Einstellungen › Datenempfänger"
+
+msgid "The site connects to domains nobody declared"
+msgstr "Die Website verbindet sich mit Domains, die niemand deklariert hat"
+
+msgid "Visitors’ browsers connected to these third-party domains and no declared data recipient covers them:"
+msgstr "Die Browser der Besucher haben sich mit diesen Drittanbieter-Domains verbunden, und kein deklarierter Datenempfänger deckt sie ab:"
+
+msgid "Third-party domains cannot be measured"
+msgstr "Drittanbieter-Domains lassen sich nicht messen"
+
+msgid "The cookie notice asks about no category, or the detector is off, so no browser reports anything."
+msgstr "Der Cookie-Hinweis fragt nach keiner Kategorie, oder der Detektor ist ausgeschaltet, daher meldet kein Browser etwas."
+
+msgid "Every domain measured in visitors’ browsers belongs to a declared recipient. Calls made by the server are not measured."
+msgstr "Jede in den Browsern der Besucher gemessene Domain gehört zu einem deklarierten Empfänger. Aufrufe durch den Server werden nicht gemessen."
+
+msgid "WooCommerce links the privacy policy with its marker"
+msgstr "WooCommerce verlinkt die Datenschutzerklärung mit seinem Platzhalter"
+
+msgid "Checkout privacy text"
+msgstr "Datenschutztext an der Kasse"
+
+msgid "Registration privacy text"
+msgstr "Datenschutztext bei der Registrierung"
+
+#, php-format
+msgid "%s: it has a hand-written link"
+msgstr "%s: enthält einen von Hand geschriebenen Link"
+
+#, php-format
+msgid "%s: it does not have [privacy_policy]"
+msgstr "%s: [privacy_policy] fehlt"
+
+msgid "The privacy texts use [privacy_policy]."
+msgstr "Die Datenschutztexte verwenden [privacy_policy]."
+
+msgid "WooCommerce’s privacy text may link to the wrong place"
+msgstr "Der Datenschutztext von WooCommerce verlinkt möglicherweise falsch"
+
+msgid "The marker [privacy_policy] always links to the page chosen in Settings › Privacy. A hand-written link breaks without anyone noticing."
+msgstr "Der Platzhalter [privacy_policy] verlinkt immer auf die unter Einstellungen › Datenschutz ausgewählte Seite. Ein von Hand geschriebener Link bricht, ohne dass es jemand merkt."
+
+msgid "WooCommerce › Settings › Accounts & Privacy"
+msgstr "WooCommerce › Einstellungen › Konten & Datenschutz"

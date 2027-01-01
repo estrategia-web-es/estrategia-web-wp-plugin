@@ -207,7 +207,7 @@ final class Cookies_Page {
 						<td>
 							<label>
 								<input type="checkbox" name="detector" value="1" <?php checked( $settings['detector'] ); ?>>
-								<?php esc_html_e( 'When a visitor accepts cookies, their browser sends the NAMES (never the values) of the cookies it sees on this site, at most once a week or when the list changes. New names appear below as pending.', 'estrategiaweb-toolkit' ); ?>
+								<?php esc_html_e( 'When a visitor accepts cookies, their browser sends the NAMES (never the values) of the cookies it sees on this site, at most once a week or when the list changes. New names appear below as pending. It also sends the third-party domains the page loaded from (never full addresses), for the Data recipients tab.', 'estrategiaweb-toolkit' ); ?>
 							</label>
 						</td>
 					</tr>

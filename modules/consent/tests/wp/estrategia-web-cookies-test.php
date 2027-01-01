@@ -104,6 +104,7 @@ add_action(
 				global $wpdb;
 				delete_option( 'estrategia_web_cookies' );
 				delete_option( 'estrategia_web_cookies_settings' );
+				delete_option( 'estrategia_web_recipients_seen' );
 				delete_option( 'estrategia_web_cookies_test' );
 				delete_option( 'estrategia_web_google_tags' ); // modules/google-tags: its tests use this same reset.
 				delete_option( 'estrategia_web_map_google_seen' ); // modules/map: declares google-maps once a map with an embed was rendered.
@@ -119,7 +120,7 @@ add_action(
 				return array( 'ok' => true );
 			}
 		);
-		$route( '/raw', 'GET', static fn() => array( 'raw' => get_option( 'estrategia_web_cookies', null ) ) );
+		$route( '/raw', 'GET', static fn() => array( 'raw' => get_option( 'estrategia_web_cookies', null ), 'recipients' => get_option( 'estrategia_web_recipients_seen', null ) ) );
 		// 28-10-2026: several registry rows in ONE request, through the same
 		// Cookie_Registry::save() the admin route calls (the admin route itself
 		// is tested on its own in cookie-registry.test.mjs).

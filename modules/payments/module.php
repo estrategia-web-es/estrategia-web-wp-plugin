@@ -84,3 +84,23 @@ if ( is_admin() ) {
 	require_once __DIR__ . '/includes/class-admin.php';
 	Admin::boot();
 }
+
+// Data recipient (consent module's register; nothing happens without it).
+add_filter(
+	'estrategia_web_data_recipients',
+	static function ( $recipients ) {
+		$recipients = (array) $recipients;
+		if ( ! Payments::ready( 'stripe' ) ) {
+			return $recipients;
+		}
+		$recipients[] = array(
+			'id'       => 'stripe',
+			'name'     => 'Stripe',
+			'purpose'  => __( 'Taking payments', 'estrategiaweb-toolkit' ),
+			'location' => __( 'Ireland, United States', 'estrategiaweb-toolkit' ),
+			'data'     => __( 'Payment forms', 'estrategiaweb-toolkit' ),
+			'domains'  => array( 'stripe.com' ),
+		);
+		return $recipients;
+	}
+);
