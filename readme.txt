@@ -4,7 +4,7 @@ Tags: cookie consent, contact form, redirects, schema, gdpr
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 2.31.0
+Stable tag: 2.32.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -85,6 +85,10 @@ Its settings, yes. Your data (form submissions, redirects, company details) is k
 The cookie list includes an extract of the Open Cookie Database (https://github.com/jkwakman/Open-Cookie-Database), © Jan Kwakman and contributors, Apache License 2.0. Details in modules/consent/data/NOTICE.
 
 == Changelog ==
+
+= 2.32.0 =
+* Cookie notice: fixed the consent module failing without any warning when another consent manager, such as CookieYes, is active on the site.
+* Data recipients: new register to declare and measure which third parties the site sends data to, as is already done with cookies.
 
 = 2.31.0 =
 * Security: the site now sends the HSTS, Referrer-Policy, X-Frame-Options and Permissions-Policy headers and no longer reveals software versions, so it is better protected and discloses less about what it runs.
