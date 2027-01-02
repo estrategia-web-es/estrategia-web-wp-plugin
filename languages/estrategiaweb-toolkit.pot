@@ -927,6 +927,10 @@ msgid ""
 "to it."
 msgstr ""
 
+#: modules/consent/includes/admin/class-cookies-page.php:189 modules/site-health/checks/consent-managers.php:55
+msgid "The cookie notice of this plugin may not work while another consent manager is active: it can show and record nothing, without any error. Keep only one."
+msgstr ""
+
 #: modules/consent/includes/admin/class-cookies-page.php:184
 msgid "Cookie notice"
 msgstr ""
@@ -5775,6 +5779,22 @@ msgstr ""
 msgid "Estrategia Web › Company details"
 msgstr ""
 
+#: modules/site-health/checks/consent-managers.php:28 modules/site-health/checks/consent-managers.php:48
+msgid "Only one cookie notice is active"
+msgstr ""
+
+#: modules/site-health/checks/consent-managers.php:49
+msgid "No other consent manager competes with the cookie notice of this plugin."
+msgstr ""
+
+#: modules/site-health/checks/consent-managers.php:54
+msgid "Two consent managers are active"
+msgstr ""
+
+#: modules/site-health/checks/consent-managers.php:60
+msgid "Plugins"
+msgstr ""
+
 #: modules/site-health/checks/cookies-pending.php:34
 #: modules/site-health/checks/cookies-pending.php:68
 msgid "Cookies are confirmed and listed"
@@ -6689,7 +6709,15 @@ msgid "Own cookie consent notice (Accept / Reject / Settings with declarable cat
 msgstr ""
 
 msgctxt "module description"
-msgid "Adds the Estrategia Web checks to Tools › Site Health: search engines, legal pages, cookies, company details, locations, social profiles, security headers, login protection, page cache, DMARC, untranslated SEO texts, llms.txt and FAQ blocks, and privacy: the privacy page, WooCommerce's privacy texts, acceptance checkboxes and undeclared data recipients (also «wp estrategia-web privacy check»). Each one says why it matters and links to the screen where it is fixed. It only reports: it changes nothing."
+msgid ""
+"Adds the Estrategia Web checks to Tools › Site Health: search engines, legal "
+"pages, cookies, other consent managers, company details, locations, social "
+"profiles, security headers, login protection, page cache, DMARC, "
+"untranslated SEO texts, llms.txt and FAQ blocks, and privacy: the privacy "
+"page, WooCommerce's privacy texts, acceptance checkboxes and undeclared data "
+"recipients (also «wp estrategia-web privacy check»). Each one says why it "
+"matters and links to the screen where it is fixed. It only reports: it "
+"changes nothing."
 msgstr ""
 
 msgid "When a visitor accepts cookies, their browser sends the NAMES (never the values) of the cookies it sees on this site, at most once a week or when the list changes. New names appear below as pending. It also sends the third-party domains the page loaded from (never full addresses), for the Data recipients tab."

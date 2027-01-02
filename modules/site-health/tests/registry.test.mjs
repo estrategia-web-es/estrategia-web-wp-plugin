@@ -14,6 +14,7 @@
 // description without esc_html() (the escaping test), with the async ones
 // registered without «async_direct_test» (the cron), and with result()
 // without its try/catch (php died: every test red, «php did not run»).
+// consent-managers (31-12-2026): seen red with its «applies» always true.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -23,9 +24,9 @@ const r = spawnSync("php", [path.join(import.meta.dirname, "php", "registry.php"
 const out = r.status === 0 ? JSON.parse(r.stdout) : null;
 const ok = () => assert.ok(out, "php did not run: " + (r.error?.message || r.stderr || r.stdout));
 
-const ALL = ["acceptance-links", "company-details", "cookies-pending", "dmarc", "english-defaults", "legal-pages", "llms-and-faq", "locations", "login-protection", "page-cache", "privacy-page", "recipients-undeclared", "search-engines", "security-headers", "social-profiles", "woo-privacy-text"];
+const ALL = ["acceptance-links", "company-details", "consent-managers", "cookies-pending", "dmarc", "english-defaults", "legal-pages", "llms-and-faq", "locations", "login-protection", "page-cache", "privacy-page", "recipients-undeclared", "search-engines", "security-headers", "social-profiles", "woo-privacy-text"];
 
-test("every file in checks/ is a valid check, and these are the twelve of the Llar d'Estels audit and the four of privacy", () => {
+test("every file in checks/ is a valid check, and these are the twelve of the Llar d'Estels audit the four of privacy and consent-managers", () => {
   ok();
   assert.deepEqual(out.real, out.files, "a file of checks/ that the registry skips: it breaks the contract (header of class-registry.php)");
   assert.deepEqual(out.real, ALL);
@@ -55,14 +56,15 @@ test("site_status_tests keeps core's tests and adds ours: direct with a callable
   }
 });
 
-test("«applies»: consent off → no cookies check; no location type → no locations check; an English site → no english-defaults", () => {
+test("«applies»: consent off → no cookies or consent-managers check; no location type → no locations check; an English site → no english-defaults", () => {
   ok();
   assert.ok(!out.es.direct.estrategia_web_cookies_pending);
+  assert.ok(!out.es.direct.estrategia_web_consent_managers);
   assert.ok(!out.es.direct.estrategia_web_locations);
   assert.ok(out.es.direct.estrategia_web_english_defaults, "es_ES");
   assert.ok(!out.en.direct.estrategia_web_english_defaults, "en_US");
   assert.ok(out.en.direct.estrategia_web_locations, "the location type exists");
-  assert.equal(Object.keys(out.es.direct).length + Object.keys(out.es.async || {}).length, 1 + 16 - 4); // cookies-pending, locations, recipients-undeclared, woo-privacy-text do not apply
+  assert.equal(Object.keys(out.es.direct).length + Object.keys(out.es.async || {}).length, 1 + 17 - 5); // consent-managers, cookies-pending, locations, recipients-undeclared, woo-privacy-text do not apply
 });
 
 test("format(): badge, test key, unknown status → recommended, everything escaped, actions as links or a sentence", () => {

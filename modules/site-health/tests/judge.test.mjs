@@ -22,6 +22,7 @@
 //   (Atlantic/Canary-like offset 0 with a timezone string reported);
 // - llms-and-faq: «<!-- wp:accordion» read without the space guard
 //   (accordion-item counted as an accordion without style).
+// consent-managers (31-12-2026): seen red with the judge not looking at «asks».
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -63,6 +64,10 @@ const CASES = {
   ck_ok: ["cookies-pending", { pending: [], table: true }],
   ck_pending: ["cookies-pending", { pending: ["_ga", "_fbp"], table: true }],
   ck_no_table: ["cookies-pending", { pending: [], table: false }],
+  // consent-managers
+  cm_alone: ["consent-managers", { others: [], asks: true }],
+  cm_two: ["consent-managers", { others: ["CookieYes"], asks: true }],
+  cm_not_asking: ["consent-managers", { others: ["CookieYes"], asks: false }],
   // 4. company-details
   co_ok: ["company-details", { legal_name: "Llar d'Estels, S.L.", tax_id: "B00000000", address: "Carrer 1", phone: "971 000 000" }],
   co_missing: ["company-details", { legal_name: "Llar d'Estels, S.L.", tax_id: " ", address: "", phone: "971 000 000" }],
@@ -147,6 +152,14 @@ test("cookies-pending: pending cookies or no page with the table are recommended
   assert.match(items("ck_pending"), /2 cookies waiting for confirmation: _ga, _fbp/);
   assert.equal(status("ck_no_table"), "recommended");
   assert.match(out.ck_no_table.actions[0].path, /tab=cookies/);
+});
+
+test("consent-managers: another manager is recommended, by name, only while our notice asks something", () => {
+  assert.equal(status("cm_alone"), "good");
+  assert.equal(status("cm_two"), "recommended");
+  assert.deepEqual(out.cm_two.items, ["CookieYes"]);
+  assert.equal(out.cm_two.actions[0].path, "plugins.php");
+  assert.equal(status("cm_not_asking"), "good", "without categories our notice is not printed");
 });
 
 test("company-details: the empty ones are listed (blank counts as empty)", () => {

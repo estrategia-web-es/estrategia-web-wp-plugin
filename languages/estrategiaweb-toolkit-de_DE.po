@@ -1025,6 +1025,10 @@ msgstr ""
 "Das aktive Theme bringt einen eigenen Cookie-Hinweis mit: Diese "
 "Einstellungen gelten nicht dafür."
 
+#: modules/consent/includes/admin/class-cookies-page.php:189 modules/site-health/checks/consent-managers.php:55
+msgid "The cookie notice of this plugin may not work while another consent manager is active: it can show and record nothing, without any error. Keep only one."
+msgstr "Der Cookie-Hinweis dieses Plugins funktioniert möglicherweise nicht, solange ein anderer Consent-Manager aktiv ist: Er kann angezeigt werden und nichts speichern, ohne jeden Fehler. Behalte nur einen."
+
 #: modules/consent/includes/admin/class-cookies-page.php:184
 msgid "Cookie notice"
 msgstr "Cookie-Hinweis"
@@ -6396,6 +6400,22 @@ msgstr ""
 msgid "Estrategia Web › Company details"
 msgstr "Estrategia Web › Firmendaten"
 
+#: modules/site-health/checks/consent-managers.php:28 modules/site-health/checks/consent-managers.php:48
+msgid "Only one cookie notice is active"
+msgstr "Nur ein Cookie-Hinweis ist aktiv"
+
+#: modules/site-health/checks/consent-managers.php:49
+msgid "No other consent manager competes with the cookie notice of this plugin."
+msgstr "Kein anderer Consent-Manager konkurriert mit dem Cookie-Hinweis dieses Plugins."
+
+#: modules/site-health/checks/consent-managers.php:54
+msgid "Two consent managers are active"
+msgstr "Zwei Consent-Manager sind aktiv"
+
+#: modules/site-health/checks/consent-managers.php:60
+msgid "Plugins"
+msgstr "Plugins"
+
 #: modules/site-health/checks/cookies-pending.php:34
 #: modules/site-health/checks/cookies-pending.php:68
 msgid "Cookies are confirmed and listed"
@@ -7421,8 +7441,25 @@ msgid "Own cookie consent notice (Accept / Reject / Settings with declarable cat
 msgstr "Eigener Cookie-Hinweis (Akzeptieren / Ablehnen / Einstellungen mit deklarierbaren Kategorien), der Link-Block „Cookie-Einstellungen“ und die Einwilligungs-API für PHP und JavaScript, dazu eine von einem Detektor befüllte Cookie-Liste und ein Cookie-Tabellen-Block für die Cookie-Richtlinie, sowie ein Verzeichnis der Dritten, die Daten erhalten."
 
 msgctxt "module description"
-msgid "Adds the Estrategia Web checks to Tools › Site Health: search engines, legal pages, cookies, company details, locations, social profiles, security headers, login protection, page cache, DMARC, untranslated SEO texts, llms.txt and FAQ blocks, and privacy: the privacy page, WooCommerce's privacy texts, acceptance checkboxes and undeclared data recipients (also «wp estrategia-web privacy check»). Each one says why it matters and links to the screen where it is fixed. It only reports: it changes nothing."
-msgstr "Fügt die Prüfungen von Estrategia Web unter Werkzeuge › Website-Zustand hinzu: Suchmaschinen, rechtliche Seiten, Cookies, Firmendaten, Standorte, soziale Profile, Sicherheits-Header, Login-Schutz, Seiten-Cache, DMARC, unübersetzte SEO-Texte, llms.txt und FAQ-Blöcke; dazu Datenschutz: die Datenschutzseite, die Datenschutztexte von WooCommerce, Zustimmungs-Checkboxen und nicht deklarierte Datenempfänger (auch «wp estrategia-web privacy check»). Jede erklärt, warum sie wichtig ist, und verlinkt die Seite, auf der es behoben wird. Sie meldet nur: Sie ändert nichts."
+msgid ""
+"Adds the Estrategia Web checks to Tools › Site Health: search engines, legal "
+"pages, cookies, other consent managers, company details, locations, social "
+"profiles, security headers, login protection, page cache, DMARC, "
+"untranslated SEO texts, llms.txt and FAQ blocks, and privacy: the privacy "
+"page, WooCommerce's privacy texts, acceptance checkboxes and undeclared data "
+"recipients (also «wp estrategia-web privacy check»). Each one says why it "
+"matters and links to the screen where it is fixed. It only reports: it "
+"changes nothing."
+msgstr ""
+"Fügt die Prüfungen von Estrategia Web unter Werkzeuge › Website-Zustand "
+"hinzu: Suchmaschinen, rechtliche Seiten, Cookies, andere Consent-Manager, "
+"Firmendaten, Standorte, soziale Profile, Sicherheits-Header, Login-Schutz, "
+"Seiten-Cache, DMARC, unübersetzte SEO-Texte, llms.txt und FAQ-Blöcke; dazu "
+"Datenschutz: die Datenschutzseite, die Datenschutztexte von WooCommerce, "
+"Zustimmungs-Checkboxen und nicht deklarierte Datenempfänger (auch «wp "
+"estrategia-web privacy check»). Jede erklärt, warum sie wichtig ist, und "
+"verlinkt die Seite, auf der es behoben wird. Sie meldet nur: Sie ändert "
+"nichts."
 
 msgid "When a visitor accepts cookies, their browser sends the NAMES (never the values) of the cookies it sees on this site, at most once a week or when the list changes. New names appear below as pending. It also sends the third-party domains the page loaded from (never full addresses), for the Data recipients tab."
 msgstr "Wenn ein Besucher Cookies akzeptiert, sendet sein Browser die NAMEN (nie die Werte) der Cookies, die er auf dieser Website sieht, höchstens einmal pro Woche oder wenn sich die Liste ändert. Neue Namen erscheinen unten als ausstehend. Außerdem sendet er die Drittanbieter-Domains, von denen die Seite geladen hat (nie vollständige Adressen), für den Reiter Datenempfänger."

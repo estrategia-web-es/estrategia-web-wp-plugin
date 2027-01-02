@@ -1033,6 +1033,10 @@ msgstr ""
 "El tema actiu porta el seu propi avís de galetes: aquests paràmetres no s'hi "
 "apliquen."
 
+#: modules/consent/includes/admin/class-cookies-page.php:189 modules/site-health/checks/consent-managers.php:55
+msgid "The cookie notice of this plugin may not work while another consent manager is active: it can show and record nothing, without any error. Keep only one."
+msgstr "L’avís de galetes d’aquest connector pot no funcionar mentre hi hagi un altre gestor de consentiment actiu: es pot mostrar i no registrar res, sense cap error. Deixa’n només un."
+
 #: modules/consent/includes/admin/class-cookies-page.php:184
 msgid "Cookie notice"
 msgstr "Avís de galetes"
@@ -6327,6 +6331,22 @@ msgstr ""
 msgid "Estrategia Web › Company details"
 msgstr "Estrategia Web › Dades de l'empresa"
 
+#: modules/site-health/checks/consent-managers.php:28 modules/site-health/checks/consent-managers.php:48
+msgid "Only one cookie notice is active"
+msgstr "Només hi ha un avís de galetes actiu"
+
+#: modules/site-health/checks/consent-managers.php:49
+msgid "No other consent manager competes with the cookie notice of this plugin."
+msgstr "Cap altre gestor de consentiment no competeix amb l’avís de galetes d’aquest connector."
+
+#: modules/site-health/checks/consent-managers.php:54
+msgid "Two consent managers are active"
+msgstr "Hi ha dos gestors de consentiment actius"
+
+#: modules/site-health/checks/consent-managers.php:60
+msgid "Plugins"
+msgstr "Connectors"
+
 #: modules/site-health/checks/cookies-pending.php:34
 #: modules/site-health/checks/cookies-pending.php:68
 msgid "Cookies are confirmed and listed"
@@ -7358,8 +7378,25 @@ msgid "Own cookie consent notice (Accept / Reject / Settings with declarable cat
 msgstr "Avís de galetes propi (Accepta / Rebutja / Configura, amb categories declarables), el bloc de l'enllaç «Configura les galetes» i l'API del consentiment per a PHP i JavaScript, a més d'una llista de galetes que alimenta un detector i un bloc amb la taula de galetes per a la política de galetes, i un registre dels tercers que reben dades."
 
 msgctxt "module description"
-msgid "Adds the Estrategia Web checks to Tools › Site Health: search engines, legal pages, cookies, company details, locations, social profiles, security headers, login protection, page cache, DMARC, untranslated SEO texts, llms.txt and FAQ blocks, and privacy: the privacy page, WooCommerce's privacy texts, acceptance checkboxes and undeclared data recipients (also «wp estrategia-web privacy check»). Each one says why it matters and links to the screen where it is fixed. It only reports: it changes nothing."
-msgstr "Afegeix les comprovacions d'Estrategia Web a Eines › Salut del lloc: motors de cerca, pàgines legals, galetes, dades de l'empresa, seus, perfils socials, capçaleres de seguretat, protecció de l'accés, memòria cau de pàgines, DMARC, textos SEO sense traduir, llms.txt i blocs de preguntes freqüents; i privadesa: la pàgina de privadesa, els textos de privadesa de WooCommerce, les caselles d'acceptació i els destinataris de dades sense declarar (també «wp estrategia-web privacy check»). Cada una explica per què importa i enllaça amb la pantalla on es corregeix. Només informa: no canvia res."
+msgid ""
+"Adds the Estrategia Web checks to Tools › Site Health: search engines, legal "
+"pages, cookies, other consent managers, company details, locations, social "
+"profiles, security headers, login protection, page cache, DMARC, "
+"untranslated SEO texts, llms.txt and FAQ blocks, and privacy: the privacy "
+"page, WooCommerce's privacy texts, acceptance checkboxes and undeclared data "
+"recipients (also «wp estrategia-web privacy check»). Each one says why it "
+"matters and links to the screen where it is fixed. It only reports: it "
+"changes nothing."
+msgstr ""
+"Afegeix les comprovacions d'Estrategia Web a Eines › Salut del lloc: motors "
+"de cerca, pàgines legals, galetes, altres gestors de consentiment, dades de "
+"l'empresa, seus, perfils socials, capçaleres de seguretat, protecció de "
+"l'accés, memòria cau de pàgines, DMARC, textos SEO sense traduir, llms.txt i "
+"blocs de preguntes freqüents; i privadesa: la pàgina de privadesa, els "
+"textos de privadesa de WooCommerce, les caselles d'acceptació i els "
+"destinataris de dades sense declarar (també «wp estrategia-web privacy "
+"check»). Cada una explica per què importa i enllaça amb la pantalla on es "
+"corregeix. Només informa: no canvia res."
 
 msgid "When a visitor accepts cookies, their browser sends the NAMES (never the values) of the cookies it sees on this site, at most once a week or when the list changes. New names appear below as pending. It also sends the third-party domains the page loaded from (never full addresses), for the Data recipients tab."
 msgstr "Quan un visitant accepta les galetes, el seu navegador envia els NOMS (mai els valors) de les galetes que veu en aquest web, com a màxim un cop per setmana o quan canvia la llista. Els noms nous surten a sota com a pendents. També envia els dominis de tercers des dels quals ha carregat la pàgina (mai adreces completes), per a la pestanya Destinataris de dades."

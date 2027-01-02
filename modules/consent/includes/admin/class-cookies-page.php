@@ -168,6 +168,12 @@ final class Cookies_Page {
 		$ocd      = Cookie_Registry::ocd();
 		$notice   = sanitize_key( wp_unslash( $_GET['notice'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification
 		$date     = static fn( int $t ): string => $t ? wp_date( get_option( 'date_format' ), $t ) : '—';
+		// Another consent manager (class-consent.php, «Known limitation»). Not through site-health's Probe: that module may be off.
+		$plugins = (array) get_option( 'active_plugins', array() );
+		if ( is_multisite() ) {
+			$plugins = array_merge( $plugins, array_keys( (array) get_site_option( 'active_sitewide_plugins', array() ) ) );
+		}
+		$others = Consent::active() && $asked ? Consent::other_managers( $plugins ) : array();
 		// No .wrap or <h1>: the Settings page prints them, with its tabs.
 		?>
 		<div class="estrategia-web-cookies">
@@ -178,6 +184,9 @@ final class Cookies_Page {
 			<?php endif; ?>
 			<?php if ( ! Consent::active() ) : ?>
 				<div class="notice notice-warning"><p><?php esc_html_e( 'The active theme brings its own cookie notice: these settings do not apply to it.', 'estrategiaweb-toolkit' ); ?></p></div>
+			<?php endif; ?>
+			<?php if ( $others ) : ?>
+				<div class="notice notice-warning inline"><p><?php esc_html_e( 'The cookie notice of this plugin may not work while another consent manager is active: it can show and record nothing, without any error. Keep only one.', 'estrategiaweb-toolkit' ); ?> <strong><?php echo esc_html( implode( ', ', $others ) ); ?></strong></p></div>
 			<?php endif; ?>
 
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">

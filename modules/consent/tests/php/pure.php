@@ -126,6 +126,12 @@ R::save( 'NID', array( 'status' => 'confirmed' ) );
 $out['merge_dropped']    = R::merge_declared( Cookie_Services::rows( array( 'google-analytics' ) ), array( 'google-analytics' ), 6000 );
 $out['after_drop']       = array_keys( R::all() );
 
+$out['other_managers']    = array(
+	'cookieyes' => Consent::other_managers( array( 'cookie-law-info/cookie-law-info.php' ) ),
+	'unrelated' => Consent::other_managers( array( 'akismet/akismet.php', 'hello.php', 'cookie-law-info-addon/x.php' ) ),
+	'complianz' => Consent::other_managers( array( 'complianz-gdpr/complianz-gpdr.php', 'complianz-gdpr-premium/complianz-gpdr-premium.php' ) ),
+);
+
 $ocd                      = R::ocd();
 $out['ocd']               = array(
 	'license'     => $ocd['license'] ?? null,

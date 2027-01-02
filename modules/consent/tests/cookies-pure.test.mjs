@@ -11,6 +11,8 @@
 // merge_declared(): without the «an existing pattern covers it» check
 // (_gcl_au came in next to the administrator's _gcl_*) and without removing
 // the pending rows of a service no longer declared.
+// Other consent managers (31-12-2026), seen failing without array_unique() in
+// other_managers() (Complianz came out twice).
 //
 // How to maintain: a new case, its key in tests/php/pure.php and its assert here.
 import { test } from "node:test";
@@ -140,4 +142,10 @@ test("cookies: the extract carries its license and its attribution (Apache 2.0)"
   assert.equal(out.ocd.license, "Apache-2.0");
   assert.match(out.ocd.attribution, /Open Cookie Database/);
   assert.ok(out.ocd.count > 1000, `the extract has ${out.ocd.count} rows`);
+});
+
+test("consent: other managers are recognised by plugin directory, each name once", () => {
+  assert.deepEqual(out.other_managers.cookieyes, ["CookieYes"]);
+  assert.deepEqual(out.other_managers.unrelated, []);
+  assert.deepEqual(out.other_managers.complianz, ["Complianz"]);
 });
