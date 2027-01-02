@@ -74,3 +74,23 @@ if ( is_admin() ) {
 	require_once __DIR__ . '/includes/class-screen.php';
 	Screen::boot();
 }
+
+// Data recipient (consent module's register; nothing happens without it).
+add_filter(
+	'estrategia_web_data_recipients',
+	static function ( $recipients ) {
+		$recipients = (array) $recipients;
+		if ( '' === Settings::get()['api_key'] ) {
+			return $recipients;
+		}
+		$recipients[] = array(
+			'id'       => 'mailchimp',
+			'name'     => 'Mailchimp',
+			'purpose'  => __( 'Newsletter', 'estrategiaweb-toolkit' ),
+			'location' => __( 'United States', 'estrategiaweb-toolkit' ),
+			'data'     => __( 'Newsletter subscribers and campaigns', 'estrategiaweb-toolkit' ),
+			'domains'  => array( 'mailchimp.com' ),
+		);
+		return $recipients;
+	}
+);

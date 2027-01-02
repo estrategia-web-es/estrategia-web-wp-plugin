@@ -24,12 +24,12 @@ const r = spawnSync("php", [path.join(import.meta.dirname, "php", "registry.php"
 const out = r.status === 0 ? JSON.parse(r.stdout) : null;
 const ok = () => assert.ok(out, "php did not run: " + (r.error?.message || r.stderr || r.stdout));
 
-const THIRTEEN = ["company-details", "consent-managers", "cookies-pending", "dmarc", "english-defaults", "legal-pages", "llms-and-faq", "locations", "login-protection", "page-cache", "search-engines", "security-headers", "social-profiles"];
+const ALL = ["acceptance-links", "company-details", "consent-managers", "cookies-pending", "dmarc", "english-defaults", "legal-pages", "llms-and-faq", "locations", "login-protection", "page-cache", "privacy-page", "recipients-undeclared", "search-engines", "security-headers", "social-profiles", "woo-privacy-text"];
 
-test("every file in checks/ is a valid check, and these are the thirteen: the Llar d'Estels audit's and consent-managers", () => {
+test("every file in checks/ is a valid check, and these are the twelve of the Llar d'Estels audit the four of privacy and consent-managers", () => {
   ok();
   assert.deepEqual(out.real, out.files, "a file of checks/ that the registry skips: it breaks the contract (header of class-registry.php)");
-  assert.deepEqual(out.real, THIRTEEN);
+  assert.deepEqual(out.real, ALL);
 });
 
 test("a broken check file is skipped, not fatal: wrong id, no judge, string «async», no array", () => {
@@ -64,7 +64,7 @@ test("«applies»: consent off → no cookies or consent-managers check; no loca
   assert.ok(out.es.direct.estrategia_web_english_defaults, "es_ES");
   assert.ok(!out.en.direct.estrategia_web_english_defaults, "en_US");
   assert.ok(out.en.direct.estrategia_web_locations, "the location type exists");
-  assert.equal(Object.keys(out.es.direct).length + Object.keys(out.es.async || {}).length, 1 + 13 - 3);
+  assert.equal(Object.keys(out.es.direct).length + Object.keys(out.es.async || {}).length, 1 + 17 - 5); // consent-managers, cookies-pending, locations, recipients-undeclared, woo-privacy-text do not apply
 });
 
 test("format(): badge, test key, unknown status → recommended, everything escaped, actions as links or a sentence", () => {

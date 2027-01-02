@@ -53,6 +53,10 @@
  *   (localStorage «estrategia-web-cookie-scan»). No server list version is
  *   used: see why in Consent::state(). Values never leave the browser: each
  *   pair is cut at the first «=» and only the left side is kept.
+ *   With the names go the third-party HOST NAMES the page loaded from
+ *   (performance entries; never a path), and a host not sent before also
+ *   triggers a send. Hosts are remembered only when the server answers ok,
+ *   so one refused by the rate limit is retried later.
  * - The trap: ES modules run deferred and in arrival order; another module
  *   (or the Matomo script) may boot BEFORE this one. Whoever checks consent
  *   must look at window.estrategiaWebConsent if it exists AND listen to the
@@ -120,15 +124,32 @@ const tellWpConsentApi = ( accepted ) => {
 const cookieNames = () =>
 	[ ...new Set( document.cookie.split( ';' ).map( ( pair ) => pair.split( '=' )[ 0 ].trim() ).filter( Boolean ) ) ].sort();
 
-/** Sends the names to the site if something changed or the period is over (see the header). */
+/** Third-party HOST NAMES of what the page loaded. Nothing else of the URL leaves the browser. */
+const thirdPartyHosts = () => {
+	const hosts = new Set();
+	window.performance?.getEntriesByType( 'resource' ).forEach( ( entry ) => {
+		try {
+			const url = new URL( entry.name );
+			if ( ( url.protocol === 'http:' || url.protocol === 'https:' ) && url.hostname !== window.location.hostname ) {
+				hosts.add( url.hostname );
+			}
+		} catch ( e ) {
+			// Not a URL.
+		}
+	} );
+	return [ ...hosts ].sort();
+};
+
+/** Sends names and hosts to the site if something changed or the period is over (see the header). */
 const scanCookies = () => {
 	const detector = state.detector;
 	const names = cookieNames();
+	const domains = thirdPartyHosts().slice( 0, 40 ); // The server's maximum.
 	// 1.7.0: a logged-in user's browser carries dashboard-only cookies. The server
 	// already leaves «detector» out for them; the body class is the second check
 	// (both are rendered server-side; a cached page is never a logged-in one:
 	// includes/class-cookie-rest.php, «Logged-in users»).
-	if ( ! detector || ! detector.url || ! names.length || document.body.classList.contains( 'logged-in' ) ) {
+	if ( ! detector || ! detector.url || ( ! names.length && ! domains.length ) || document.body.classList.contains( 'logged-in' ) ) {
 		return;
 	}
 	const key = names.join( ',' );
@@ -139,24 +160,36 @@ const scanCookies = () => {
 		last = null;
 	}
 	const now = Date.now();
-	if ( last && last.key === key && now - last.at < detector.days * 86400000 ) {
+	const sent = last?.domains ?? []; // Records older than this have none.
+	const fresh = ! last || now - last.at >= detector.days * 86400000;
+	if ( ! fresh && last.key === key && domains.every( ( host ) => sent.includes( host ) ) ) {
 		return;
 	}
-	try {
-		window.localStorage.setItem( SCAN_KEY, JSON.stringify( { key, at: now } ) );
-	} catch ( e ) {
-		// Without localStorage it may send on every page: the server rate-limits it.
-	}
+	const remember = ( hosts ) => {
+		try {
+			window.localStorage.setItem( SCAN_KEY, JSON.stringify( { key, at: fresh ? now : last.at, domains: hosts } ) );
+		} catch ( e ) {
+			// Without localStorage it may send on every page: the server rate-limits it.
+		}
+	};
+	// A new period starts the host list again, so that each one is seen again.
+	const kept = fresh ? [] : sent;
+	remember( kept );
 	window
 		.fetch( detector.url, {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify( { names } ),
+			body: JSON.stringify( { names, domains } ),
 			// same-origin (1.7.0, was «omit»): so the server can see a logged-in
 			// cookie and drop the report. Only to this same site, which receives
 			// these cookies with every page anyway.
 			credentials: 'same-origin',
 			keepalive: true,
+		} )
+		.then( ( response ) => {
+			if ( response.ok ) {
+				remember( [ ...new Set( [ ...kept, ...domains ] ) ] );
+			}
 		} )
 		.catch( () => {} );
 };

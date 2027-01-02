@@ -1,7 +1,7 @@
 <?php
 /**
  * Module Name: Cookie notice
- * Description: Own cookie consent notice (Accept / Reject / Settings with declarable categories), the «Cookie settings» link block and the consent API for PHP and JavaScript, plus a cookie list fed by a detector and a cookie table block for the cookie policy.
+ * Description: Own cookie consent notice (Accept / Reject / Settings with declarable categories), the «Cookie settings» link block and the consent API for PHP and JavaScript, plus a cookie list fed by a detector, a cookie table block for the cookie policy and a register of the third parties that receive data.
  * Default: on
  * Requires:
  * Category: Privacy & analytics
@@ -27,6 +27,10 @@
  * Matomo: they learn about consent through the JS API, without calling these
  * classes.
  *
+ * The same detector also reports third-party HOST NAMES for the register of
+ * DATA RECIPIENTS (includes/class-recipient-registry.php, «Estrategia Web ›
+ * Settings › Data recipients»).
+ *
  * Third-party data: data/open-cookie-database.json, an extract of the Open
  * Cookie Database (Apache 2.0; attribution in the JSON and in data/NOTICE),
  * regenerated with tools/open-cookie-database.mjs.
@@ -50,6 +54,7 @@ require_once __DIR__ . '/includes/class-consent.php';
 require_once __DIR__ . '/includes/class-cookie-registry.php';
 require_once __DIR__ . '/includes/class-cookie-services.php';
 require_once __DIR__ . '/includes/class-cookie-table.php';
+require_once __DIR__ . '/includes/class-recipient-registry.php';
 require_once __DIR__ . '/includes/class-cookie-rest.php';
 
 Consent::boot(); // Boots on after_setup_theme: see its header («Coexistence»).

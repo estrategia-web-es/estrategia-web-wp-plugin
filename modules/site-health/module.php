@@ -5,7 +5,7 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Module Name: Site Health checks
- * Description: Adds the Estrategia Web checks to Tools › Site Health: search engines, legal pages, cookies, other consent managers, company details, locations, social profiles, security headers, login protection, page cache, DMARC, untranslated SEO texts, llms.txt and FAQ blocks. Each one says why it matters and links to the screen where it is fixed. It only reports: it changes nothing.
+ * Description: Adds the Estrategia Web checks to Tools › Site Health: search engines, legal pages, cookies, other consent managers, company details, locations, social profiles, security headers, login protection, page cache, DMARC, untranslated SEO texts, llms.txt and FAQ blocks, and privacy: the privacy page, WooCommerce's privacy texts, acceptance checkboxes and undeclared data recipients (also «wp estrategia-web privacy check»). Each one says why it matters and links to the screen where it is fixed. It only reports: it changes nothing.
  * Default: on
  * Requires:
  * Category: Media & performance
@@ -60,3 +60,8 @@ require_once __DIR__ . '/includes/class-registry.php';
 require_once __DIR__ . '/includes/class-probe.php';
 
 Registry::hook();
+
+if ( defined( 'WP_CLI' ) && \WP_CLI ) {
+	require_once __DIR__ . '/includes/class-cli.php';
+	\WP_CLI::add_command( 'estrategia-web privacy', Cli::class );
+}

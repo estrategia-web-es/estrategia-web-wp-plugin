@@ -44,7 +44,7 @@ stored and what it does, to this plugin.
 | `banners` | (unreleased) image or code banners by zone (`eweb_banner`, `eweb_banner_zone`), with dates, weight and daily views and clicks counted from the browser; `estrategia-web/banner-zone` block; `wp estrategia-web banners migrate-adrotate`. All of it in the header of [modules/banners/module.php](modules/banners/module.php) | **off** |
 | `redirects` | 301/302/410 redirects editable in **Estrategia Web → Redirects**, CSV import/export, optional 404 log, `wp estrategia-web redirects import\|list\|export`: [modules/redirects/module.php](modules/redirects/module.php) | **off** |
 | `cache-purge` | (2.13.0) when a published post's fields change outside the editor (WP-CLI, a script, cron), empties THAT post's cached page in SiteGround, WP Rocket, LiteSpeed, W3 Total Cache or WP Super Cache, and fires `estrategia_web_purge_post` for any other cache. All of it in the header of [modules/cache-purge/module.php](modules/cache-purge/module.php) | on |
-| `site-health` | (2.19.0) thirteen Estrategia Web checks in **Tools › Site Health** (badge «Estrategia Web»): search engines discouraged, legal pages, pending cookies, another consent manager active, company details, locations, social profiles, security headers, login limiting, page cache, DMARC, English factory texts, llms.txt and FAQ blocks. Reports only, changes nothing; one file per check in `modules/site-health/checks/`. All of it in the header of [modules/site-health/module.php](modules/site-health/module.php) | on |
+| `site-health` | (2.19.0) seventeen Estrategia Web checks in **Tools › Site Health** (badge «Estrategia Web»): search engines discouraged, legal pages, pending cookies, another consent manager active, company details, locations, social profiles, security headers, login limiting, page cache, DMARC, English factory texts, llms.txt and FAQ blocks, and (unreleased) four of privacy: the privacy page is published, WooCommerce's privacy texts use `[privacy_policy]`, mandatory acceptance checkboxes link to a published page (custom plugins declare theirs with `estrategia_web_acceptance_checkboxes`: items `label`, `urls`) and measured domains are declared; these four also run with `wp estrategia-web privacy check`. Reports only, changes nothing; one file per check in `modules/site-health/checks/`. All of it in the header of [modules/site-health/module.php](modules/site-health/module.php) | on |
 | `despliegue` | applies releases through WordPress's REST API, for hostings with no SSH (`estrategia-web/v1/despliegue/`, application passwords, its own roles): database backup, theme or plugin zip with automatic roll-back on a 5xx, content migrations and cache purge. Routes and traps: header of [modules/despliegue/module.php](modules/despliegue/module.php) | **off** |
 | `migraciones` | content from WP-CLI only, never on a visit: `wp estrategia sembrar <folder>` (2.23.0) applies a site's SEED (its starting content in files, the format of the sites' `content/semilla/`) idempotently and without overwriting what was edited in the admin; `wp estrategia migrar` applies the child theme's dated migrations once each. Seed format and how each site moves to it: [modules/migraciones/README.md](modules/migraciones/README.md) | **off** |
 | `newsletter` | (2.7.0) **Posts → Newsletter**: choose and order the week's posts, preview the email, copy its HTML or create the campaign as a DRAFT in Mailchimp (never sends); settings in **Settings › Newsletter**. All of it in the header of [modules/newsletter/module.php](modules/newsletter/module.php) | **off** |
@@ -147,19 +147,19 @@ code, with the prefix of its row.
 | Post types | `eweb_` (≤ 20 characters in total) | `eweb_client`, `eweb_testimonial`, `eweb_location`, `eweb_project`, `eweb_portfolio` (unreleased, 1.2.0; unprefixed up to 1.1.0); `eweb_content_type` (private: the content-types module's definitions, one per type); `eweb_form` (2.0.0, not public: the forms module's form posts, REST base `eweb-forms`); `eweb_banner` (unreleased, banners module, not public, REST base `eweb-banners`) |
 | Taxonomies | `eweb_` | `eweb_client_sector`, `eweb_project_category`, `eweb_portfolio_category` (same); `eweb_banner_zone` (unreleased, banners) |
 | Blocks | `estrategia-web/`, `estrategia-web-site/`, `estrategia-web-forms/` | `estrategia-web/carousel`, `/map`, `/whatsapp`, `/language-switcher`, `/social-links`, `/cookie-table`; `estrategia-web-site/consent`; `estrategia-web-forms/form`, `/text`, `/email`, `/tel`, `/textarea`, `/select`, `/checkbox`, `/submit`, `/notification`, `/form-ref` (2.0.0); `estrategia-web/banner-zone` (unreleased) |
-| Options | `estrategia_web_` | `estrategia_web_site`, `estrategia_web_modules`, `estrategia_web_modules_known`, `estrategia_web_forms_settings`, `estrategia_web_forms_db_version`, `estrategia_web_forms_last_purge`, `estrategia_web_forms_migrations_log`, `estrategia_web_cookies`, `estrategia_web_cookies_settings`, `estrategia_web_google_tags`, `estrategia_web_map_google_seen`, `estrategia_web_redirects_settings`, `estrategia_web_redirects_db_version`, `estrategia_web_social_links`, `estrategia_web_uploads`, `estrategia_web_whatsapp_phone`, `estrategia_web_whatsapp_message`, `estrategia_web_content_types_hash`, `estrategia_web_content_types_wpml_pending`, `estrategia_web_content_types_wpml_slugs`, `estrategia_web_banners_db_version`, `estrategia_web_newsletter` (2.7.0, not in REST: it holds the Mailchimp key), `estrategia_web_payments` (2.24.0, not in REST: it holds the gateway keys), `estrategia_web_payments_db_version` |
+| Options | `estrategia_web_` | `estrategia_web_site`, `estrategia_web_modules`, `estrategia_web_modules_known`, `estrategia_web_forms_settings`, `estrategia_web_forms_db_version`, `estrategia_web_forms_last_purge`, `estrategia_web_forms_migrations_log`, `estrategia_web_cookies`, `estrategia_web_cookies_settings`, `estrategia_web_recipients_seen`, `estrategia_web_google_tags`, `estrategia_web_map_google_seen`, `estrategia_web_redirects_settings`, `estrategia_web_redirects_db_version`, `estrategia_web_social_links`, `estrategia_web_uploads`, `estrategia_web_whatsapp_phone`, `estrategia_web_whatsapp_message`, `estrategia_web_content_types_hash`, `estrategia_web_content_types_wpml_pending`, `estrategia_web_content_types_wpml_slugs`, `estrategia_web_banners_db_version`, `estrategia_web_newsletter` (2.7.0, not in REST: it holds the Mailchimp key), `estrategia_web_payments` (2.24.0, not in REST: it holds the gateway keys), `estrategia_web_payments_db_version` |
 | Post meta | `estrategia_web_` | `estrategia_web_banner_link`, `_code`, `_start`, `_end`, `_weight`, `_adrotate` (banners, unreleased); those of section 3, all of them (`client_url`, `testimonial_role` and `testimonial_client`, from before 1.0.0, became `estrategia_web_…`; their read aliases went in 2.0.1, see «Names») |
 | Tables | `{prefix}estrategia_web_` | `estrategia_web_forms_submissions`, `estrategia_web_forms_definitions`, `estrategia_web_redirects`, `estrategia_web_banners_stats` (unreleased), `estrategia_web_payments` (2.24.0) |
 | Transients and cron | `estrategia_web_` | `estrategia_web_redirects_report_*`, `estrategia_web_cs_*` (detector limit); events `estrategia_web_forms_purge`, `estrategia_web_redirects_purge` |
 | Cookies | `estrategia_web_` | `estrategia_web_consent` (the old `armazon_consent` is read and carried over) |
-| Hooks (filters and actions) | `estrategia_web_` | those of each section; the live list: `grep -rhoE "(apply_filters\|do_action)\( *'estrategia_web[a-z_]*'" modules includes` |
+| Hooks (filters and actions) | `estrategia_web_` | those of each section, among them `estrategia_web_data_recipients` and `estrategia_web_acceptance_checkboxes`; the live list: `grep -rhoE "(apply_filters\|do_action)\( *'estrategia_web[a-z_]*'" modules includes` |
 | REST routes | `estrategia-web/v1`, `estrategia-web-forms/v1` | `estrategia-web/v1/cookies`, `/cookies/seen`, `/content-types`, `/content-types/<name>`, `/content-types/templates/<key>`, `/banners/hits` (unreleased), `/newsletter/posts`, `/newsletter/preview`, `/newsletter/draft` (2.7.0), `/payments/go`, `/payments/return`, `/payments/stripe` (2.24.0; the last one is Stripe's webhook); `estrategia-web-forms/v1/submit`, `/token`; the post types' routes are core's, `/wp/v2/eweb_client`… |
 | Block Bindings sources | `estrategia-web-site/`, `estrategia-web/` | `estrategia-web-site/company`, `estrategia-web-site/location`, `estrategia-web/content-field` (content-types module) |
 | Shortcodes | `estrategia_web_` | `[estrategia_web_company]`, `[estrategia_web_consent_settings]`, `[estrategia_web_cookie_table]` |
 | Global functions (for themes) | `estrategia_web_` | `estrategia_web_type_name()` (1.2.0) |
 | PHP | namespace `EstrategiaWeb\` | `EstrategiaWeb\Site\…`, `EstrategiaWeb\Forms\…`… |
 | JS and events | `estrategiaWeb…`, `estrategia-web:` | `window.estrategiaWebConsent`, `estrategia-web:consent`, `estrategia-web:consent-ready`, `estrategia-web:form-sent` |
-| WP-CLI | `estrategia-web` | `wp estrategia-web redirects …`, `migrate-location-data`, `migrate-forms` (2.0.0), `migrate-form-markers` (2.0.1), `banners migrate-adrotate` (unreleased); and the content commands of the `migraciones` module under `wp estrategia`: `migrar`, `estado`, `sembrar` (2.23.0) |
+| WP-CLI | `estrategia-web` | `wp estrategia-web privacy check [--format=table\|json]` (unreleased; exit 0 all good, 2 warnings), `wp estrategia-web redirects …`, `migrate-location-data`, `migrate-forms` (2.0.0), `migrate-form-markers` (2.0.1), `banners migrate-adrotate` (unreleased); and the content commands of the `migraciones` module under `wp estrategia`: `migrar`, `estado`, `sembrar` (2.23.0) |
 | Text domain, folder | `estrategia-web` | — |
 
 **Two prefixes, on purpose**: `estrategia_web_` / `estrategia-web` for
@@ -688,6 +688,26 @@ header:
   confirmed. Durations like «2 years» are translated on their own; provider,
   purpose and free-text duration, via WPML String Translation (context
   `estrategia-web-cookies`).
+
+### Data recipients register (unreleased)
+
+Which third parties the site sends data to, what for, where and which data:
+**Estrategia Web › Settings › Data recipients**. Technical facts only: no
+legal text. All of it in the header of
+[class-recipient-registry.php](modules/consent/includes/class-recipient-registry.php).
+
+- **Declared**: the filter **`estrategia_web_data_recipients`** (items `id`,
+  `name`, `purpose`, `location`, `data`, `domains`). The payments (Stripe),
+  Matomo, newsletter (Mailchimp), Google tags and map modules declare theirs
+  when configured; site code does the same.
+- **WordPress**: the names of the plugins that call
+  `wp_add_privacy_policy_content()`. Their texts are not copied.
+- **Measured**: the cookie detector also sends the third-party **host names**
+  the page loaded from (option `estrategia_web_recipients_seen`, at most 200).
+  Measured and undeclared hosts are flagged.
+- **Limits**: it only measures where the detector runs (some category asked,
+  detector on, a visitor who accepted). Server-to-server calls and redirects
+  to a gateway are invisible to the browser: declare them.
 
 ### 6 ter. Google tags — `google-tags` module (unreleased)
 

@@ -275,6 +275,8 @@ final class Consent {
 		if ( is_admin() ) {
 			require_once ESTRATEGIA_WEB_CONSENT_DIR . 'includes/admin/class-cookies-page.php';
 			Cookies_Page::boot();
+			require_once ESTRATEGIA_WEB_CONSENT_DIR . 'includes/admin/class-recipients-page.php';
+			Recipients_Page::boot();
 		}
 		if ( function_exists( 'wp_has_consent' ) ) {
 			add_filter( 'wp_get_consent_type', static fn( $type ) => self::categories() ? 'optin' : $type );

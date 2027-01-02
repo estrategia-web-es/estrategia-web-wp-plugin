@@ -12,6 +12,11 @@ defined( 'ABSPATH' ) || exit;
  *   document.cookie. Never values. Replies 202 without revealing anything
  *   about the list.
  *
+ *   With them, optionally, «domains»: the third-party HOST NAMES the page
+ *   connected to (at most MAX_DOMAINS), for Recipient_Registry. Same checks
+ *   and limits; own hosts and anything that is not a host name are dropped.
+ *   No IP, URL, path or page is stored.
+ *
  *   Why WITHOUT a nonce: the page may come from a cache (SiteGround, etc.)
  *   and the cached nonce expires after 12-24 h; with a nonce the detector
  *   would switch itself off on sites with a cache, which is nearly all of
@@ -81,6 +86,9 @@ final class Cookie_Rest {
 	/** Maximum names per request. */
 	public const MAX_NAMES = 60;
 
+	/** Maximum third-party hosts per request. */
+	public const MAX_DOMAINS = 40;
+
 	/** Prefix of the rate transients (the tests delete them). */
 	public const RATE_PREFIX = 'estrategia_web_cs_';
 
@@ -98,6 +106,11 @@ final class Cookie_Rest {
 						'required' => true,
 						'items'    => array( 'type' => 'string' ),
 						'maxItems' => self::MAX_NAMES,
+					),
+					'domains' => array(
+						'type'     => 'array',
+						'items'    => array( 'type' => 'string' ),
+						'maxItems' => self::MAX_DOMAINS,
 					),
 				),
 			)
@@ -178,6 +191,7 @@ final class Cookie_Rest {
 
 		$names = array_slice( array_filter( (array) $request->get_param( 'names' ), 'is_string' ), 0, self::MAX_NAMES );
 		Cookie_Registry::record_seen( $names );
+		Recipient_Registry::record_seen( array_slice( (array) $request->get_param( 'domains' ), 0, self::MAX_DOMAINS ) );
 		return new \WP_REST_Response( array( 'ok' => true ), 202 );
 	}
 

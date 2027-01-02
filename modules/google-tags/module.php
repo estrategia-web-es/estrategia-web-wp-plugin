@@ -59,3 +59,23 @@ if ( is_admin() ) {
 	require_once __DIR__ . '/includes/admin/class-google-tags-page.php';
 	Google_Tags_Page::boot();
 }
+
+// Data recipient (consent module's register; nothing happens without it).
+add_filter(
+	'estrategia_web_data_recipients',
+	static function ( $recipients ) {
+		$recipients = (array) $recipients;
+		if ( ! Google_Tags::configured() ) {
+			return $recipients;
+		}
+		$recipients[] = array(
+			'id'       => 'google-tags',
+			'name'     => __( 'Google (Analytics, Ads, Tag Manager)', 'estrategiaweb-toolkit' ),
+			'purpose'  => __( 'Visit statistics and advertising', 'estrategiaweb-toolkit' ),
+			'location' => __( 'Ireland, United States', 'estrategiaweb-toolkit' ),
+			'data'     => __( 'Pages visited', 'estrategiaweb-toolkit' ),
+			'domains'  => array( 'googletagmanager.com', 'google-analytics.com', 'analytics.google.com', 'doubleclick.net', 'googleadservices.com', 'google.com' ),
+		);
+		return $recipients;
+	}
+);
